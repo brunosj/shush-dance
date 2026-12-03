@@ -1,13 +1,21 @@
 # Staging (`staging.shush.dance`)
 
-Staging runs on the same VPS as production with its own checkout, Mongo database (`shush_staging`), shared media directory, and Stripe/PayPal **test** keys. **Both environments deploy from `main`** ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) → [`scripts/deploy.sh`](../scripts/deploy.sh) and [`scripts/deploy-staging.sh`](../scripts/deploy-staging.sh)).
+Staging runs on the same VPS as production with its own checkout, Mongo database (`shush_staging`), shared media directory, and Stripe/PayPal **test** keys. Deploy scripts: [`scripts/deploy.sh`](../scripts/deploy.sh) (prod), [`scripts/deploy-staging.sh`](../scripts/deploy-staging.sh) (staging).
 
 ## Repo workflow
 
-- **Default:** push or merge to **`main`** → production and staging both deploy (same commit, different `.env` / DB / payments).
-- **No separate `staging` branch** for cosmetics or routine work.
-- **Optional:** use a feature branch and PR to `main` when you want review; merge to `main` updates both sites.
-- **Manual staging only:** [`.github/workflows/deploy-staging.yml`](../.github/workflows/deploy-staging.yml) (`workflow_dispatch`) if you need to redeploy staging without a prod deploy.
+| Event | Production (`shush.dance`) | Staging (`staging.shush.dance`) |
+|--------|---------------------------|----------------------------------|
+| Push to **`main`** | Deploy ([`deploy.yml`](../.github/workflows/deploy.yml)) | Deploy (same workflow) |
+| Push to **any other branch** | No deploy | Deploy ([`deploy-staging.yml`](../.github/workflows/deploy-staging.yml)) |
+
+**Big feature:** branch off `main` → push (staging updates) → test on staging → **one PR into `main`** → merge deploys prod + staging.
+
+**Small change:** commit on `main` → push → both sites update.
+
+**Manual:** Actions → **Deploy SHUSH Staging (branch)** → pick a branch without pushing.
+
+The git branch name `staging` is not required; any feature branch triggers staging-only deploys.
 
 ## Layout on the VPS
 

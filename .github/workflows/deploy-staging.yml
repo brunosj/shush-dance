@@ -1,18 +1,28 @@
-# Optional: redeploy staging only (same code as main) without touching production.
-name: Deploy SHUSH Staging (manual)
+# Push to any branch except main → staging only (production unchanged).
+name: Deploy SHUSH Staging (branch)
 
 on:
+  push:
+    branches-ignore:
+      - main
+
   workflow_dispatch:
+    inputs:
+      branch:
+        description: Git branch to deploy on staging
+        required: true
+        default: main
 
 jobs:
-  deploy:
+  deploy-staging:
+    name: Staging
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.ref }}
 
       - name: Setup SSH
         env:
@@ -29,11 +39,45 @@ jobs:
         env:
           HOST: ${{ secrets.HOST }}
           USERNAME: ${{ secrets.USERNAME }}
+          DEPLOY_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.ref_name }}
         run: |
+          set -e
+          echo "🚀 Staging deploy from branch: ${DEPLOY_BRANCH}"
           ssh -o StrictHostKeyChecking=no ${{ env.USERNAME }}@${{ env.HOST }} "
             set -e
+            if [ ! -d '/home/lando/shush-staging/repo' ]; then
+              echo '❌ Staging repo not found. See docs/STAGING.md'
+              exit 1
+            fi
             cd /home/lando/shush-staging/repo
             git fetch origin
-            git reset --hard origin/main
+            git reset --hard origin/${DEPLOY_BRANCH}
+            export GIT_BRANCH=${DEPLOY_BRANCH}
             bash scripts/deploy-staging.sh
           "
+          exit $?
+
+      - name: Verify staging deployment
+        if: success()
+        env:
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ env.USERNAME }}@${{ env.HOST }} '
+            set -e
+            export PATH=$HOME/.nvm/versions/node/v22.23.5/bin:$HOME/.local/share/pnpm:$PATH
+            curl -sf http://localhost:3005/api/health
+            echo "✅ Staging OK"
+          '
+
+  notify:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    if: failure()
+
+    steps:
+      - name: Notify via Resend
+        uses: brunosj/actions/resend-notify@v1
+        with:
+          subject: 'GitHub Actions - Deploy SHUSH Staging Failed'
+          resend_api_key: ${{ secrets.RESEND_API_KEY }}

@@ -112,17 +112,15 @@ jobs:
           USERNAME: ${{ secrets.USERNAME }}
         run: |
           set -e
-          echo "🚀 Starting SHUSH staging deployment (tracks main)..."
+          echo "🚀 Starting SHUSH staging deployment (main)..."
           ssh -o StrictHostKeyChecking=no ${{ env.USERNAME }}@${{ env.HOST }} "
             set -e
             if [ ! -d '/home/lando/shush-staging/repo' ]; then
               echo '❌ Staging repo directory not found. See docs/STAGING.md bootstrap.'
               exit 1
             fi
-            cd /home/lando/shush-staging/repo
-            git fetch origin
-            git reset --hard origin/main
-            bash scripts/deploy-staging.sh
+            export GIT_BRANCH=main
+            bash /home/lando/shush-staging/repo/scripts/deploy-staging.sh
           "
           exit $?
 
