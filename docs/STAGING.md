@@ -1,18 +1,20 @@
 # Staging (`staging.shush.dance`)
 
-Staging runs on the same VPS as production with its own checkout, Mongo database, media directory, and Stripe/PayPal **test** keys. Production deploys from `main`; staging deploys from the `staging` branch ([`.github/workflows/deploy-staging.yml`](../.github/workflows/deploy-staging.yml) → [`scripts/deploy-staging.sh`](../scripts/deploy-staging.sh)).
+Staging runs on the same VPS as production with its own checkout, Mongo database (`shush_staging`), shared media directory, and Stripe/PayPal **test** keys. **Both environments deploy from `main`** ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) → [`scripts/deploy.sh`](../scripts/deploy.sh) and [`scripts/deploy-staging.sh`](../scripts/deploy-staging.sh)).
 
 ## Repo workflow
 
-- Day to day: branch off `main` → PR into `staging` → verify on `https://staging.shush.dance` → PR `staging` into `main`.
-- Hotfix: merge to `main`, then merge `main` back into `staging`.
+- **Default:** push or merge to **`main`** → production and staging both deploy (same commit, different `.env` / DB / payments).
+- **No separate `staging` branch** for cosmetics or routine work.
+- **Optional:** use a feature branch and PR to `main` when you want review; merge to `main` updates both sites.
+- **Manual staging only:** [`.github/workflows/deploy-staging.yml`](../.github/workflows/deploy-staging.yml) (`workflow_dispatch`) if you need to redeploy staging without a prod deploy.
 
 ## Layout on the VPS
 
 | | Production | Staging |
 |---|---|---|
 | Checkout | `/home/lando/shush/repo` | `/home/lando/shush-staging/repo` |
-| Branch | `main` | `staging` |
+| Branch | `main` | `main` |
 | PM2 | `shushv2` | `shush-staging` |
 | Port | 3000 | 3005 |
 | Mongo DB | `cms` on live VPS (confirm in `.env`) | `shush_staging` |
@@ -43,12 +45,12 @@ mongosh "$(grep '^DATABASE_URI=' /home/lando/shush/repo/.env | cut -d= -f2-)" --
 mkdir -p /home/lando/shush-staging
 git clone <repo-url> /home/lando/shush-staging/repo
 cd /home/lando/shush-staging/repo
-git checkout -B staging origin/staging || git checkout -B staging main
+git fetch origin && git checkout -B main origin/main
 ```
 
 Create `/home/lando/shush-staging/repo/.env` (never commit). Copy production `.env`, then set at least:
 
-- `DATABASE_URI=mongodb://lando:...@127.0.0.1:27017/shush_staging` (same host, user, password, port as prod; only the DB name changes)
+- `DATABASE_URI=mongodb://lando:...@127.0.0.1:27017/shush_staging?authSource=cms` (same host, user, password, port as prod; DB name `shush_staging`; **must** include `authSource=cms` if the user is defined in `cms`)
 - `NEXT_PUBLIC_SERVER_URL`, `PAYLOAD_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_PAYLOAD_URL` → `https://staging.shush.dance`
 - `MEDIA_DIR=/home/lando/shush/media` (shared with prod — skip media `rsync`)
 - Unset `NEXT_PUBLIC_IS_LIVE` (noindex)
@@ -62,22 +64,35 @@ Do **not** set `NEXT_PUBLIC_MEDIA_URL` to production unless you intend to serve 
 
 ```bash
 PROD_URI="$(grep '^DATABASE_URI=' /home/lando/shush/repo/.env | cut -d= -f2-)"
-STAGING_URI="$(echo "$PROD_URI" | sed -E 's|/[^/?]+(\?.*)?$|/shush_staging\1|')"
+# Auth user lives in `cms`; default auth against `shush_staging` fails without authSource.
+if [[ "$PROD_URI" == *\?* ]]; then
+  STAGING_URI="$(echo "$PROD_URI" | sed -E 's|/[^/?]+(\?.*)|/shush_staging\1|')"
+else
+  STAGING_URI="$(echo "$PROD_URI" | sed -E 's|/[^/?]+$|/shush_staging|')?authSource=cms"
+fi
 PROD_DB="$(echo "$PROD_URI" | sed -n 's|.*/\([^/?]*\).*|\1|p')"
 
 mongodump --uri="$PROD_URI" \
-  --collection=pages --collection=events --collection=releases --collection=merch \
-  --collection=artists --collection=tracks --collection=audio --collection=documents \
-  --collection=media --collection=users --collection=globals --collection=payload-preferences \
-  --collection=payload-migrations \
+  --db="$PROD_DB" \
+  --excludeCollection=sales \
+  --excludeCollection=online-orders \
+  --excludeCollection=ticket-sales \
   --out=/tmp/shush-content
+
 mongorestore --uri="$STAGING_URI" \
+  --drop \
   --nsFrom="${PROD_DB}.*" --nsTo='shush_staging.*' "/tmp/shush-content/${PROD_DB}"
 ```
 
-Omit `ticket-sales`, `online-orders`, and `sales` so dashboards stay clean.
+`--drop` replaces the partial `payload-migrations`-only restore. Staging URI needs `?authSource=cms` when the user is defined in `cms` (see `STAGING_URI` block above).
 
-Grant `readWrite` on `shush_staging` for the app user.
+To inspect prod collection names: `mongosh "$PROD_URI" --eval 'db.getCollectionNames()'`.
+
+Grant `readWrite` on `shush_staging` for `lando` if restore still fails:
+
+```bash
+mongosh "$PROD_URI" --eval 'db.getSiblingDB("cms").grantRolesToUser("lando", [{ role: "readWrite", db: "shush_staging" }])'
+```
 
 ### 4. Media (shared with production)
 
@@ -117,7 +132,24 @@ cd /home/lando/shush-staging/repo
 bash scripts/deploy-staging.sh
 ```
 
-Or push to `staging` on GitHub after this repo’s workflow is on that branch.
+After bootstrap, every push to `main` deploys staging automatically.
+
+## Troubleshooting
+
+### `magic-string` / Tailwind build on Linux
+
+If `next build` fails with `require() of ES Module ... magic-string ... not supported`, use Node **22.23.5+** (same as prod deploy) and ensure `pnpm-lock.yaml` includes the `magic-string@0.30.17` override in `package.json`. Then:
+
+```bash
+export PATH=$HOME/.nvm/versions/node/v22.23.5/bin:$HOME/.local/share/pnpm:$PATH
+cd /home/lando/shush-staging/repo
+git pull
+rm -rf node_modules .next
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Do not run `pnpm build` in prod and staging checkouts at the same time (Turbopack cache).
 
 ## Verification
 

@@ -25,7 +25,7 @@ echo "=========================================="
 git fetch origin
 git reset --hard "origin/${GIT_BRANCH}"
 
-pnpm install
+pnpm install --frozen-lockfile
 
 echo "=========================================="
 echo "STEP 2: Build"
