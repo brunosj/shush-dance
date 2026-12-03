@@ -15,36 +15,27 @@ Staging runs on the same VPS as production with its own checkout, Mongo database
 | Branch | `main` | `staging` |
 | PM2 | `shushv2` | `shush-staging` |
 | Port | 3000 | 3005 |
-| Mongo DB | `shush` (after rename) | `shush_staging` |
-| Media | `/home/lando/shush/media` | `/home/lando/shush-staging/media` |
+| Mongo DB | `cms` on live VPS (confirm in `.env`) | `shush_staging` |
+| Media | `/home/lando/shush/media` | same (`MEDIA_DIR` + Caddy `/media`) |
 
-Mongo listens on **27018**; app user auth uses `authSource=cms`.
+Production uses **`cms`** on the host in `DATABASE_URI` (commonly `127.0.0.1:27017` on the VPS). Staging uses **`shush_staging`** on the same host and port.
 
 Record `shush-staging | 3005` in `ldz-kit/infra/servers.md` and set `shushv2` to port **3000** only (not 3000–3001).
 
 ## One-time bootstrap (SSH on the shush VPS)
 
-### 1. Rename production database
+### 1. Confirm production database
 
-Production data currently lives in `cms_v3_staging`. Rename to `shush`:
+Live production is typically:
 
-```bash
-mongodump --uri='mongodb://lando:PASSWORD@localhost:27018/cms_v3_staging?authSource=cms' --out=/tmp/shush-rename
-mongorestore --uri='mongodb://lando:PASSWORD@localhost:27018/?authSource=cms' \
-  --nsFrom='cms_v3_staging.*' --nsTo='shush.*' /tmp/shush-rename/cms_v3_staging
-```
+`DATABASE_URI=mongodb://lando:...@127.0.0.1:27017/cms`
 
-Grant `readWrite` on `shush` if the user is not `readWriteAnyDatabase`. Update production `.env` in `/home/lando/shush/repo`:
-
-`DATABASE_URI=mongodb://lando:PASSWORD@localhost:27018/shush?authSource=cms`
-
-Restart production:
+No rename step. Trust `/home/lando/shush/repo/.env` on the VPS, not an outdated local `.env.production`.
 
 ```bash
-cd /home/lando/shush/repo && bash scripts/deploy.sh
+grep '^DATABASE_URI=' /home/lando/shush/repo/.env
+mongosh "$(grep '^DATABASE_URI=' /home/lando/shush/repo/.env | cut -d= -f2-)" --eval 'db.getName()'
 ```
-
-Confirm `https://shush.dance/api/health`. After a successful backup run, drop `cms_v3_staging` and point any backup env that still names `cms_v3_staging` at `shush`.
 
 ### 2. Clone staging checkout
 
@@ -57,9 +48,9 @@ git checkout -B staging origin/staging || git checkout -B staging main
 
 Create `/home/lando/shush-staging/repo/.env` (never commit). Copy production `.env`, then set at least:
 
-- `DATABASE_URI=.../shush_staging?authSource=cms`
+- `DATABASE_URI=mongodb://lando:...@127.0.0.1:27017/shush_staging` (same host, user, password, port as prod; only the DB name changes)
 - `NEXT_PUBLIC_SERVER_URL`, `PAYLOAD_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_PAYLOAD_URL` → `https://staging.shush.dance`
-- `MEDIA_DIR=/home/lando/shush-staging/media`
+- `MEDIA_DIR=/home/lando/shush/media` (shared with prod — skip media `rsync`)
 - Unset `NEXT_PUBLIC_IS_LIVE` (noindex)
 - New `PAYLOAD_SECRET`
 - Stripe test keys and test-mode `STRIPE_WEBHOOK_SECRET` for `https://staging.shush.dance/api/stripe-webhook`
@@ -70,26 +61,31 @@ Do **not** set `NEXT_PUBLIC_MEDIA_URL` to production unless you intend to serve 
 ### 3. Seed `shush_staging` (content only)
 
 ```bash
-mongodump --uri='.../shush?authSource=cms' \
+PROD_URI="$(grep '^DATABASE_URI=' /home/lando/shush/repo/.env | cut -d= -f2-)"
+STAGING_URI="$(echo "$PROD_URI" | sed -E 's|/[^/?]+(\?.*)?$|/shush_staging\1|')"
+PROD_DB="$(echo "$PROD_URI" | sed -n 's|.*/\([^/?]*\).*|\1|p')"
+
+mongodump --uri="$PROD_URI" \
   --collection=pages --collection=events --collection=releases --collection=merch \
   --collection=artists --collection=tracks --collection=audio --collection=documents \
   --collection=media --collection=users --collection=globals --collection=payload-preferences \
   --collection=payload-migrations \
   --out=/tmp/shush-content
-mongorestore --uri='.../?authSource=cms' \
-  --nsFrom='shush.*' --nsTo='shush_staging.*' /tmp/shush-content/shush
+mongorestore --uri="$STAGING_URI" \
+  --nsFrom="${PROD_DB}.*" --nsTo='shush_staging.*' "/tmp/shush-content/${PROD_DB}"
 ```
 
 Omit `ticket-sales`, `online-orders`, and `sales` so dashboards stay clean.
 
 Grant `readWrite` on `shush_staging` for the app user.
 
-### 4. Media
+### 4. Media (shared with production)
 
-```bash
-mkdir -p /home/lando/shush-staging/media
-rsync -a /home/lando/shush/media/ /home/lando/shush-staging/media/
-```
+Use the same folder as prod. Staging Mongo (`shush_staging`) still has its own media **documents**; files on disk are shared.
+
+**Caveat:** Uploads or deletes in staging **admin** affect files on disk that production may still reference. Prefer editing content on staging; avoid deleting media on staging unless you mean to remove the file for both envs.
+
+Skip a separate media directory and `rsync`.
 
 ### 5. Caddy
 
@@ -100,7 +96,7 @@ Add:
 ```caddy
 staging.shush.dance {
   handle_path /media/* {
-    root * /home/lando/shush-staging/media
+    root * /home/lando/shush/media
     header Cache-Control "public, max-age=31536000, immutable"
     file_server
   }
