@@ -1,8 +1,13 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 
-import type { Merch, Release, Sale, TicketSale } from '../../../payload/payload-types';
+import type {
+  Merch,
+  Release,
+  Sale,
+  TicketSale,
+} from '../../../payload/payload-types';
 import {
   exportLabelMerchForBooks,
   exportStockSnapshot,
@@ -93,10 +98,7 @@ export function BookkeepingDashboard({
                   <span className="font-medium">
                     {sale.eventTitle || 'Unknown event'}
                   </span>
-                  <span className="text-gray-500">
-                    {' '}
-                    · {sale.ticketNumber}
-                  </span>
+                  <span className="text-gray-500"> · {sale.ticketNumber}</span>
                 </div>
                 <div className="text-gray-600 tabular-nums">
                   Sale {new Date(sale.createdAt).toLocaleDateString('de-DE')} →
@@ -104,8 +106,7 @@ export function BookkeepingDashboard({
                   {sale.eventDate
                     ? new Date(sale.eventDate).toLocaleDateString('de-DE')
                     : 'TBA'}
-                  {' · '}
-                  €{(sale.ticketTotals?.total ?? 0).toFixed(2)}
+                  {' · '}€{(sale.ticketTotals?.total ?? 0).toFixed(2)}
                 </div>
               </li>
             ))}
@@ -116,13 +117,7 @@ export function BookkeepingDashboard({
   );
 }
 
-function Card({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
       <h2 className="text-lg font-semibold mb-4">{title}</h2>

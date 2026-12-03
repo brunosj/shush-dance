@@ -3,6 +3,7 @@ import React from 'react';
 import { Page, Release } from '../../../payload/payload-types';
 import type { ExtendedRelease } from '../../_types/extended-payload-types';
 import ProductListing from '../ProductListing';
+import { Reveal } from '../Reveal';
 
 type PageOrLivePreview =
   | Page
@@ -34,16 +35,21 @@ const ReleasesPage: React.FC<ReleasesPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container layout relative overflow-hidden  ">
+    <article className="container layout relative">
       {releases && releases.length > 0 && (
         <section>
           {releases.map((release, index) => (
-            <li key={index} className="list-none">
+            <Reveal
+              key={release.id ?? index}
+              className="mb-8 last:mb-0"
+              delay={Math.min(index, 4) * 0.06}
+              variant="fadeUp"
+            >
               <ProductListing
                 product={release as ExtendedRelease}
                 type="release"
               />
-            </li>
+            </Reveal>
           ))}
         </section>
       )}

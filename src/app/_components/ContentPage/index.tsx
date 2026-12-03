@@ -4,6 +4,7 @@ import React from 'react';
 
 import { Page } from '../../../payload/payload-types';
 import RenderBlocks from '../Blocks';
+import { Reveal } from '../Reveal';
 import { RichText } from '../RichText';
 
 interface ContentPageProps {
@@ -21,8 +22,12 @@ const ContentPage: React.FC<ContentPageProps> = ({ data }) => {
 
   return (
     <article className="container layout relative overflow-hidden">
-      <RichText content={page.data.content} className="richText" />
-      <RenderBlocks blocks={page.data.layout} />
+      <Reveal variant="fadeUp">
+        <RichText content={page.data.content} className="richText" />
+      </Reveal>
+      <Reveal className="mt-8" delay={0.08} variant="fadeUp">
+        <RenderBlocks blocks={page.data.layout} />
+      </Reveal>
     </article>
   );
 };

@@ -7,18 +7,13 @@ import {
   extractIframeSrc,
 } from '../../../../payload/blocks/NewsletterEmbed';
 import type { NewsletterEmbedBlock } from '../../../../payload/payload-types';
-
 import styles from './index.module.css';
 
 type NewsletterEmbedProps = {
   block: NewsletterEmbedBlock;
 };
 
-const ALLOWED_HOST_SUFFIXES = [
-  'sibforms.com',
-  'brevo.com',
-  'sendinblue.com',
-];
+const ALLOWED_HOST_SUFFIXES = ['sibforms.com', 'brevo.com', 'sendinblue.com'];
 
 const DEFAULT_HEIGHT = 500;
 const MOBILE_HEIGHT_FACTOR = 1.6;

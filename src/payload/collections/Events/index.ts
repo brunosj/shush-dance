@@ -166,6 +166,16 @@ export const Events: CollectionConfig = {
               ],
             },
             {
+              name: 'pretixEvent',
+              type: 'text',
+              label: 'pretix event slug',
+              admin: {
+                readOnly: true,
+                description:
+                  'Door-list event on door.shush.dance. Created on the first paid sale.',
+              },
+            },
+            {
               name: 'ticketTiers',
               type: 'array',
               label: 'Ticket Tiers',
@@ -178,6 +188,16 @@ export const Events: CollectionConfig = {
                   type: 'text',
                   label: 'Tier Name',
                   required: true,
+                },
+                {
+                  name: 'pretixItemId',
+                  type: 'number',
+                  label: 'pretix item id',
+                  admin: {
+                    readOnly: true,
+                    description:
+                      'Set when this tier is copied to the door list.',
+                  },
                 },
                 {
                   type: 'row',

@@ -1,0 +1,21 @@
+---
+description: Do not run commands on the VPS. Give the user the commands to run.
+alwaysApply: true
+---
+
+# No commands on the VPS
+
+Do not SSH, SCP, rsync, or otherwise run commands on a VPS or remote host. That includes read-only checks such as `python3 --version`, `systemctl status`, and disk usage.
+
+Write the exact commands here and wait for the user to paste the output back.
+
+Local commands on the developer machine are fine.
+
+```bash
+# Bad
+ssh lando@shush 'python3 --version'
+
+# Good
+# Tell the user to run this on the VPS and paste the result:
+python3 --version
+```

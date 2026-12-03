@@ -26,9 +26,12 @@ export const ensureOrderCreatedEndpoint: Endpoint = {
       const { paymentIntentId } = body;
 
       if (!paymentIntentId) {
-        return Response.json({
-          error: 'Payment intent ID required',
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Payment intent ID required',
+          },
+          { status: 400 },
+        );
       }
 
       console.log(
@@ -57,9 +60,12 @@ export const ensureOrderCreatedEndpoint: Endpoint = {
         paymentIntent.currency !== validatedOrderData.stripeCurrency ||
         paymentIntent.amount_received !== expectedAmount
       ) {
-        return Response.json({
-          error: 'Paid amount or currency does not match validated order',
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Paid amount or currency does not match validated order',
+          },
+          { status: 400 },
+        );
       }
 
       if (paymentIntent.payment_method) {
@@ -105,10 +111,13 @@ export const ensureOrderCreatedEndpoint: Endpoint = {
       });
     } catch (error: any) {
       console.error('❌ Fallback order creation failed:', error);
-      return Response.json({
-        error: 'Failed to ensure order creation',
-        details: error.message,
-      }, { status: 500 });
+      return Response.json(
+        {
+          error: 'Failed to ensure order creation',
+          details: error.message,
+        },
+        { status: 500 },
+      );
     }
   },
 };

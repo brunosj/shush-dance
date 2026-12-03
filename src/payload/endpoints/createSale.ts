@@ -31,9 +31,12 @@ export const createSaleEndpoint: Endpoint = {
         !paymentMethod
       ) {
         console.error('Missing required fields');
-        return Response.json({
-          error: 'Missing required sale data',
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Missing required sale data',
+          },
+          { status: 400 },
+        );
       }
 
       // Prepare the sale data
@@ -69,10 +72,13 @@ export const createSaleEndpoint: Endpoint = {
       });
     } catch (error: any) {
       console.error('Create sale error:', error);
-      return Response.json({
-        error: 'Failed to create sale record',
-        details: error.message,
-      }, { status: 500 });
+      return Response.json(
+        {
+          error: 'Failed to create sale record',
+          details: error.message,
+        },
+        { status: 500 },
+      );
     }
   },
 };

@@ -203,11 +203,14 @@ export const createPaymentIntentEndpoint: Endpoint = {
         console.error(
           `[${requestId}] ❌ STRIPE_SECRET_KEY not found in environment`,
         );
-        return Response.json({
-          error: 'Stripe configuration missing',
-          requestId,
-          timestamp: new Date().toISOString(),
-        }, { status: 500 });
+        return Response.json(
+          {
+            error: 'Stripe configuration missing',
+            requestId,
+            timestamp: new Date().toISOString(),
+          },
+          { status: 500 },
+        );
       }
 
       let requestBody: {
@@ -240,12 +243,15 @@ export const createPaymentIntentEndpoint: Endpoint = {
       });
 
       if (!orderData?.cartItems?.length) {
-        return Response.json({
-          error: 'Order data with cart items is required',
-          code: 'missing_cart_items',
-          requestId,
-          timestamp: new Date().toISOString(),
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Order data with cart items is required',
+            code: 'missing_cart_items',
+            requestId,
+            timestamp: new Date().toISOString(),
+          },
+          { status: 400 },
+        );
       }
 
       let validatedOrderData;
@@ -259,12 +265,15 @@ export const createPaymentIntentEndpoint: Endpoint = {
           `[${requestId}] ❌ Order validation failed:`,
           validationError,
         );
-        return Response.json({
-          error: validationError.message || 'Invalid order data',
-          code: 'cart_validation_failed',
-          requestId,
-          timestamp: new Date().toISOString(),
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: validationError.message || 'Invalid order data',
+            code: 'cart_validation_failed',
+            requestId,
+            timestamp: new Date().toISOString(),
+          },
+          { status: 400 },
+        );
       }
 
       const validatedAmount = validatedOrderData.totals.total;
@@ -273,12 +282,15 @@ export const createPaymentIntentEndpoint: Endpoint = {
         !Number.isFinite(submittedAmount) ||
         Math.abs(submittedAmount - validatedAmount) > 0.02
       ) {
-        return Response.json({
-          error: 'Cart total is out of date. Please refresh your cart.',
-          code: 'cart_validation_failed',
-          requestId,
-          timestamp: new Date().toISOString(),
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Cart total is out of date. Please refresh your cart.',
+            code: 'cart_validation_failed',
+            requestId,
+            timestamp: new Date().toISOString(),
+          },
+          { status: 400 },
+        );
       }
 
       // Validate required fields
@@ -288,11 +300,14 @@ export const createPaymentIntentEndpoint: Endpoint = {
         validatedAmount <= 0
       ) {
         console.error(`[${requestId}] ❌ Invalid amount:`, validatedAmount);
-        return Response.json({
-          error: 'Valid amount is required',
-          requestId,
-          timestamp: new Date().toISOString(),
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Valid amount is required',
+            requestId,
+            timestamp: new Date().toISOString(),
+          },
+          { status: 400 },
+        );
       }
 
       if (
@@ -303,11 +318,14 @@ export const createPaymentIntentEndpoint: Endpoint = {
           hasCustomerData: !!customerData,
           hasEmail: !!customerData?.email,
         });
-        return Response.json({
-          error: 'Valid customer data is required',
-          requestId,
-          timestamp: new Date().toISOString(),
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Valid customer data is required',
+            requestId,
+            timestamp: new Date().toISOString(),
+          },
+          { status: 400 },
+        );
       }
 
       // Convert amount to cents and ensure it's an integer
@@ -351,11 +369,14 @@ export const createPaymentIntentEndpoint: Endpoint = {
             chunks.push(orderDataString.substring(i, i + chunkSize));
           }
           if (chunks.length > 44) {
-            return Response.json({
-              error: 'Cart contains too much data. Please reduce its size.',
-              code: 'cart_too_large',
-              requestId,
-            }, { status: 400 });
+            return Response.json(
+              {
+                error: 'Cart contains too much data. Please reduce its size.',
+                code: 'cart_too_large',
+                requestId,
+              },
+              { status: 400 },
+            );
           }
 
           // Store chunks in separate metadata keys

@@ -1,7 +1,6 @@
 import type { Page } from '../../payload/payload-types';
-
-import { CACHE_TAGS } from './cacheTags';
 import { cached } from './cached';
+import { CACHE_TAGS } from './cacheTags';
 import { getLocalPayload } from './localPayload';
 
 async function queryPages(): Promise<Page[]> {

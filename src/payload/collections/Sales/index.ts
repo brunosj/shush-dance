@@ -1,6 +1,7 @@
 import { CollectionConfig } from 'payload';
 
 import { admins } from '../../access/admins';
+
 export const Sales: CollectionConfig = {
   slug: 'sales',
 

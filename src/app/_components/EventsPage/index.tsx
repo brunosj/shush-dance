@@ -33,11 +33,9 @@ const EventsPage: React.FC<EventsPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container layout relative overflow-hidden">
+    <article className="relative w-full">
       {events && events.length > 0 && (
-        <section className="my-12 lg:my-0">
-          <EventList events={events} sortOrder="desc" />
-        </section>
+        <EventList events={events} sortOrder="desc" />
       )}
     </article>
   );

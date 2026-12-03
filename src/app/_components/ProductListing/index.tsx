@@ -58,6 +58,10 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
     mainImageResource && typeof mainImageResource !== 'string'
       ? mainImageResource
       : null;
+  const mainImageWidth =
+    mainImageMedia?.sizes?.card?.width || mainImageMedia?.width || 800;
+  const mainImageHeight =
+    mainImageMedia?.sizes?.card?.height || mainImageMedia?.height || 800;
 
   // Release-specific data
   const releaseData = isRelease
@@ -124,25 +128,25 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
 
   // Create anchor ID using slug or fallback to ID
   const anchorId = product.slug || product.id;
+  const sizeSelectId = `size-${anchorId}`;
 
   return (
     <div
       id={anchorId}
-      className="release-item mb-8 space-y-6 lg:space-y-12 pt-3 lg:pt-0 scroll-mt-24"
+      className="release-item scroll-mt-24 space-y-6 pt-3 lg:space-y-12 lg:pt-0"
     >
-      <div className="lg:grid grid-cols-2 gap-6 lg:gap-12">
-        {/* Artwork/Main Image */}
+      <div className="lg:grid lg:grid-cols-2 lg:gap-12">
         {mainImageUrl && (
-          <div className="release-artwork relative h-[40vh] w-full">
-            <CMSImage
-              src={mainImageUrl}
-              alt={`${title} artwork`}
-              media={mainImageMedia}
-              fill
-              className="object-contain object-left w-full h-auto cursor-pointer"
-              onClick={() => handleThumbnailClick(0)}
-            />
-          </div>
+          <CMSImage
+            src={mainImageUrl}
+            alt={`${title} artwork`}
+            media={mainImageMedia}
+            width={mainImageWidth}
+            height={mainImageHeight}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="release-artwork h-auto w-full cursor-pointer"
+            onClick={() => handleThumbnailClick(0)}
+          />
         )}
 
         {/* Product Details */}
@@ -173,13 +177,13 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
             {isClothingItem && (
               <div className="mb-4 w-1/2">
                 <label
-                  htmlFor="size-select"
+                  htmlFor={sizeSelectId}
                   className="block text-sm font-medium text-gray-700 mb-2"
                 >
                   Size
                 </label>
                 <select
-                  id="size-select"
+                  id={sizeSelectId}
                   value={selectedSize}
                   onChange={(e) => setSelectedSize(e.target.value)}
                   className="text-sm block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
@@ -237,26 +241,26 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
       {transformedImages && transformedImages.length > 0 && (
         <div className="pb-6">
           <h4 className="font-semibold mb-4">Images</h4>
-          <div className="release-images flex gap-4">
-            {transformedImages.map((img, index) => (
-              <div
-                key={index}
-                className="release-image relative aspect-square w-full"
-              >
+          <div className="release-images flex flex-wrap gap-4">
+            {transformedImages.map((img, index) => {
+              const slideIndex = index + (mainImageFullUrl ? 1 : 0);
+              const isActive = slideIndex === activeSlide;
+
+              return (
                 <CMSImage
+                  key={index}
                   src={img.thumb}
                   alt={img.alt}
                   blurDataURL={img.blurDataURL}
-                  fill
-                  className={`w-full object-cover cursor-pointer ${
-                    index === activeSlide
-                      ? 'border-purple-500'
-                      : 'border-transparent'
+                  width={96}
+                  height={96}
+                  className={`release-image h-24 w-24 shrink-0 cursor-pointer border object-cover ${
+                    isActive ? 'border-purple-500' : 'border-transparent'
                   }`}
-                  onClick={() => handleThumbnailClick(index + (mainImageFullUrl ? 1 : 0))}
+                  onClick={() => handleThumbnailClick(slideIndex)}
                 />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

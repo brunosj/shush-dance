@@ -4,7 +4,12 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
-import type { Merch, Release, Sale, TicketSale } from '../../../../payload/payload-types';
+import type {
+  Merch,
+  Release,
+  Sale,
+  TicketSale,
+} from '../../../../payload/payload-types';
 import { fetchInventory } from '../../../_api/fetchInventory';
 import { fetchSales } from '../../../_api/fetchSales';
 import { fetchTicketSales } from '../../../_api/fetchTicketSales';

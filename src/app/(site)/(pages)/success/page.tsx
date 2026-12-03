@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useShoppingCart } from 'use-shopping-cart';
 
 import Button from '../../../_components/Button';
+import { Reveal } from '../../../_components/Reveal';
 
 type PageState = 'verifying' | 'processing' | 'succeeded' | 'failed';
 
@@ -203,20 +204,28 @@ const SuccessPageContent: React.FC = () => {
 
   if (pageState === 'verifying' || pageState === 'processing') {
     return (
-      <article className="mx-auto max-w-2xl flex flex-col items-center justify-center min-h-screen text-center space-y-6">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-        <h1 className="font-bold text-xl">{STATUS_MESSAGES[pageState]}</h1>
+      <Reveal
+        immediate
+        variant="fadeUp"
+        className="page-pad mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center space-y-6 pb-12 text-center"
+      >
+        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-blue-600"></div>
+        <h1 className="text-xl font-bold">{STATUS_MESSAGES[pageState]}</h1>
         {processingDetail && (
           <p className="text-gray-600">{processingDetail}</p>
         )}
-      </article>
+      </Reveal>
     );
   }
 
   if (pageState === 'failed') {
     return (
-      <article className="mx-auto max-w-2xl flex flex-col items-center justify-center min-h-screen text-center space-y-6">
-        <h1 className="font-bold text-2xl">{STATUS_MESSAGES.failed}</h1>
+      <Reveal
+        immediate
+        variant="fadeUp"
+        className="page-pad mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center space-y-6 pb-12 text-center"
+      >
+        <h1 className="text-2xl font-bold">{STATUS_MESSAGES.failed}</h1>
         <p className="pb-3 text-lg">
           Your payment was not completed. No charge was made and no order was
           created.
@@ -224,27 +233,30 @@ const SuccessPageContent: React.FC = () => {
         <div className="pt-4">
           <Button href="/cart" label="Return to Cart" />
         </div>
-      </article>
+      </Reveal>
     );
   }
 
   return (
-    <article className="mx-auto max-w-2xl flex flex-col items-center justify-center min-h-screen text-center space-y-6">
-      <h1 className="font-bold text-2xl">Payment Successful!</h1>
+    <Reveal
+      immediate
+      variant="fadeUp"
+      className="page-pad mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center space-y-6 pb-12 text-center"
+    >
+      <h1 className="text-2xl font-bold">Payment Successful!</h1>
       <p className="pb-3 text-lg">
         Your payment was processed successfully. Your order confirmation{' '}
         {fallbackTriggered ? 'has been' : 'will be'} sent to your email
         {fallbackTriggered ? '' : ' shortly'}.
       </p>
       <p className="text-sm text-gray-600">
-        If you don't receive a confirmation email, please check your spam folder
-        or contact us at hello@shush.dance. If you bought tickets, please note
-        that your name will be added to a list at the door.
+        If you don&apos;t receive a confirmation email, please check your spam
+        folder or contact us at hello@shush.dance.
       </p>
       <div className="pt-4">
         <Button href="/" label="Return to Home" />
       </div>
-    </article>
+    </Reveal>
   );
 };
 
@@ -252,10 +264,14 @@ const SuccessPage: React.FC = () => {
   return (
     <Suspense
       fallback={
-        <article className="mx-auto max-w-2xl flex flex-col items-center justify-center min-h-screen text-center space-y-6">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <h1 className="font-bold text-xl">Loading...</h1>
-        </article>
+        <Reveal
+          immediate
+          variant="fadeIn"
+          className="page-pad mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center space-y-6 pb-12 text-center"
+        >
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-blue-600"></div>
+          <h1 className="text-xl font-bold">Loading...</h1>
+        </Reveal>
       }
     >
       <SuccessPageContent />

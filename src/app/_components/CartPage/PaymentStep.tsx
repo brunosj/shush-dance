@@ -8,6 +8,7 @@ import {
 import type { OrderTotalsBreakdown } from '../../../utilities/tax';
 import { CustomerData, useCheckout } from '../../_providers/CheckoutProvider';
 import { type ShippingRegion } from '../../_types/shipping';
+import { Reveal } from '../Reveal';
 import StepIndicator from '../StepIndicator';
 import OrderSummary from './OrderSummary';
 import PaymentErrorBoundary from './PaymentErrorBoundary';
@@ -63,7 +64,11 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   const { ticketBuyerAnswers } = useCheckout();
 
   return (
-    <div className="max-w-3xl mx-2 md:mx-auto mt-24 mb-12">
+    <Reveal
+      immediate
+      variant="fadeUp"
+      className="mx-2 mt-24 mb-12 max-w-3xl md:mx-auto"
+    >
       <StepIndicator
         currentStep={currentStep}
         onStepClick={onStepNavigation}
@@ -71,7 +76,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
         includeTicketDetails={includeTicketDetailsStep}
       />
       <div className="mb-6">
-        <h2 className=" font-bold mb-2">Review & Pay</h2>
+        <h2 className="mb-2 font-bold">Review & Pay</h2>
         <p className="text-gray-600">
           Review your order details and complete payment.
         </p>
@@ -121,7 +126,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           shippingRegion={shippingRegion}
         />
       </PaymentErrorBoundary>
-    </div>
+    </Reveal>
   );
 };
 

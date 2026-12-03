@@ -28,6 +28,16 @@
     @apply bg-pri text-black;
   }
 
+  /* Tailwind 4 preflight uses the default cursor on buttons. */
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  input[type='button']:not(:disabled),
+  input[type='submit']:not(:disabled),
+  input[type='reset']:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
   h1 {
     @apply text-xl lg:text-2xl;
   }
@@ -80,32 +90,69 @@
   @apply max-w-screen-lg mx-auto;
 }
 
+/* Clears the fixed blurred header (logo ~100–150px). Use on page roots. */
+.page-pad {
+  @apply pt-24 lg:pt-32;
+}
+
 .layout {
-  @apply px-2 lg:px-24 py-12 lg:py-32;
+  @apply pt-24 lg:pt-32 px-2 lg:px-24 pb-12 lg:pb-32;
 }
 
 .textHover {
   @apply hover:text-brand-gray duration-300;
 }
 
+.filter-bottom,
+.filter-top {
+  --filter-fade: 3.5rem;
+  --filter-fill: rgb(254 254 246 / 0.92);
+}
+
 .filter-bottom {
-  backdrop-filter: blur(2px); /* Apply a strong blur */
   background: linear-gradient(
     to top,
-    rgba(254, 254, 246, 1),
-    #fefef6 /* Stronger opacity at the top */ rgba(254, 254, 246, 0.1),
-    /* Mid-opacity in the center */ rgba(255, 255, 255, 0)
-      /* Fully transparent at the bottom */
+    var(--filter-fill) 0%,
+    rgb(254 254 246 / 0.72) 55%,
+    rgb(254 254 246 / 0.28) 100%
+  );
+}
+
+.filter-bottom::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: var(--filter-fade);
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(254 254 246 / 0.28) 0%,
+    rgb(254 254 246 / 0.12) 40%,
+    rgb(254 254 246 / 0) 100%
   );
 }
 
 .filter-top {
-  backdrop-filter: blur(2px); /* Apply a strong blur */
   background: linear-gradient(
     to bottom,
-    rgba(254, 254, 246, 1),
-    /* Stronger opacity at the top */ rgba(254, 254, 246, 0.1),
-    /* Mid-opacity in the center */ rgba(255, 255, 255, 0)
-      /* Fully transparent at the bottom */
+    var(--filter-fill) 0%,
+    rgb(254 254 246 / 0.72) 55%,
+    rgb(254 254 246 / 0.28) 100%
+  );
+}
+
+.filter-top::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--filter-fade);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(254 254 246 / 0.28) 0%,
+    rgb(254 254 246 / 0.12) 40%,
+    rgb(254 254 246 / 0) 100%
   );
 }

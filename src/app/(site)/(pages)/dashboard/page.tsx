@@ -1,3 +1,4 @@
+import { Reveal } from '../../../_components/Reveal';
 import { DashboardClient } from './page.client';
 
 export const metadata = {
@@ -6,8 +7,10 @@ export const metadata = {
 
 export default function DashboardPage() {
   return (
-    <main className="container mx-auto px-4 py-16">
-      <DashboardClient />
+    <main className="page-pad container mx-auto px-4 pb-16">
+      <Reveal immediate variant="fadeUp">
+        <DashboardClient />
+      </Reveal>
     </main>
   );
 }

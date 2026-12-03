@@ -97,9 +97,7 @@ export function SalesTable({
               <td className="px-2 py-2 text-sm whitespace-nowrap">
                 {formatDate(sale.soldAt)}
               </td>
-              <td className="px-2 py-2 text-sm break-words">
-                {sale.itemName}
-              </td>
+              <td className="px-2 py-2 text-sm break-words">{sale.itemName}</td>
               <td className="px-2 py-2 text-sm">
                 <span
                   className={`px-2 py-1 rounded-full text-xs ${

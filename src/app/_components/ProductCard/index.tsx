@@ -6,8 +6,8 @@ import {
   resolveMediaResource,
   resolveMediaUrl,
 } from '../../_utilities/getMediaUrl';
-import { CMSImage } from '../CMSImage';
 import Button from '../Button';
+import { CMSImage } from '../CMSImage';
 import { RichText } from '../RichText';
 
 interface ProductCardProps {
@@ -20,7 +20,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, type }) => {
 
   const imageResource: string | Media | null | undefined = isRelease
     ? (product as Release).artwork
-  : (product as Merch).mainImage;
+    : (product as Merch).mainImage;
 
   const imageUrl =
     typeof imageResource === 'string'

@@ -608,6 +608,13 @@ export async function importPaidCheckoutSession(
       // Leave stripeFee empty; the periodic fee backfill will fill it.
     }
 
+    if (created?.id) {
+      const { finalizeTicketSaleForDoor } = await import(
+        '../services/ticketDoor'
+      );
+      await finalizeTicketSaleForDoor(payload, String(created.id));
+    }
+
     return { status: 'created', sessionId, transactionId };
   } catch (e: any) {
     return {

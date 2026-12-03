@@ -39,8 +39,14 @@ if (!process.env.PAYLOAD_SECRET?.trim()) {
 const MEDIA_DIR = getMediaRoot();
 
 function hasSizes(doc: unknown): boolean {
-  const sizes = (doc as { sizes?: { thumb?: { filename?: string | null } | null; card?: { filename?: string | null } | null } | null })
-    .sizes;
+  const sizes = (
+    doc as {
+      sizes?: {
+        thumb?: { filename?: string | null } | null;
+        card?: { filename?: string | null } | null;
+      } | null;
+    }
+  ).sizes;
   return Boolean(sizes?.thumb?.filename && sizes?.card?.filename);
 }
 

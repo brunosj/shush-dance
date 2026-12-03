@@ -51,6 +51,16 @@ interface EventTierSummary {
   tickets: TicketSale[];
 }
 
+type DoorSync = 'synced' | 'pending' | 'failed';
+
+function doorSyncOf(ticketSale: TicketSale): DoorSync | null {
+  const value = (ticketSale as TicketSale & { doorSync?: string }).doorSync;
+  if (value === 'synced' || value === 'pending' || value === 'failed') {
+    return value;
+  }
+  return null;
+}
+
 function getSaleCurrency(ticketSale: TicketSale): CheckoutCurrency {
   if (ticketSale.currency) return normalizeCurrency(ticketSale.currency);
   if (
@@ -123,6 +133,22 @@ function getSaleStripeFee(ticketSale: TicketSale): {
     fee: estimateStripeFee(getSaleGross(ticketSale), currency),
     estimated: currency === 'EUR',
   };
+}
+
+function qrCodesSent(sale: TicketSale): boolean {
+  return Boolean(sale.qrEmailSent);
+}
+
+function onDoorList(sale: TicketSale): boolean {
+  return doorSyncOf(sale) === 'synced';
+}
+
+function YesNo({ value }: { value: boolean }) {
+  return (
+    <span className={value ? 'font-medium text-green-800' : 'text-gray-500'}>
+      {value ? 'Yes' : 'No'}
+    </span>
+  );
 }
 
 export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
@@ -575,6 +601,14 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                     <p className="text-sm font-medium text-gray-600">
                       {event.totalQuantity} tickets · {event.totalSales} orders
                     </p>
+                    {event.tickets.some((sale) => {
+                      const sync = doorSyncOf(sale);
+                      return sync === 'pending' || sync === 'failed';
+                    }) ? (
+                      <p className="text-xs font-medium text-amber-800">
+                        Not all orders are on the door list
+                      </p>
+                    ) : null}
                     <p className="text-lg font-bold text-blue-600">
                       {formatCurrency(event.realNet, event.currency)}
                     </p>
@@ -762,6 +796,12 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                           >
                             {formatCombinedStatus(ticketSale)}
                           </span>
+                          <p className="mt-2 text-xs text-gray-600">
+                            QR sent: <YesNo value={qrCodesSent(ticketSale)} />
+                            {' · '}
+                            On door list:{' '}
+                            <YesNo value={onDoorList(ticketSale)} />
+                          </p>
                         </div>
                       );
                     })}
@@ -769,23 +809,29 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                   <table className="hidden md:table w-full table-fixed divide-y divide-gray-200">
                     <thead className="bg-gray-100">
                       <tr>
-                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[26%]">
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[22%]">
                           Customer
                         </th>
-                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[18%]">
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[14%]">
                           Date
                         </th>
-                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[18%]">
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[14%]">
                           Tier
                         </th>
-                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[8%]">
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[6%]">
                           Qty
                         </th>
-                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[14%]">
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[12%]">
                           Total
                         </th>
-                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[16%]">
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[12%]">
                           Status
+                        </th>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[10%]">
+                          QR sent
+                        </th>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[10%]">
+                          On list
                         </th>
                       </tr>
                     </thead>
@@ -830,6 +876,12 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                               >
                                 {formatCombinedStatus(ticketSale)}
                               </span>
+                            </td>
+                            <td className="px-2 py-2 text-sm align-top">
+                              <YesNo value={qrCodesSent(ticketSale)} />
+                            </td>
+                            <td className="px-2 py-2 text-sm align-top">
+                              <YesNo value={onDoorList(ticketSale)} />
                             </td>
                           </tr>
                         );

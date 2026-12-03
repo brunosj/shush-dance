@@ -4,4 +4,4 @@ import { NewsletterEmbed } from './NewsletterEmbed';
 
 export const pageBlocks: Block[] = [NewsletterEmbed];
 
-export { NewsletterEmbed, extractIframeSrc } from './NewsletterEmbed';
+export { extractIframeSrc, NewsletterEmbed } from './NewsletterEmbed';

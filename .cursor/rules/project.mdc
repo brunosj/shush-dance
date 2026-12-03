@@ -1,0 +1,22 @@
+---
+description: SHUSH site and Payload CMS context for this repo
+alwaysApply: true
+---
+
+# SHUSH (shush-dance)
+
+Public site and CMS for [shush.dance](https://shush.dance). One Next.js app serves the site and Payload admin.
+
+- Next.js 16 App Router, React 19, Payload 3.94, MongoDB, Tailwind 4.
+- Package manager is pnpm. Node 22+. Do not use npm or yarn.
+- This Next.js is not the one in older training data. Read `node_modules/next/dist/docs/` before using a Next API, and `AGENTS.md`.
+- Public pages: `src/app/(site)/`. Payload admin and API: `src/app/(payload)/`, `/admin`, `/api`.
+- CMS config: `src/payload/` (collections, fields, hooks, endpoints). Generated types: `src/payload/payload-types.ts`. After a schema change, run `pnpm generate:types`.
+- UI lives in `src/app/_components/`. Shared CMS fields live in `src/payload/fields/`.
+- Collections that matter: Events, Artists, Releases, Tracks, Audio, Merch, Pages, Media, TicketSales, OnlineOrders, Sales, Users.
+- Production is `shush.dance` (PM2 `shushv2`, port 3000, Mongo db `cms`). Staging is `staging.shush.dance` (PM2 `shush-staging`, port 3005, Mongo db `shush_staging`) on the same VPS. See `docs/STAGING.md`. Pushing `main` deploys both. Any other branch deploys staging only.
+- Do not read, edit, or commit `.env` or `.env.production`. Copy names from `.env.example` when a new variable is required.
+- Do not run commands on the VPS. See `.cursor/rules/no-vps-commands.mdc`.
+- Leave `tsconfig.json` alone except for `paths`. Keep `"jsx": "react-jsx"`, both `.next/types` and `.next/dev/types` includes, and no `baseUrl` / `ts-node`. See `.cursor/rules/tsconfig.mdc`.
+- Fixed header uses `filter-top` opacity fade (no blur). Page roots must clear it with `page-pad` (`pt-24 lg:pt-32`) or `.layout` (includes `page-pad`). Do not start content under the header.
+- Motion: use `Reveal` / `RevealItem` from `src/app/_components/Reveal` and variants from `src/utilities/motion` (`motion/react`). Prefer scroll reveal over ad-hoc CSS fades.

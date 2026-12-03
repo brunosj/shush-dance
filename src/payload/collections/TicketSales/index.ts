@@ -1,6 +1,22 @@
-import type { CollectionConfig } from 'payload';
+import type { CollectionAfterChangeHook, CollectionConfig } from 'payload';
 
 import { admins } from '../../access/admins';
+import { cancelDoorTickets } from '../../services/ticketDoor';
+
+const cancelDoorTicketsOnClose: CollectionAfterChangeHook = async ({
+  doc,
+  previousDoc,
+}) => {
+  const closed = (
+    sale: { status?: string; paymentStatus?: string } | undefined,
+  ) =>
+    sale?.status === 'refunded' ||
+    sale?.status === 'cancelled' ||
+    sale?.paymentStatus === 'refunded';
+  if (!closed(doc) || closed(previousDoc)) return doc;
+  await cancelDoorTickets(doc);
+  return doc;
+};
 
 export const TicketSales: CollectionConfig = {
   slug: 'ticket-sales',
@@ -19,6 +35,7 @@ export const TicketSales: CollectionConfig = {
       'totalQuantity',
       'total',
       'status',
+      'doorSync',
       'createdAt',
     ],
   },
@@ -107,6 +124,22 @@ export const TicketSales: CollectionConfig = {
       },
     },
     {
+      name: 'doorSync',
+      type: 'select',
+      label: 'Door list',
+      defaultValue: 'pending',
+      options: [
+        { label: 'Synced', value: 'synced' },
+        { label: 'Pending', value: 'pending' },
+        { label: 'Failed', value: 'failed' },
+      ],
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Whether each admission has been copied to pretix.',
+      },
+    },
+    {
       name: 'event',
       type: 'relationship',
       relationTo: 'events',
@@ -114,8 +147,7 @@ export const TicketSales: CollectionConfig = {
       required: false,
       admin: {
         position: 'sidebar',
-        description:
-          'The event this ticket is for (can be set manually later)',
+        description: 'The event this ticket is for (can be set manually later)',
       },
     },
     {
@@ -244,6 +276,17 @@ export const TicketSales: CollectionConfig = {
                     readOnly: true,
                     description:
                       'Used to retry ticket email delivery safely after payment processing.',
+                  },
+                },
+                {
+                  name: 'qrEmailSent',
+                  type: 'checkbox',
+                  label: 'QR email sent',
+                  defaultValue: false,
+                  admin: {
+                    readOnly: true,
+                    description:
+                      'Set only after the buyer email included a QR code. Older confirmation emails leave this off.',
                   },
                 },
               ],
@@ -518,6 +561,61 @@ export const TicketSales: CollectionConfig = {
           ],
         },
         {
+          label: 'Door',
+          fields: [
+            {
+              name: 'admissions',
+              type: 'array',
+              label: 'Admissions',
+              admin: {
+                description:
+                  'One QR code per person. pretixSCAN reads the token.',
+              },
+              fields: [
+                {
+                  name: 'token',
+                  type: 'text',
+                  required: true,
+                },
+                {
+                  name: 'tierName',
+                  type: 'text',
+                },
+                {
+                  name: 'holderName',
+                  type: 'text',
+                },
+                {
+                  name: 'pretixOrderCode',
+                  type: 'text',
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'pretixSyncStatus',
+                  type: 'select',
+                  defaultValue: 'pending',
+                  options: [
+                    { label: 'Pending', value: 'pending' },
+                    { label: 'Synced', value: 'synced' },
+                    { label: 'Failed', value: 'failed' },
+                  ],
+                },
+                {
+                  name: 'pretixSyncError',
+                  type: 'text',
+                },
+                {
+                  name: 'scannedAt',
+                  type: 'date',
+                  admin: {
+                    date: { pickerAppearance: 'dayAndTime' },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: 'Notes',
           fields: [
             {
@@ -538,4 +636,7 @@ export const TicketSales: CollectionConfig = {
       ],
     },
   ],
+  hooks: {
+    afterChange: [cancelDoorTicketsOnClose],
+  },
 };

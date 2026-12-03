@@ -1,7 +1,6 @@
 import type { Event } from '../../payload/payload-types';
-
-import { CACHE_TAGS } from './cacheTags';
 import { cached } from './cached';
+import { CACHE_TAGS } from './cacheTags';
 import { getLocalPayload } from './localPayload';
 
 async function queryEvents(options?: {
@@ -38,9 +37,7 @@ export const fetchEvents = async (options?: {
   }
 
   const day = new Date().toISOString().slice(0, 10);
-  const key = options?.upcomingOnly
-    ? `events-upcoming-${day}`
-    : 'events-all';
+  const key = options?.upcomingOnly ? `events-upcoming-${day}` : 'events-all';
   return cached(() => queryEvents(options), [key], {
     tags: [CACHE_TAGS.site, CACHE_TAGS.events],
     revalidate: options?.upcomingOnly ? 60 * 60 : false,

@@ -24,9 +24,7 @@ function mediaId(
   return String(value.id);
 }
 
-console.log(
-  `migrateEventLegacyFlyers — ${dryRun ? 'dry-run' : 'live'}`,
-);
+console.log(`migrateEventLegacyFlyers — ${dryRun ? 'dry-run' : 'live'}`);
 
 const payload = await getPayload({ config });
 

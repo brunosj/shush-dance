@@ -27,15 +27,21 @@ export const getPaymentStatusEndpoint: Endpoint = {
         typeof paymentIntentId !== 'string' ||
         !PAYMENT_INTENT_ID_PATTERN.test(paymentIntentId)
       ) {
-        return Response.json({
-          error: 'Invalid or missing payment_intent parameter',
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Invalid or missing payment_intent parameter',
+          },
+          { status: 400 },
+        );
       }
 
       if (!process.env.STRIPE_SECRET_KEY) {
-        return Response.json({
-          error: 'Payment verification is not configured',
-        }, { status: 500 });
+        return Response.json(
+          {
+            error: 'Payment verification is not configured',
+          },
+          { status: 500 },
+        );
       }
 
       const stripe = getStripeInstance();
@@ -48,9 +54,12 @@ export const getPaymentStatusEndpoint: Endpoint = {
       });
     } catch (error) {
       console.error('❌ Failed to retrieve payment status:', error);
-      return Response.json({
-        error: 'Failed to verify payment status',
-      }, { status: 500 });
+      return Response.json(
+        {
+          error: 'Failed to verify payment status',
+        },
+        { status: 500 },
+      );
     }
   },
 };
