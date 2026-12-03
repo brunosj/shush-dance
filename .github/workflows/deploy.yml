@@ -6,7 +6,8 @@ on:
       - main
 
 jobs:
-  deploy:
+  deploy-production:
+    name: Production
     runs-on: ubuntu-latest
 
     steps:
@@ -86,8 +87,60 @@ jobs:
             ls -la /home/lando/shush/repo/
           '
 
+  deploy-staging:
+    name: Staging
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+        run: |
+          mkdir -p ~/.ssh/
+          echo "${SSH_PRIVATE_KEY}" | tr -d '\r' > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H $HOST >> ~/.ssh/known_hosts
+
+      - name: Execute staging deployment script
+        env:
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+        run: |
+          set -e
+          echo "🚀 Starting SHUSH staging deployment (tracks main)..."
+          ssh -o StrictHostKeyChecking=no ${{ env.USERNAME }}@${{ env.HOST }} "
+            set -e
+            if [ ! -d '/home/lando/shush-staging/repo' ]; then
+              echo '❌ Staging repo directory not found. See docs/STAGING.md bootstrap.'
+              exit 1
+            fi
+            cd /home/lando/shush-staging/repo
+            git fetch origin
+            git reset --hard origin/main
+            bash scripts/deploy-staging.sh
+          "
+          exit $?
+
+      - name: Verify staging deployment
+        if: success()
+        env:
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ env.USERNAME }}@${{ env.HOST }} '
+            set -e
+            export PATH=$HOME/.nvm/versions/node/v22.23.5/bin:$HOME/.local/share/pnpm:$PATH
+            curl -sf http://localhost:3005/api/health
+            echo "✅ Staging OK"
+          '
+
   notify:
-    needs: deploy
+    needs: [deploy-production, deploy-staging]
     runs-on: ubuntu-latest
     if: failure()
 
