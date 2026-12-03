@@ -270,6 +270,39 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
       .join(' | ');
   };
 
+  const saleHasCheckoutAnswers = (ticketSale: TicketSale) =>
+    (ticketSale.tickets || []).some((line) =>
+      formatPayloadAnswerSetsForDisplay(line.answerSets),
+    );
+
+  const eventHasCheckoutAnswers = (event: EventTierSummary) =>
+    event.tickets.some(saleHasCheckoutAnswers);
+
+  const formatCombinedStatus = (ticketSale: TicketSale) => {
+    const ticket = ticketSale.status;
+    const payment = ticketSale.paymentStatus;
+    if (payment && ticket !== payment) {
+      return `${payment} · ${ticket}`;
+    }
+    return ticket;
+  };
+
+  const combinedStatusColor = (ticketSale: TicketSale) => {
+    if (
+      ticketSale.paymentStatus === 'refunded' ||
+      ticketSale.status === 'refunded'
+    ) {
+      return 'bg-orange-100 text-orange-800';
+    }
+    if (ticketSale.paymentStatus === 'failed') {
+      return 'bg-red-100 text-red-800';
+    }
+    if (ticketSale.paymentStatus === 'pending') {
+      return 'bg-yellow-100 text-yellow-800';
+    }
+    return getStatusColor(ticketSale.status);
+  };
+
   const _getEventTitle = (event: string | Event | null | undefined) => {
     if (!event) return 'N/A';
     if (typeof event === 'string') return 'Event ID: ' + event;
@@ -286,21 +319,6 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
         return 'bg-red-100 text-red-800';
       case 'refunded':
         return 'bg-yellow-100 text-yellow-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getPaymentStatusColor = (status: string) => {
-    switch (status) {
-      case 'paid':
-        return 'bg-green-100 text-green-800';
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'failed':
-        return 'bg-red-100 text-red-800';
-      case 'refunded':
-        return 'bg-orange-100 text-orange-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -503,8 +521,8 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
               className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow"
             >
               <div className="p-4 bg-white">
-                <div className="flex justify-between items-start mb-4 pb-3 border-b border-gray-100">
-                  <div className="flex-1">
+                <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-start mb-4 pb-3 border-b border-gray-100">
+                  <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-base mb-1">
                       {event.eventTitle}
                     </h3>
@@ -553,7 +571,7 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                       )}
                     </div>
                   </div>
-                  <div className="text-right min-w-[180px]">
+                  <div className="text-left lg:text-right shrink-0">
                     <p className="text-sm font-medium text-gray-600">
                       {event.totalQuantity} tickets · {event.totalSales} orders
                     </p>
@@ -634,10 +652,10 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                     ))}
                 </div>
 
-                <div className="flex gap-2 mt-4 pt-4 border-t border-gray-100">
+                <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100">
                   <button
                     onClick={() => toggleEventExpansion(event.eventId)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                    className="w-full sm:flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors text-sm"
                   >
                     <svg
                       className="w-5 h-5"
@@ -659,31 +677,33 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                     {expandedEvents.has(event.eventId) ? 'Hide' : 'Show'} Ticket
                     Details ({event.tickets.length})
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => exportCheckoutAnswersToExcel(event)}
-                    title="Only tiers with meal/allergy answers collected at checkout."
-                    className="flex items-center justify-center gap-2 px-4 py-2 border-2 border-green-600 text-green-700 bg-white rounded-md hover:bg-green-50 transition-colors text-sm"
-                  >
-                    <svg
-                      className="w-5 h-5 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                  {eventHasCheckoutAnswers(event) ? (
+                    <button
+                      type="button"
+                      onClick={() => exportCheckoutAnswersToExcel(event)}
+                      title="Meal/allergy answers collected at checkout."
+                      className="flex items-center justify-center gap-2 px-3 py-2 border border-green-600 text-green-700 bg-white rounded-md hover:bg-green-50 transition-colors text-xs sm:text-sm"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                    Export checkout answers
-                  </button>
+                      <svg
+                        className="w-5 h-5 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                      Export checkout answers
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => exportEventToExcel(event)}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
+                    className="flex items-center justify-center gap-2 px-3 py-2 border border-green-600 text-green-800 bg-green-50 rounded-md hover:bg-green-100 transition-colors text-xs sm:text-sm"
                   >
                     <svg
                       className="w-5 h-5"
@@ -704,97 +724,118 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
               </div>
 
               {expandedEvents.has(event.eventId) && (
-                <div className="border-t border-gray-200 bg-gray-50">
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-100">
-                        <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Ticket #
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Date
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Customer
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Tier
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Ticket details
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Qty
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Total
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Status
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Payment
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {event.tickets.map((ticketSale) => (
+                <div className="border-t border-gray-200 bg-gray-50 p-3 md:p-4">
+                  <div className="md:hidden space-y-3">
+                    {event.tickets.map((ticketSale) => {
+                      const details = saleHasCheckoutAnswers(ticketSale)
+                        ? formatSaleTicketDetails(ticketSale)
+                        : null;
+                      return (
+                        <div
+                          key={ticketSale.id}
+                          className="rounded-md border border-gray-200 bg-white p-3 text-sm"
+                        >
+                          <p className="font-medium">
+                            {ticketSale.firstName} {ticketSale.lastName}
+                          </p>
+                          <p className="text-xs text-gray-500 font-mono">
+                            {ticketSale.ticketNumber}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {formatDateTime(ticketSale.createdAt)} ·{' '}
+                            {ticketSale.ticketTier || 'N/A'} · Qty{' '}
+                            {getTotalQuantity(ticketSale)}
+                          </p>
+                          <p className="font-semibold mt-1">
+                            {formatCurrency(
+                              ticketSale.ticketTotals.total,
+                              getSaleCurrency(ticketSale),
+                            )}
+                          </p>
+                          {details ? (
+                            <p className="text-xs text-gray-600 mt-2 break-words">
+                              {details}
+                            </p>
+                          ) : null}
+                          <span
+                            className={`inline-block mt-2 px-2 py-1 rounded-full text-xs font-medium ${combinedStatusColor(ticketSale)}`}
+                          >
+                            {formatCombinedStatus(ticketSale)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <table className="hidden md:table w-full table-fixed divide-y divide-gray-200">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[26%]">
+                          Customer
+                        </th>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[18%]">
+                          Date
+                        </th>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[18%]">
+                          Tier
+                        </th>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[8%]">
+                          Qty
+                        </th>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[14%]">
+                          Total
+                        </th>
+                        <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase w-[16%]">
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {event.tickets.map((ticketSale) => {
+                        const details = saleHasCheckoutAnswers(ticketSale)
+                          ? formatSaleTicketDetails(ticketSale)
+                          : null;
+                        return (
                           <tr key={ticketSale.id} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 whitespace-nowrap text-sm font-mono">
-                              {ticketSale.ticketNumber}
+                            <td className="px-2 py-2 text-sm align-top">
+                              <p className="font-medium break-words">
+                                {ticketSale.firstName} {ticketSale.lastName}
+                              </p>
+                              <p className="text-[11px] text-gray-500 font-mono break-all">
+                                {ticketSale.ticketNumber}
+                              </p>
+                              {details ? (
+                                <p className="text-xs text-gray-600 mt-1 break-words whitespace-normal">
+                                  {details}
+                                </p>
+                              ) : null}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm">
+                            <td className="px-2 py-2 text-sm align-top">
                               {formatDateTime(ticketSale.createdAt)}
                             </td>
-                            <td className="px-4 py-3 text-sm">
-                              <div>
-                                <p className="font-medium">
-                                  {ticketSale.firstName} {ticketSale.lastName}
-                                </p>
-                                <p className="text-xs text-gray-500">
-                                  {ticketSale.customerEmail}
-                                </p>
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-sm">
+                            <td className="px-2 py-2 text-sm align-top break-words">
                               {ticketSale.ticketTier || 'N/A'}
                             </td>
-                            <td className="px-4 py-3 text-sm text-gray-600 max-w-xs">
-                              {formatSaleTicketDetails(ticketSale) || '—'}
-                            </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm font-semibold">
+                            <td className="px-2 py-2 text-sm font-semibold align-top">
                               {getTotalQuantity(ticketSale)}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                            <td className="px-2 py-2 text-sm font-medium align-top tabular-nums">
                               {formatCurrency(
                                 ticketSale.ticketTotals.total,
                                 getSaleCurrency(ticketSale),
                               )}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm">
+                            <td className="px-2 py-2 text-sm align-top">
                               <span
-                                className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                                  ticketSale.status,
-                                )}`}
+                                className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${combinedStatusColor(ticketSale)}`}
                               >
-                                {ticketSale.status}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm">
-                              <span
-                                className={`px-2 py-1 rounded-full text-xs font-medium ${getPaymentStatusColor(
-                                  ticketSale.paymentStatus,
-                                )}`}
-                              >
-                                {ticketSale.paymentStatus}
+                                {formatCombinedStatus(ticketSale)}
                               </span>
                             </td>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>

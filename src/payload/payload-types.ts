@@ -846,11 +846,11 @@ export interface Page {
   } | null;
   showEventsFirst?: boolean | null;
   /**
-   * Shown on the homepage. Leave empty to hide the release block (events stay automatic).
+   * Manual only — nothing shows until you pick a release. Events on the homepage stay automatic.
    */
   featuredRelease?: (string | null) | Release;
   /**
-   * Shown on the homepage. Leave empty to hide the merch block.
+   * Manual only — nothing shows until you pick a merch item.
    */
   featuredMerch?: (string | null) | Merch;
   /**

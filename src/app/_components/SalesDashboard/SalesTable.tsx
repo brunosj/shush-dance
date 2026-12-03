@@ -42,14 +42,14 @@ export function SalesTable({
   };
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200">
-      <table className="min-w-full divide-y divide-gray-200">
+    <div className="rounded-lg border border-gray-200">
+      <table className="w-full table-fixed divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
                 onClick={() => onSort(column.key)}
               >
                 <div className="flex items-center space-x-1">
@@ -94,11 +94,13 @@ export function SalesTable({
         <tbody className="bg-white divide-y divide-gray-200">
           {sales.map((sale) => (
             <tr key={sale.id} className="hover:bg-gray-50">
-              <td className="px-6 py-4 whitespace-nowrap text-sm">
+              <td className="px-2 py-2 text-sm whitespace-nowrap">
                 {formatDate(sale.soldAt)}
               </td>
-              <td className="px-6 py-4 text-sm">{sale.itemName}</td>
-              <td className="px-6 py-4 text-sm">
+              <td className="px-2 py-2 text-sm break-words">
+                {sale.itemName}
+              </td>
+              <td className="px-2 py-2 text-sm">
                 <span
                   className={`px-2 py-1 rounded-full text-xs ${
                     sale.type === 'record'
@@ -111,24 +113,24 @@ export function SalesTable({
                   {sale.type}
                 </span>
               </td>
-              <td className="px-6 py-4 text-sm">
+              <td className="px-2 py-2 text-sm">
                 <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">
                   {sale.countryCode || 'N/A'}
                 </span>
               </td>
-              <td className="px-6 py-4 text-sm">
+              <td className="px-2 py-2 text-sm tabular-nums whitespace-nowrap">
                 {formatCurrency(sale.itemTotal, sale.currency)}
               </td>
-              <td className="px-6 py-4 text-sm">
+              <td className="px-2 py-2 text-sm tabular-nums whitespace-nowrap">
                 {formatCurrency(sale.netAmount, sale.currency)}
               </td>
-              <td className="px-6 py-4 text-sm">
+              <td className="px-2 py-2 text-sm tabular-nums whitespace-nowrap">
                 {formatCurrency(calculateTaxAmount(sale), sale.currency)}
               </td>
-              <td className="px-6 py-4 text-sm">
+              <td className="px-2 py-2 text-sm tabular-nums whitespace-nowrap">
                 {formatNumber(sale.taxRate, 1)}%
               </td>
-              <td className="px-6 py-4 text-sm">
+              <td className="px-2 py-2 text-sm tabular-nums whitespace-nowrap">
                 {formatCurrency(sale.transactionFee, sale.currency)}
               </td>
             </tr>
