@@ -13,7 +13,7 @@ That status field is the right check-in switch. The current ticket number is the
 The same `ticketNumber` is minted in more than one place. All of them need the same admission records:
 
 - [`src/payload/utils/processStripeOrder.ts`](../src/payload/utils/processStripeOrder.ts)
-- [`src/payload/endpoints/stripeWebhookSimple.ts`](../src/payload/endpoints/stripeWebhookSimple.ts)
+- [`src/payload/endpoints/stripeWebhook.ts`](../src/payload/endpoints/stripeWebhook.ts)
 - [`src/payload/endpoints/createOrder.ts`](../src/payload/endpoints/createOrder.ts)
 - [`src/payload/endpoints/stripeBackfillTicketSales.ts`](../src/payload/endpoints/stripeBackfillTicketSales.ts)
 - [`src/payload/utils/importPaidCheckoutSession.ts`](../src/payload/utils/importPaidCheckoutSession.ts)

@@ -1,6 +1,6 @@
 /**
  * Permanently convert stored Slate rich text to Lexical JSON.
- * Run only against a database backup (e.g. cms_v3_staging).
+ * Run only against a database backup (e.g. shush_staging), not production.
  *
  *   pnpm migrate:slate-to-lexical
  *

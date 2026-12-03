@@ -3,13 +3,18 @@
 set -e
 set -x
 
-echo "Starting SHUSH deployment..."
+DEPLOY_LABEL="${DEPLOY_LABEL:-SHUSH production}"
 
-export PATH=$HOME/.nvm/versions/node/v22.23.5/bin:$HOME/.local/share/pnpm:$PATH
+echo "Starting ${DEPLOY_LABEL} deployment..."
 
-REPO_DIR="/home/lando/shush/repo"
-PM2_NAME="shushv2"
-SHARED_MEDIA_DIR="/home/lando/shush/media"
+export PATH="${NVM_BIN:-$HOME/.nvm/versions/node/v22.23.5/bin}:$HOME/.local/share/pnpm:$PATH"
+
+REPO_DIR="${REPO_DIR:-/home/lando/shush/repo}"
+GIT_BRANCH="${GIT_BRANCH:-main}"
+PM2_NAME="${PM2_NAME:-shushv2}"
+APP_PORT="${APP_PORT:-3000}"
+SHARED_MEDIA_DIR="${SHARED_MEDIA_DIR:-/home/lando/shush/media}"
+PNPM_SERVE_CMD="${PNPM_SERVE_CMD:-serve}"
 
 cd "$REPO_DIR"
 
@@ -18,7 +23,7 @@ echo "STEP 1: Pull & Install"
 echo "=========================================="
 
 git fetch origin
-git reset --hard origin/main
+git reset --hard "origin/${GIT_BRANCH}"
 
 pnpm install
 
@@ -41,12 +46,9 @@ echo "=========================================="
 echo "STEP 4: Restart PM2"
 echo "=========================================="
 
-pm2 delete shush-blue 2>/dev/null || true
-pm2 delete shush-green 2>/dev/null || true
-pm2 delete shushv3 2>/dev/null || true
 pm2 delete "$PM2_NAME" 2>/dev/null || true
 
-pm2 start pnpm --interpreter bash --name "$PM2_NAME" --cwd "$REPO_DIR" -- serve
+PORT="$APP_PORT" pm2 start pnpm --interpreter bash --name "$PM2_NAME" --cwd "$REPO_DIR" -- "$PNPM_SERVE_CMD"
 
 echo "Waiting for process to initialize..."
 sleep 15
@@ -62,7 +64,7 @@ echo "=========================================="
 echo "STEP 5: Health Check"
 echo "=========================================="
 
-HEALTH_ENDPOINT="http://localhost:3000/api/health"
+HEALTH_ENDPOINT="http://localhost:${APP_PORT}/api/health"
 APP_READY=false
 
 for i in {1..90}; do

@@ -12,7 +12,7 @@
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
     "serve": "cross-env NODE_OPTIONS=--no-deprecation PORT=3000 next start",
-    "serve-green": "cross-env NODE_OPTIONS=--no-deprecation PORT=3001 next start",
+    "serve:staging": "cross-env NODE_OPTIONS=--no-deprecation PORT=3005 next start",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:graphQLSchema": "cross-env NODE_OPTIONS=--no-deprecation payload generate:graphQLSchema",

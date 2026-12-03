@@ -44,7 +44,7 @@ See [docs/PERFORMANCE_CACHE.md](docs/PERFORMANCE_CACHE.md) (tagged data cache, l
 
 ## Docs
 
-- [PAYLOAD_V3_MIGRATION.md](docs/PAYLOAD_V3_MIGRATION.md)
+- [STAGING.md](docs/STAGING.md) — `staging.shush.dance` bootstrap and workflow
 - [docs/IMAGES_LQIP.md](docs/IMAGES_LQIP.md)
 - [docs/PERFORMANCE_CACHE.md](docs/PERFORMANCE_CACHE.md)
 
