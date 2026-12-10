@@ -3,8 +3,6 @@ import {
   Body,
   Container,
   Head,
-  Heading,
-  Hr,
   Html,
   Img,
   Link,
@@ -13,17 +11,21 @@ import {
   Text,
 } from 'react-email';
 
-import {
-  DetailRow,
-  type TicketConfirmationLine,
-  type TicketConfirmationPass,
-  type TicketReceipt,
+import type {
+  TicketConfirmationLine,
+  TicketConfirmationPass,
+  TicketReceipt,
 } from './TicketConfirmationEmail';
 
 const cream = '#fefef6';
 const ink = '#111111';
 const muted = '#5c5c5c';
 const logoSrc = 'https://shush.dance/shush_triple_logo_black.png';
+const letterFont = 'Georgia, "Times New Roman", serif';
+
+const telegramUrl = 'https://t.me/shush_dance';
+const newsletterUrl =
+  'https://f897bc55.sibforms.com/serve/MUIFAEoWl0qn4J9sTuWxpKK6zLJvzFVAuVgknAPMs6QuJ3nHnkwOIi9oQxP8nSxS2Xq0fA5rKs4JPgN_LbLTvxp-zNEQW92DWZzG3RPU8Hn-sWzb8XIZdQ5nbHhsQBFF2fTSEZzIU_w-0XN1Vr2_YrN1Pt5GnOn1m4jetssanQhPV32EdtWKBtaCwnLv1Oc8Kn162q2gcrLDQ3oX';
 
 export type TicketQrFollowupEmailProps = {
   firstName: string;
@@ -36,30 +38,44 @@ export type TicketQrFollowupEmailProps = {
   eventFooterHtml?: string;
 };
 
-function eventDay(value?: string | null): string | null {
-  if (!value) return null;
-  const day = value.slice(0, 10);
-  const [year, month, date] = day.split('-').map(Number);
-  if (!year || !month || !date) return day;
-  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+function paragraph(children: React.ReactNode) {
+  return (
+    <Text
+      style={{
+        margin: '0 0 16px',
+        fontFamily: letterFont,
+        fontSize: '16px',
+        lineHeight: 1.6,
+        color: ink,
+      }}
+    >
+      {children}
+    </Text>
+  );
+}
+
+function heading(label: string) {
+  return (
+    <Text
+      style={{
+        margin: '28px 0 12px',
+        fontFamily: letterFont,
+        fontSize: '13px',
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+        color: muted,
+      }}
+    >
+      {label}
+    </Text>
+  );
 }
 
 export function TicketQrFollowupEmail({
-  firstName,
-  eventTitle,
-  eventDate,
-  eventLocation,
   lines,
-  receipt,
   passes,
   eventFooterHtml,
 }: TicketQrFollowupEmailProps) {
-  const when = eventDay(eventDate);
   const ticketCount =
     passes.length || lines.reduce((sum, line) => sum + line.quantity, 0) || 1;
   const many = ticketCount > 1;
@@ -67,12 +83,15 @@ export function TicketQrFollowupEmail({
   return (
     <Html lang="en">
       <Head />
-      <Preview>Your door code for {eventTitle}</Preview>
+      <Preview>
+        Friday at 90mil — Kahil El&apos;Zabar &amp; Isaiah Collier, and your
+        door code
+      </Preview>
       <Body
         style={{
           margin: 0,
           backgroundColor: cream,
-          fontFamily: 'Georgia, "Times New Roman", serif',
+          fontFamily: letterFont,
           color: ink,
         }}
       >
@@ -97,68 +116,35 @@ export function TicketQrFollowupEmail({
             />
           </Section>
 
-          <Heading
-            as="h1"
-            style={{
-              margin: '0 auto 32px',
-              maxWidth: '400px',
-              fontSize: '26px',
-              fontWeight: 400,
-              lineHeight: 1.3,
-              color: ink,
-              textAlign: 'center',
-            }}
-          >
-            {eventTitle}
-          </Heading>
+          {paragraph('Dear music lover,')}
+          {paragraph(
+            "Thank you for joining us this Friday night in Berlin. We're incredibly excited to be hosting Kahil El'Zabar in Berlin again, this time for a very special duo concert alongside fellow Chicagoan Isaiah Collier. In this mail you will find essential information regarding our event, and your door code.",
+          )}
 
-          <Text
-            style={{ margin: '0 0 16px', fontSize: '16px', lineHeight: 1.6 }}
-          >
-            Dear {firstName || 'friend'},
-          </Text>
-          <Text
-            style={{ margin: '0 0 16px', fontSize: '16px', lineHeight: 1.6 }}
-          >
-            You already bought {many ? 'tickets' : 'a ticket'} for this event.
-            We have since then introduced a ticketing system with QR codes, and{' '}
-            {many
-              ? 'these are your personal codes (one code per ticket).'
-              : 'this is your personal code.'}
-          </Text>
-          {when || eventLocation ? (
-            <Text
-              style={{ margin: '0 0 16px', fontSize: '16px', lineHeight: 1.6 }}
-            >
-              We look forward to welcoming you
-              {eventLocation ? (
-                <>
-                  {' '}
-                  at <span style={{ fontWeight: 600 }}>{eventLocation}</span>
-                </>
-              ) : null}
-              {when ? (
-                <>
-                  {' '}
-                  on <span style={{ fontWeight: 600 }}>{when}</span>
-                </>
-              ) : null}
-              .
-            </Text>
-          ) : null}
+          {paragraph(
+            <>
+              You already bought {many ? 'tickets' : 'a ticket'} for this event.
+              We have since then introduced a ticketing system with QR codes,
+              and{' '}
+              {many
+                ? 'these are your personal codes (one code per ticket).'
+                : 'this is your personal code.'}
+            </>,
+          )}
 
+          {heading('Your ticket')}
           {passes.map((pass) => (
             <Section
               key={pass.cid}
               style={{
-                margin: '28px 0 32px',
-                padding: '16px',
+                margin: '8px 0 28px',
                 textAlign: 'center',
               }}
             >
               <Text
                 style={{
                   margin: '0 0 12px',
+                  fontFamily: letterFont,
                   fontSize: '16px',
                   lineHeight: 1.4,
                   color: ink,
@@ -185,6 +171,7 @@ export function TicketQrFollowupEmail({
                   href={pass.url}
                   style={{
                     color: ink,
+                    fontFamily: letterFont,
                     fontSize: '15px',
                     textDecoration: 'underline',
                   }}
@@ -195,89 +182,94 @@ export function TicketQrFollowupEmail({
             </Section>
           ))}
 
+          {heading('Venue information')}
           <Text
-            style={{ margin: '4px 0 24px', fontSize: '16px', lineHeight: 1.6 }}
+            style={{
+              margin: '0 0 16px',
+              fontFamily: letterFont,
+              fontSize: '16px',
+              lineHeight: 1.5,
+              fontWeight: 700,
+              color: ink,
+            }}
           >
-            Thanks for supporting us and what we do.
+            90mil
             <br />
-            See you on the dance!
+            An der Michaelbrücke 1
             <br />
-            <span
-              style={{ display: 'block', height: '6px', lineHeight: '6px' }}
-            >
-              &nbsp;
-            </span>
-            - SHUSH
+            10179 Berlin
+          </Text>
+          {paragraph(
+            'To reach the venue, you have to go through a large metal gate. Please be considerate and cautious of noise when entering and leaving.',
+          )}
+          {paragraph(
+            '90mil is a non-profit, DIY, community-led space and runs with a membership-based model. Everyone who is not a member already can purchase a yearly membership of 5€ on the door (this of course means you can visit other events at the space).',
+          )}
+          {paragraph(
+            'There will be merch available on the night (card and cash payments), including shirts and posters. Please be aware that the bar is cash only.',
+          )}
+
+          {heading('Timetable')}
+          <Text
+            style={{
+              margin: '0 0 16px',
+              fontFamily: letterFont,
+              fontSize: '16px',
+              lineHeight: 1.5,
+              color: ink,
+            }}
+          >
+            <strong>7pm</strong>
+            <br />
+            Doors
+            <br />
+            <br />
+            <strong>8pm</strong>
+            <br />
+            Dudù Kouate + Julia Biłat Duo
+            <br />
+            <br />
+            <strong>9.30pm</strong>
+            <br />
+            Kahil El&apos;Zabar &amp; Isaiah Collier
           </Text>
 
-          <Section>
-            <Text
-              style={{
-                margin: '0 0 14px',
-                fontSize: '13px',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                color: muted,
-              }}
-            >
-              Ticket details
-            </Text>
-            {lines.map((line) => (
-              <DetailRow
-                key={`${line.name}-${line.total}-${line.detail || ''}`}
-                label={line.name}
-                value={`${line.quantity} × ${line.total}`}
-                detail={line.detail}
-              />
-            ))}
-            <DetailRow label="Subtotal (excl. VAT)" value={receipt.subtotal} />
-            <DetailRow label="VAT (included)" value={receipt.vat} />
-            <DetailRow label="Total" value={receipt.total} />
-            <Hr style={{ borderColor: '#d9d4c4', margin: '8px 0 14px' }} />
-            <DetailRow label="Name" value={receipt.customerName} />
-            <DetailRow label="Email" value={receipt.email} />
-            <DetailRow label="Ticket number" value={receipt.ticketNumber} />
-            <DetailRow label="Payment" value={receipt.paymentMethod} />
-            <DetailRow label="Transaction" value={receipt.transactionId} />
-          </Section>
+          {paragraph(
+            <>
+              If you&apos;ve got any other questions regarding our event,
+              don&apos;t hesitate to reach out. We host a wide range of events
+              centered around soulful music of many genres, including club
+              nights, concerts and listening sessions, in Berlin and elsewhere.
+              If you would like to keep up with future events, you can follow
+              our{' '}
+              <Link
+                href={telegramUrl}
+                style={{ color: ink, textDecoration: 'underline' }}
+              >
+                Telegram channel
+              </Link>{' '}
+              or{' '}
+              <Link
+                href={newsletterUrl}
+                style={{ color: ink, textDecoration: 'underline' }}
+              >
+                subscribe to our newsletter
+              </Link>
+              .
+            </>,
+          )}
+
+          {paragraph(
+            <>
+              See you on Friday,
+              <br />
+              SHUSH Crew
+            </>,
+          )}
 
           {eventFooterHtml ? (
             <div dangerouslySetInnerHTML={{ __html: eventFooterHtml }} />
           ) : null}
-
-          <Hr style={{ borderColor: '#d9d4c4', margin: '8px 0 14px' }} />
-          <Text
-            style={{
-              margin: '0 0 4px',
-              fontSize: '14px',
-              lineHeight: 1.5,
-              color: ink,
-            }}
-          >
-            SHUSH GbR
-          </Text>
-          <Text
-            style={{
-              margin: '0',
-              fontSize: '13px',
-              lineHeight: 1.5,
-              color: muted,
-            }}
-          >
-            Badstr. 64
-            <br />
-            13357 Berlin
-          </Text>
-          <Link
-            href="https://shush.dance"
-            style={{
-              fontSize: '13px',
-              color: ink,
-              textDecoration: 'underline',
-            }}
-          >
-            shush.dance
-          </Link>
         </Container>
       </Body>
     </Html>
