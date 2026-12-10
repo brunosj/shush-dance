@@ -30,6 +30,12 @@ import {
   eventMessageSendEndpoint,
   eventMessageSendTestEndpoint,
 } from './endpoints/eventMessages';
+import {
+  eventQrFollowupCountEndpoint,
+  eventQrFollowupSendEndpoint,
+  eventQrFollowupSendTestEndpoint,
+  eventQrFollowupSyncDoorEndpoint,
+} from './endpoints/eventQrFollowup';
 import { getPaymentStatusEndpoint } from './endpoints/getPaymentStatus';
 import { healthEndpoint } from './endpoints/health';
 import { monitorPaymentSystemEndpoint } from './endpoints/monitorPaymentSystem';
@@ -132,6 +138,10 @@ export default buildConfig({
     eventMessageRecipientCountEndpoint,
     eventMessageSendTestEndpoint,
     eventMessageSendEndpoint,
+    eventQrFollowupCountEndpoint,
+    eventQrFollowupSyncDoorEndpoint,
+    eventQrFollowupSendTestEndpoint,
+    eventQrFollowupSendEndpoint,
   ],
   email: nodemailerAdapter({
     defaultFromName: 'SHUSH',

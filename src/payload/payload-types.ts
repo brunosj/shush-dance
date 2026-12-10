@@ -191,20 +191,16 @@ export interface Event {
   image?: (string | null) | Media;
   ticketsAvailable?: boolean | null;
   /**
+   * When on, each buyer gets QR codes, pretix door copy, and pretixSCAN check-in. When off, confirmation is list-at-the-door only.
+   */
+  doorQrCheckIn?: boolean | null;
+  /**
    * Ticket prices and Stripe charges use this currency.
    */
   currency: 'EUR' | 'GBP';
-  /**
-   * Door-list event on door.shush.dance. Created on the first paid sale.
-   */
-  pretixEvent?: string | null;
   ticketTiers?:
     | {
         tierName: string;
-        /**
-         * Set when this tier is copied to the door list.
-         */
-        pretixItemId?: number | null;
         /**
          * Final customer-facing ticket price in the event currency, VAT included.
          */
@@ -215,6 +211,14 @@ export interface Event {
         vatRate?: number | null;
         visible?: boolean | null;
         strikeThrough?: boolean | null;
+        /**
+         * Sell this tier only via a guest URL, not on the event page.
+         */
+        secretLink?: boolean | null;
+        /**
+         * Copy the guest URL after save.
+         */
+        accessCode?: string | null;
         /**
          * Optional questions asked at checkout, once per ticket unit (e.g. meal choice, allergies). Not used for Payment Links.
          */
@@ -245,6 +249,10 @@ export interface Event {
          * Optional reference URL for this tier’s Payment Link. Sync matches on Stripe Price ID above, not this URL.
          */
         ticketLink?: string | null;
+        /**
+         * Set when this tier is copied to the door list.
+         */
+        pretixItemId?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -271,6 +279,15 @@ export interface Event {
    */
   stripeCatalogMatchKey?: string | null;
   slug?: string | null;
+  qrFollowupSendStatus?: ('draft' | 'sending' | 'sent') | null;
+  qrFollowupSentCount?: number | null;
+  qrFollowupFailedCount?: number | null;
+  qrFollowupSkippedCount?: number | null;
+  qrFollowupCompletedAt?: string | null;
+  /**
+   * Door-list event on door.shush.dance. Created on the first paid sale.
+   */
+  pretixEvent?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1163,17 +1180,18 @@ export interface EventsSelect<T extends boolean = true> {
   event_information?: T;
   image?: T;
   ticketsAvailable?: T;
+  doorQrCheckIn?: T;
   currency?: T;
-  pretixEvent?: T;
   ticketTiers?:
     | T
     | {
         tierName?: T;
-        pretixItemId?: T;
         price?: T;
         vatRate?: T;
         visible?: T;
         strikeThrough?: T;
+        secretLink?: T;
+        accessCode?: T;
         buyerQuestions?:
           | T
           | {
@@ -1192,11 +1210,18 @@ export interface EventsSelect<T extends boolean = true> {
             };
         stripePriceId?: T;
         ticketLink?: T;
+        pretixItemId?: T;
         id?: T;
       };
   ticket_email_footer?: T;
   stripeCatalogMatchKey?: T;
   slug?: T;
+  qrFollowupSendStatus?: T;
+  qrFollowupSentCount?: T;
+  qrFollowupFailedCount?: T;
+  qrFollowupSkippedCount?: T;
+  qrFollowupCompletedAt?: T;
+  pretixEvent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

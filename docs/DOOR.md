@@ -2,6 +2,10 @@
 
 pretixSCAN is the door app. The shop stays on shush.dance. A paid sale is copied to https://door.shush.dance, and the QR code in the confirmation email is what the phone scans.
 
+In the CMS, turn on **QR door check-in** on the event (Tickets tab) before sales should get QR codes and pretix copies. Leave it off for list-at-the-door-only nights.
+
+If QR was enabled after some people already bought, use **Sync door list** on the event, then **Send QR follow-up** to email buyers who never received a QR message (`qrEmailSent` still off). Use **Send test to me** first.
+
 ## Before doors
 
 1. Open pretixSCAN and pick tonight’s event.

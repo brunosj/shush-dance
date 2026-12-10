@@ -200,7 +200,7 @@ const EventListing: React.FC<EventListingProps> = ({
             {event.ticketsAvailable &&
               event.ticketTiers?.map((tier) => (
                 <div key={tier.id}>
-                  {tier.visible && (
+                  {tier.visible && !tier.secretLink && (
                     <span data-hide-flyer className="inline-block">
                       <Button
                         onClick={() => handleAddToCart(tier)}

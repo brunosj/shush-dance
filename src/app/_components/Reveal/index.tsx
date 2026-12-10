@@ -125,7 +125,10 @@ export function RevealItem({
 
   if (prefersReducedMotion) {
     return (
-      <div className={className} {...(rest as unknown as HTMLAttributes<HTMLDivElement>)}>
+      <div
+        className={className}
+        {...(rest as unknown as HTMLAttributes<HTMLDivElement>)}
+      >
         {children}
       </div>
     );
@@ -176,7 +179,10 @@ export function Reveal({
 
   if (prefersReducedMotion || !supportsInView) {
     return (
-      <div className={className} {...(rest as unknown as HTMLAttributes<HTMLDivElement>)}>
+      <div
+        className={className}
+        {...(rest as unknown as HTMLAttributes<HTMLDivElement>)}
+      >
         {children}
       </div>
     );

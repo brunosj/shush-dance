@@ -53,6 +53,12 @@ interface EventTierSummary {
 
 type DoorSync = 'synced' | 'pending' | 'failed';
 
+function eventDoorQrEnabled(ticketSale: TicketSale): boolean {
+  const event = ticketSale.event;
+  if (typeof event !== 'object' || event === null) return false;
+  return Boolean((event as Event).doorQrCheckIn);
+}
+
 function doorSyncOf(ticketSale: TicketSale): DoorSync | null {
   const value = (ticketSale as TicketSale & { doorSync?: string }).doorSync;
   if (value === 'synced' || value === 'pending' || value === 'failed') {
@@ -602,6 +608,7 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                       {event.totalQuantity} tickets · {event.totalSales} orders
                     </p>
                     {event.tickets.some((sale) => {
+                      if (!eventDoorQrEnabled(sale)) return false;
                       const sync = doorSyncOf(sale);
                       return sync === 'pending' || sync === 'failed';
                     }) ? (
@@ -796,12 +803,14 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                           >
                             {formatCombinedStatus(ticketSale)}
                           </span>
-                          <p className="mt-2 text-xs text-gray-600">
-                            QR sent: <YesNo value={qrCodesSent(ticketSale)} />
-                            {' · '}
-                            On door list:{' '}
-                            <YesNo value={onDoorList(ticketSale)} />
-                          </p>
+                          {eventDoorQrEnabled(ticketSale) ? (
+                            <p className="mt-2 text-xs text-gray-600">
+                              QR sent: <YesNo value={qrCodesSent(ticketSale)} />
+                              {' · '}
+                              On door list:{' '}
+                              <YesNo value={onDoorList(ticketSale)} />
+                            </p>
+                          ) : null}
                         </div>
                       );
                     })}
@@ -878,10 +887,18 @@ export function TicketSalesSummary({ ticketSales }: TicketSalesSummaryProps) {
                               </span>
                             </td>
                             <td className="px-2 py-2 text-sm align-top">
-                              <YesNo value={qrCodesSent(ticketSale)} />
+                              {eventDoorQrEnabled(ticketSale) ? (
+                                <YesNo value={qrCodesSent(ticketSale)} />
+                              ) : (
+                                <span className="text-gray-400">—</span>
+                              )}
                             </td>
                             <td className="px-2 py-2 text-sm align-top">
-                              <YesNo value={onDoorList(ticketSale)} />
+                              {eventDoorQrEnabled(ticketSale) ? (
+                                <YesNo value={onDoorList(ticketSale)} />
+                              ) : (
+                                <span className="text-gray-400">—</span>
+                              )}
                             </td>
                           </tr>
                         );

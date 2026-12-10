@@ -37,6 +37,7 @@ type SaleDoc = {
     }>;
   }>;
   admissions?: Admission[];
+  doorSync?: 'synced' | 'pending' | 'failed' | null;
 };
 
 function token(): string {
@@ -57,27 +58,44 @@ function isOnDoorList(value: string | null | undefined): boolean {
   return Boolean(day && day >= DOOR_SYNC_FROM);
 }
 
-async function saleIsOnDoorList(
+type EventDoorFlags = {
+  date?: string | null;
+  doorQrCheckIn?: boolean | null;
+};
+
+async function loadEventForDoor(
   payload: Payload,
   sale: SaleDoc,
-): Promise<boolean> {
-  if (isOnDoorList(sale.eventDate)) return true;
-  if (
-    sale.event &&
-    typeof sale.event === 'object' &&
-    isOnDoorList(sale.event.date)
-  ) {
-    return true;
+): Promise<EventDoorFlags | null> {
+  if (sale.event && typeof sale.event === 'object') {
+    return sale.event as EventDoorFlags;
   }
   const id = eventIdOf(sale);
-  if (!id) return false;
-  const event = (await payload.findByID({
+  if (!id) return null;
+  return (await payload.findByID({
     collection: 'events',
     id,
     depth: 0,
     overrideAccess: true,
-  })) as { date?: string | null };
-  return isOnDoorList(event.date);
+  })) as EventDoorFlags;
+}
+
+function eventDateForDoor(
+  sale: SaleDoc,
+  event: EventDoorFlags | null,
+): string | null {
+  if (sale.eventDate) return sale.eventDate;
+  if (event?.date) return event.date;
+  return null;
+}
+
+async function saleUsesDoorQr(
+  payload: Payload,
+  sale: SaleDoc,
+): Promise<boolean> {
+  const event = await loadEventForDoor(payload, sale);
+  if (!event?.doorQrCheckIn) return false;
+  return isOnDoorList(eventDateForDoor(sale, event));
 }
 
 function eventIdOf(sale: SaleDoc): string | null {
@@ -429,7 +447,17 @@ export async function finalizeTicketSaleForDoor(
       overrideAccess: true,
     })) as SaleDoc;
     if (sale.paymentStatus && sale.paymentStatus !== 'paid') return sale;
-    if (!(await saleIsOnDoorList(payload, sale))) return sale;
+    if (!(await saleUsesDoorQr(payload, sale))) {
+      if (sale.doorSync === 'pending' || sale.doorSync === 'failed') {
+        await payload.update({
+          collection: 'ticket-sales',
+          id: saleId,
+          data: { doorSync: null },
+          overrideAccess: true,
+        });
+      }
+      return sale;
+    }
     const admissions = sale.admissions?.length
       ? sale.admissions
       : buildAdmissions(sale);
