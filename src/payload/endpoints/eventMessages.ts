@@ -14,8 +14,9 @@ function requireAdmin(req: PayloadRequest): Response | null {
   return null;
 }
 
+// Paths are relative to the `event-messages` collection (see EventMessages/index.ts).
 export const eventMessageRecipientCountEndpoint: Endpoint = {
-  path: '/event-messages/recipient-count',
+  path: '/recipient-count',
   method: 'get',
   handler: async (req) => {
     const denied = requireAdmin(req);
@@ -32,7 +33,7 @@ export const eventMessageRecipientCountEndpoint: Endpoint = {
 };
 
 export const eventMessageSendTestEndpoint: Endpoint = {
-  path: '/event-messages/send-test',
+  path: '/send-test',
   method: 'post',
   handler: async (req) => {
     const denied = requireAdmin(req);
@@ -71,7 +72,7 @@ export const eventMessageSendTestEndpoint: Endpoint = {
 const activeSends = new Set<string>();
 
 export const eventMessageSendEndpoint: Endpoint = {
-  path: '/event-messages/send',
+  path: '/send',
   method: 'post',
   handler: async (req) => {
     const denied = requireAdmin(req);

@@ -8,9 +8,21 @@ import {
   revalidateEventsDelete,
 } from '../../hooks/revalidateContent';
 import { assignTicketTierAccessCodes } from '../../hooks/ticketTierSecretLink';
+import {
+  eventQrFollowupCountEndpoint,
+  eventQrFollowupSendEndpoint,
+  eventQrFollowupSendTestEndpoint,
+  eventQrFollowupSyncDoorEndpoint,
+} from '../../endpoints/eventQrFollowup';
 
 export const Events: CollectionConfig = {
   slug: 'events',
+  endpoints: [
+    eventQrFollowupCountEndpoint,
+    eventQrFollowupSyncDoorEndpoint,
+    eventQrFollowupSendTestEndpoint,
+    eventQrFollowupSendEndpoint,
+  ],
   admin: {
     group: 'Events',
     useAsTitle: 'title',

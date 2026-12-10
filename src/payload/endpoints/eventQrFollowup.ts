@@ -15,8 +15,9 @@ function requireAdmin(req: PayloadRequest): Response | null {
   return null;
 }
 
+// Paths are relative to the `events` collection (see Events/index.ts endpoints).
 export const eventQrFollowupCountEndpoint: Endpoint = {
-  path: '/events/qr-followup-count',
+  path: '/qr-followup-count',
   method: 'get',
   handler: async (req) => {
     const denied = requireAdmin(req);
@@ -33,7 +34,7 @@ export const eventQrFollowupCountEndpoint: Endpoint = {
 };
 
 export const eventQrFollowupSyncDoorEndpoint: Endpoint = {
-  path: '/events/qr-followup-sync-door',
+  path: '/qr-followup-sync-door',
   method: 'post',
   handler: async (req) => {
     const denied = requireAdmin(req);
@@ -61,7 +62,7 @@ export const eventQrFollowupSyncDoorEndpoint: Endpoint = {
 };
 
 export const eventQrFollowupSendTestEndpoint: Endpoint = {
-  path: '/events/qr-followup-send-test',
+  path: '/qr-followup-send-test',
   method: 'post',
   handler: async (req) => {
     const denied = requireAdmin(req);
@@ -104,7 +105,7 @@ export const eventQrFollowupSendTestEndpoint: Endpoint = {
 const activeQrFollowupSends = new Set<string>();
 
 export const eventQrFollowupSendEndpoint: Endpoint = {
-  path: '/events/qr-followup-send',
+  path: '/qr-followup-send',
   method: 'post',
   handler: async (req) => {
     const denied = requireAdmin(req);

@@ -25,17 +25,6 @@ import { backfillStripeFeesEndpoint } from './endpoints/backfillStripeFees';
 import { createPaymentIntentEndpoint } from './endpoints/createPaymentIntent';
 import { createSaleEndpoint } from './endpoints/createSale';
 import { ensureOrderCreatedEndpoint } from './endpoints/ensureOrderCreated';
-import {
-  eventMessageRecipientCountEndpoint,
-  eventMessageSendEndpoint,
-  eventMessageSendTestEndpoint,
-} from './endpoints/eventMessages';
-import {
-  eventQrFollowupCountEndpoint,
-  eventQrFollowupSendEndpoint,
-  eventQrFollowupSendTestEndpoint,
-  eventQrFollowupSyncDoorEndpoint,
-} from './endpoints/eventQrFollowup';
 import { getPaymentStatusEndpoint } from './endpoints/getPaymentStatus';
 import { healthEndpoint } from './endpoints/health';
 import { monitorPaymentSystemEndpoint } from './endpoints/monitorPaymentSystem';
@@ -135,13 +124,6 @@ export default buildConfig({
     backfillStripeFeesEndpoint,
     publicEventTicketStatsEndpoint,
     ticketBuyerQuestionsEndpoint,
-    eventMessageRecipientCountEndpoint,
-    eventMessageSendTestEndpoint,
-    eventMessageSendEndpoint,
-    eventQrFollowupCountEndpoint,
-    eventQrFollowupSyncDoorEndpoint,
-    eventQrFollowupSendTestEndpoint,
-    eventQrFollowupSendEndpoint,
   ],
   email: nodemailerAdapter({
     defaultFromName: 'SHUSH',
