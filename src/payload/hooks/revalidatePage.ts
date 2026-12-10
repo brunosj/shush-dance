@@ -1,8 +1,5 @@
 /** @deprecated Use revalidateContent — kept for import compatibility. */
-export {
-  revalidatePage,
-  revalidatePageDelete,
-} from './revalidateContent';
+export { revalidatePage, revalidatePageDelete } from './revalidateContent';
 
 export const formatAppURL = ({
   doc,

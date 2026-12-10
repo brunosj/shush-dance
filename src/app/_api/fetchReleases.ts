@@ -1,12 +1,9 @@
 import type { Release } from '../../payload/payload-types';
-
-import { CACHE_TAGS } from './cacheTags';
 import { cached } from './cached';
+import { CACHE_TAGS } from './cacheTags';
 import { getLocalPayload } from './localPayload';
 
-async function queryReleases(options?: {
-  limit?: number;
-}): Promise<Release[]> {
+async function queryReleases(options?: { limit?: number }): Promise<Release[]> {
   const payload = await getLocalPayload();
   const limit = options?.limit;
   const releasesRes = await payload.find({
@@ -33,7 +30,9 @@ export const fetchReleases = async (options?: {
     return queryReleases(options);
   }
 
-  const key = options?.limit ? `releases-limit-${options.limit}` : 'releases-all';
+  const key = options?.limit
+    ? `releases-limit-${options.limit}`
+    : 'releases-all';
   return cached(() => queryReleases(options), [key], {
     tags: [CACHE_TAGS.site, CACHE_TAGS.releases],
   })();

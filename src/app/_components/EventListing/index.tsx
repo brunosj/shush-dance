@@ -196,16 +196,18 @@ const EventListing: React.FC<EventListingProps> = ({
         {/* Tickets */}
 
         {!isPastEvent && (
-          <div className="space-y-1 relative z-20">
+          <div className="relative z-20 space-y-1">
             {event.ticketsAvailable &&
               event.ticketTiers?.map((tier) => (
                 <div key={tier.id}>
-                  {tier.visible && (
-                    <Button
-                      onClick={() => handleAddToCart(tier)}
-                      label={`${tier.tierName} - ${formatMoneyAmount(tier.price, eventCurrency)}`}
-                      disabled={tier.strikeThrough}
-                    />
+                  {tier.visible && !tier.secretLink && (
+                    <span data-hide-flyer className="inline-block">
+                      <Button
+                        onClick={() => handleAddToCart(tier)}
+                        label={`${tier.tierName} - ${formatMoneyAmount(tier.price, eventCurrency)}`}
+                        disabled={tier.strikeThrough}
+                      />
+                    </span>
                   )}
                 </div>
               ))}

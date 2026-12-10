@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import type { CheckoutStep } from '../../../utilities/checkoutSteps';
 import { CustomerData } from '../../_providers/CheckoutProvider';
 import CustomerDataForm from '../CustomerDataForm';
+import { Reveal } from '../Reveal';
 import StepIndicator from '../StepIndicator';
 
 interface CustomerInfoStepProps {
@@ -54,7 +55,11 @@ const CustomerInfoStep: React.FC<CustomerInfoStepProps> = ({
   };
 
   return (
-    <div className="max-w-3xl mx-2 md:mx-auto mt-24 mb-12">
+    <Reveal
+      immediate
+      variant="fadeUp"
+      className="mx-2 mt-24 mb-12 max-w-3xl md:mx-auto"
+    >
       <StepIndicator
         currentStep={currentStep}
         onStepClick={onStepNavigation}
@@ -162,7 +167,7 @@ const CustomerInfoStep: React.FC<CustomerInfoStepProps> = ({
           initialData={customerData}
         />
       )}
-    </div>
+    </Reveal>
   );
 };
 

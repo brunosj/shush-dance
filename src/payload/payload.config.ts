@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 
 import { mongooseAdapter } from '@payloadcms/db-mongodb';
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer';
-import { shushLexicalEditor } from './fields/shushLexicalEditor';
 import dotenv from 'dotenv';
 import { buildConfig } from 'payload';
 import sharp from 'sharp';
@@ -11,6 +10,7 @@ import sharp from 'sharp';
 import { Artists } from './collections/Artists';
 import Audio from './collections/Audio';
 import { Documents } from './collections/Documents';
+import { EventMessages } from './collections/EventMessages';
 import { Events } from './collections/Events';
 import { Media } from './collections/Media';
 import { Merch } from './collections/Merch';
@@ -25,15 +25,27 @@ import { backfillStripeFeesEndpoint } from './endpoints/backfillStripeFees';
 import { createPaymentIntentEndpoint } from './endpoints/createPaymentIntent';
 import { createSaleEndpoint } from './endpoints/createSale';
 import { ensureOrderCreatedEndpoint } from './endpoints/ensureOrderCreated';
+import {
+  eventMessageRecipientCountEndpoint,
+  eventMessageSendEndpoint,
+  eventMessageSendTestEndpoint,
+} from './endpoints/eventMessages';
+import {
+  eventQrFollowupCountEndpoint,
+  eventQrFollowupSendEndpoint,
+  eventQrFollowupSendTestEndpoint,
+  eventQrFollowupSyncDoorEndpoint,
+} from './endpoints/eventQrFollowup';
 import { getPaymentStatusEndpoint } from './endpoints/getPaymentStatus';
 import { healthEndpoint } from './endpoints/health';
 import { monitorPaymentSystemEndpoint } from './endpoints/monitorPaymentSystem';
 import { publicEventTicketStatsEndpoint } from './endpoints/publicEventTicketStats';
 import { stripeBackfillTicketSalesEndpoint } from './endpoints/stripeBackfillTicketSales';
 import { stripeWebhookEndpoint } from './endpoints/stripeWebhook';
-import { ticketBuyerQuestionsEndpoint } from './endpoints/ticketBuyerQuestions';
 import { syncBandcampEndpoint } from './endpoints/syncBandcamp';
 import { testBandcampEndpoint } from './endpoints/testBandcamp';
+import { ticketBuyerQuestionsEndpoint } from './endpoints/ticketBuyerQuestions';
+import { shushLexicalEditor } from './fields/shushLexicalEditor';
 import { Settings } from './globals/settings';
 import { Socials } from './globals/Socials';
 import { getEnvFilePath } from './paths';
@@ -88,6 +100,7 @@ export default buildConfig({
   },
   collections: [
     Events,
+    EventMessages,
     TicketSales,
     Releases,
     Merch,
@@ -122,6 +135,13 @@ export default buildConfig({
     backfillStripeFeesEndpoint,
     publicEventTicketStatsEndpoint,
     ticketBuyerQuestionsEndpoint,
+    eventMessageRecipientCountEndpoint,
+    eventMessageSendTestEndpoint,
+    eventMessageSendEndpoint,
+    eventQrFollowupCountEndpoint,
+    eventQrFollowupSyncDoorEndpoint,
+    eventQrFollowupSendTestEndpoint,
+    eventQrFollowupSendEndpoint,
   ],
   email: nodemailerAdapter({
     defaultFromName: 'SHUSH',

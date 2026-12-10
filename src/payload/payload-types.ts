@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     events: Event;
+    'event-messages': EventMessage;
     'ticket-sales': TicketSale;
     releases: Release;
     merch: Merch;
@@ -88,6 +89,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     events: EventsSelect<false> | EventsSelect<true>;
+    'event-messages': EventMessagesSelect<false> | EventMessagesSelect<true>;
     'ticket-sales': TicketSalesSelect<false> | TicketSalesSelect<true>;
     releases: ReleasesSelect<false> | ReleasesSelect<true>;
     merch: MerchSelect<false> | MerchSelect<true>;
@@ -189,6 +191,10 @@ export interface Event {
   image?: (string | null) | Media;
   ticketsAvailable?: boolean | null;
   /**
+   * When on, each buyer gets QR codes, pretix door copy, and pretixSCAN check-in. When off, confirmation is list-at-the-door only.
+   */
+  doorQrCheckIn?: boolean | null;
+  /**
    * Ticket prices and Stripe charges use this currency.
    */
   currency: 'EUR' | 'GBP';
@@ -205,6 +211,14 @@ export interface Event {
         vatRate?: number | null;
         visible?: boolean | null;
         strikeThrough?: boolean | null;
+        /**
+         * Sell this tier only via a guest URL, not on the event page.
+         */
+        secretLink?: boolean | null;
+        /**
+         * Copy the guest URL after save.
+         */
+        accessCode?: string | null;
         /**
          * Optional questions asked at checkout, once per ticket unit (e.g. meal choice, allergies). Not used for Payment Links.
          */
@@ -235,6 +249,10 @@ export interface Event {
          * Optional reference URL for this tier’s Payment Link. Sync matches on Stripe Price ID above, not this URL.
          */
         ticketLink?: string | null;
+        /**
+         * Set when this tier is copied to the door list.
+         */
+        pretixItemId?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -261,6 +279,15 @@ export interface Event {
    */
   stripeCatalogMatchKey?: string | null;
   slug?: string | null;
+  qrFollowupSendStatus?: ('draft' | 'sending' | 'sent') | null;
+  qrFollowupSentCount?: number | null;
+  qrFollowupFailedCount?: number | null;
+  qrFollowupSkippedCount?: number | null;
+  qrFollowupCompletedAt?: string | null;
+  /**
+   * Door-list event on door.shush.dance. Created on the first paid sale.
+   */
+  pretixEvent?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -346,6 +373,53 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-messages".
+ */
+export interface EventMessage {
+  id: string;
+  event: string | Event;
+  sendStatus?: ('draft' | 'sending' | 'sent') | null;
+  /**
+   * Unique paid ticket holders for the selected event (updated when you save).
+   */
+  recipientCount?: number | null;
+  sentCount?: number | null;
+  failedCount?: number | null;
+  completedAt?: string | null;
+  /**
+   * Required before you send or publish.
+   */
+  subject?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  deliveryLog?:
+    | {
+        email: string;
+        status: 'sent' | 'failed';
+        error?: string | null;
+        sentAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ticket-sales".
  */
 export interface TicketSale {
@@ -360,6 +434,10 @@ export interface TicketSale {
   total?: number | null;
   status: 'active' | 'used' | 'cancelled' | 'refunded';
   paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
+  /**
+   * Whether each admission has been copied to pretix.
+   */
+  doorSync?: ('synced' | 'pending' | 'failed') | null;
   /**
    * The event this ticket is for (can be set manually later)
    */
@@ -395,6 +473,10 @@ export interface TicketSale {
    * Used to retry ticket email delivery safely after payment processing.
    */
   confirmationEmailSent?: boolean | null;
+  /**
+   * Set only after the buyer email included a QR code. Older confirmation emails leave this off.
+   */
+  qrEmailSent?: boolean | null;
   customerEmail: string;
   customerPhone?: string | null;
   firstName: string;
@@ -453,6 +535,21 @@ export interface TicketSale {
     vat: number;
     total: number;
   };
+  /**
+   * One QR code per person. pretixSCAN reads the token.
+   */
+  admissions?:
+    | {
+        token: string;
+        tierName?: string | null;
+        holderName?: string | null;
+        pretixOrderCode?: string | null;
+        pretixSyncStatus?: ('pending' | 'synced' | 'failed') | null;
+        pretixSyncError?: string | null;
+        scannedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   customerNotes?: string | null;
   /**
    * Internal notes (not visible to customer)
@@ -971,6 +1068,10 @@ export interface PayloadLockedDocument {
         value: string | Event;
       } | null)
     | ({
+        relationTo: 'event-messages';
+        value: string | EventMessage;
+      } | null)
+    | ({
         relationTo: 'ticket-sales';
         value: string | TicketSale;
       } | null)
@@ -1079,6 +1180,7 @@ export interface EventsSelect<T extends boolean = true> {
   event_information?: T;
   image?: T;
   ticketsAvailable?: T;
+  doorQrCheckIn?: T;
   currency?: T;
   ticketTiers?:
     | T
@@ -1088,6 +1190,8 @@ export interface EventsSelect<T extends boolean = true> {
         vatRate?: T;
         visible?: T;
         strikeThrough?: T;
+        secretLink?: T;
+        accessCode?: T;
         buyerQuestions?:
           | T
           | {
@@ -1106,13 +1210,46 @@ export interface EventsSelect<T extends boolean = true> {
             };
         stripePriceId?: T;
         ticketLink?: T;
+        pretixItemId?: T;
         id?: T;
       };
   ticket_email_footer?: T;
   stripeCatalogMatchKey?: T;
   slug?: T;
+  qrFollowupSendStatus?: T;
+  qrFollowupSentCount?: T;
+  qrFollowupFailedCount?: T;
+  qrFollowupSkippedCount?: T;
+  qrFollowupCompletedAt?: T;
+  pretixEvent?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-messages_select".
+ */
+export interface EventMessagesSelect<T extends boolean = true> {
+  event?: T;
+  sendStatus?: T;
+  recipientCount?: T;
+  sentCount?: T;
+  failedCount?: T;
+  completedAt?: T;
+  subject?: T;
+  body?: T;
+  deliveryLog?:
+    | T
+    | {
+        email?: T;
+        status?: T;
+        error?: T;
+        sentAt?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1123,6 +1260,7 @@ export interface TicketSalesSelect<T extends boolean = true> {
   total?: T;
   status?: T;
   paymentStatus?: T;
+  doorSync?: T;
   event?: T;
   ticketNumber?: T;
   ticketTier?: T;
@@ -1134,6 +1272,7 @@ export interface TicketSalesSelect<T extends boolean = true> {
   transactionId?: T;
   stripeFee?: T;
   confirmationEmailSent?: T;
+  qrEmailSent?: T;
   customerEmail?: T;
   customerPhone?: T;
   firstName?: T;
@@ -1174,6 +1313,18 @@ export interface TicketSalesSelect<T extends boolean = true> {
         subtotal?: T;
         vat?: T;
         total?: T;
+      };
+  admissions?:
+    | T
+    | {
+        token?: T;
+        tierName?: T;
+        holderName?: T;
+        pretixOrderCode?: T;
+        pretixSyncStatus?: T;
+        pretixSyncError?: T;
+        scannedAt?: T;
+        id?: T;
       };
   customerNotes?: T;
   internalNotes?: T;

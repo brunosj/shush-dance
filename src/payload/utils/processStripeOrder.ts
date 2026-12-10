@@ -9,11 +9,18 @@ import {
   getMerchVatRate,
   splitGrossIntoNetAndVatCents,
 } from '../../utilities/tax';
-import { allocateStripeFeeEuros } from './stripeFees';
 import {
-  fetchEventFooterHtml,
-  renderEventFooterSection,
-} from './ticketEmailFooter';
+  newTicketSaleHtml,
+  orderConfirmationHtml,
+  ticketConfirmationHtml,
+} from '../emails/ticketConfirmation';
+import {
+  finalizeTicketSaleForDoor,
+  recordQrEmailSent,
+  ticketQrEmail,
+} from '../services/ticketDoor';
+import { allocateStripeFeeEuros } from './stripeFees';
+import { fetchEventFooterHtml } from './ticketEmailFooter';
 import type {
   ValidatedCartItem,
   ValidatedOrderData,
@@ -384,6 +391,8 @@ export async function processStripeOrderSuccess(
         data: { stripeFee: eventStripeFee },
       });
     }
+    const withDoor = await finalizeTicketSaleForDoor(payload, ticketSale.id);
+    if (withDoor) ticketSale = withDoor as typeof ticketSale;
     if (
       shouldSendConfirmationEmail({
         isFallback,
@@ -404,6 +413,16 @@ export async function processStripeOrderSuccess(
           detectedPaymentMethod,
           paymentIntentId,
           payload,
+          ticketSale.id,
+          (
+            ticketSale as {
+              admissions?: Array<{
+                token: string;
+                holderName?: string;
+                tierName?: string;
+              }>;
+            }
+          ).admissions,
         );
       } catch (error) {
         console.error(
@@ -511,24 +530,43 @@ ${orderData.customerData.city}, ${orderData.customerData.postalCode}
 ${orderData.customerData.country}
   `;
 
+  const buyerName =
+    `${orderData.customerData.firstName || ''} ${orderData.customerData.lastName || ''}`.trim();
+  const buyerAddress = {
+    name: buyerName,
+    street: String(orderData.customerData.street || ''),
+    postalCode: String(orderData.customerData.postalCode || ''),
+    city: String(orderData.customerData.city || ''),
+    country: String(orderData.customerData.country || ''),
+    phone: String(orderData.customerData.phone || ''),
+  };
+  const html = await orderConfirmationHtml({
+    firstName: String(orderData.customerData.firstName || ''),
+    ships: physicalItems.some((item) => !item.isDigital),
+    lines: physicalItems.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      total: `€${(item.lineTotal / 100).toFixed(2)}`,
+      detail: item.variant || undefined,
+    })),
+    subtotal: `€${physicalSubtotal.toFixed(2)}`,
+    shipping: `€${physicalTotals.shipping.toFixed(2)}`,
+    vat: `€${physicalTotals.vat.toFixed(2)}`,
+    total: `€${physicalTotal.toFixed(2)}`,
+    orderNumber,
+    email: String(orderData.customerData.email || ''),
+    paymentMethod,
+    transactionId,
+    shippingAddress: buyerAddress,
+    billingAddress: buyerAddress,
+  });
+
   await payload.sendEmail({
     to: orderData.customerData.email as string,
     from: `SHUSH <${process.env.SMTP_USER}>`,
     replyTo: 'SHUSH <hello@shush.dance>',
     subject: `Order Confirmation - ${orderNumber}`,
-    html: `
-      <h2>Thank you for your order!</h2>
-      <p>Hi ${orderData.customerData.firstName},</p>
-      <p>We've received your order and it's being processed. Here are the details:</p>
-      <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; font-family: monospace;">${orderSummary}</pre>
-      ${
-        physicalItems.some((item) => !item.isDigital)
-          ? "<p>We'll notify you by email when your order is shipped.</p>"
-          : '<p>Your digital order has been received.</p>'
-      }
-      <p>Thanks for supporting us and what we do!</p>
-      <p>- SHUSH crew</p>
-    `,
+    html,
   });
 
   await payload.sendEmail({
@@ -553,6 +591,12 @@ async function sendTicketEmails(
   paymentMethod: string,
   transactionId: string,
   payload: Payload,
+  saleId: string,
+  admissions?: Array<{
+    token: string;
+    holderName?: string | null;
+    tierName?: string | null;
+  }>,
 ) {
   const ticketsList = ticketItems
     .map((item) => {
@@ -584,38 +628,54 @@ Transaction ID: ${transactionId}
     { payload },
     ticketItems[0]?.metadata?.eventId as string | undefined,
   );
+  const door = await ticketQrEmail(admissions);
+  const meta = ticketItems[0]?.metadata || {};
+  const html = await ticketConfirmationHtml({
+    firstName: String(orderData.customerData.firstName || ''),
+    eventTitle:
+      (meta.eventTitle as string) || ticketItems[0]?.parentItem || 'SHUSH',
+    eventDate: (meta.eventDate as string) || null,
+    eventLocation: (meta.eventLocation as string) || null,
+    lines: ticketItems.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      total: `€${(item.lineTotal / 100).toFixed(2)}`,
+      detail:
+        formatBuyerAnswerSetsForDisplay(item.buyerAnswerSets) || undefined,
+    })),
+    receipt: {
+      ticketNumber,
+      customerName:
+        `${orderData.customerData.firstName || ''} ${orderData.customerData.lastName || ''}`.trim(),
+      email: String(orderData.customerData.email || ''),
+      subtotal: `€${ticketTotals.subtotal.toFixed(2)}`,
+      vat: `€${ticketTotals.vat.toFixed(2)}`,
+      total: `€${ticketTotals.total.toFixed(2)}`,
+      paymentMethod,
+      transactionId,
+    },
+    passes: door.passes,
+    eventFooterHtml,
+  });
 
   await payload.sendEmail({
     to: orderData.customerData.email as string,
     from: `SHUSH <${process.env.SMTP_USER}>`,
     replyTo: 'SHUSH <hello@shush.dance>',
     subject: `Ticket Confirmation - ${ticketNumber}`,
-    html: `
-      <h2>SHUSH - Ticket Purchase Confirmation</h2>
-      <p>Hi ${orderData.customerData.firstName},</p>
-      <p>Thank you for purchasing tickets! Here are your ticket details:</p>
-      <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; font-family: monospace;">${ticketSummary}</pre>
-      <p><strong>Important:</strong></p>
-      <ul>
-        <li>Save this email as your ticket confirmation</li>
-        <li>Your name will be added to a list at the door</li>
-        <li>Be mindful and respectful of the venue and other attendees</li>
-      </ul>
-      <p>Thanks for supporting us and what we do. See you on the dance!</p>
-      <p>- SHUSH crew</p>
-      ${renderEventFooterSection(eventFooterHtml)}
-    `,
-  });
+    html,
+    attachments: door.attachments,
+  } as Parameters<Payload['sendEmail']>[0]);
+
+  if (door.attachments.length > 0) {
+    await recordQrEmailSent(payload, saleId);
+  }
 
   await payload.sendEmail({
     to: 'events@shush.dance',
     from: `SHUSH <${process.env.SMTP_USER}>`,
     replyTo: 'SHUSH <hello@shush.dance>',
     subject: `New Ticket Sale - ${ticketNumber}`,
-    html: `
-      <h2>New Ticket Sale</h2>
-      <p>New tickets have been sold:</p>
-      <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; font-family: monospace;">${ticketSummary}</pre>
-    `,
+    html: newTicketSaleHtml({ ticketSummary }),
   });
 }

@@ -7,9 +7,7 @@ import React from 'react';
 import { lexicalJSXConverters } from './lexicalConverters';
 import serialize, { type SlateChildren } from './serialize';
 
-function isLexicalContent(
-  content: unknown,
-): content is { root: unknown } {
+function isLexicalContent(content: unknown): content is { root: unknown } {
   return (
     Boolean(content) &&
     typeof content === 'object' &&

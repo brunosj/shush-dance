@@ -635,18 +635,20 @@ export const monitorPaymentSystemEndpoint: Endpoint = {
   method: 'get', // Changed to GET for Uptime Kuma compatibility
   handler: async (req) => {
     // Simple API key authentication via query parameter or header
-    const apiKey =
-      req.headers.get('x-api-key') || req.searchParams.get('key');
+    const apiKey = req.headers.get('x-api-key') || req.searchParams.get('key');
     const expectedApiKey =
       process.env.MONITOR_API_KEY || 'your-secret-monitor-key';
 
     if (apiKey !== expectedApiKey) {
       console.error('Unauthorized monitoring request');
-      return Response.json({
-        status: 'error',
-        message: 'Unauthorized - Invalid API key',
-        timestamp: new Date().toISOString(),
-      }, { status: 401 });
+      return Response.json(
+        {
+          status: 'error',
+          message: 'Unauthorized - Invalid API key',
+          timestamp: new Date().toISOString(),
+        },
+        { status: 401 },
+      );
     }
 
     // Check if we should skip payment intent creation (avoid Stripe transactions)
@@ -851,29 +853,32 @@ Recommended Actions:
           errorPattern,
         );
 
-        return Response.json({
-          status: 'error',
-          message: `Payment system failure: ${errorMessage}`,
-          stripe: results.stripe.success ? 'ok' : 'fail',
-          endpoint: results.endpoint.success
-            ? 'ok'
-            : skipPaymentIntents
-              ? 'skipped'
-              : 'fail',
-          database: results.order.success ? 'ok' : 'fail',
-          config: results.config.success ? 'ok' : 'fail',
-          configWarnings: results.config.warnings || [],
-          counts: {
-            onlineOrders: results.order.onlineOrders,
-            ticketSales: results.order.ticketSales,
+        return Response.json(
+          {
+            status: 'error',
+            message: `Payment system failure: ${errorMessage}`,
+            stripe: results.stripe.success ? 'ok' : 'fail',
+            endpoint: results.endpoint.success
+              ? 'ok'
+              : skipPaymentIntents
+                ? 'skipped'
+                : 'fail',
+            database: results.order.success ? 'ok' : 'fail',
+            config: results.config.success ? 'ok' : 'fail',
+            configWarnings: results.config.warnings || [],
+            counts: {
+              onlineOrders: results.order.onlineOrders,
+              ticketSales: results.order.ticketSales,
+            },
+            health: results.health,
+            responseTime: results.endpoint.responseTime,
+            attempts: results.endpoint.attempts,
+            errorPattern: results.endpoint.errorPattern || 'unknown',
+            timestamp: results.timestamp,
+            mode: skipPaymentIntents ? 'no-transactions' : 'full-test',
           },
-          health: results.health,
-          responseTime: results.endpoint.responseTime,
-          attempts: results.endpoint.attempts,
-          errorPattern: results.endpoint.errorPattern || 'unknown',
-          timestamp: results.timestamp,
-          mode: skipPaymentIntents ? 'no-transactions' : 'full-test',
-        }, { status: 500 });
+          { status: 500 },
+        );
       }
     } catch (error: any) {
       console.error(
@@ -886,15 +891,18 @@ Recommended Actions:
         `Monitoring script crashed: ${error.message}`,
       );
 
-      return Response.json({
-        status: 'error',
-        message: `Monitor crashed: ${error.message}`,
-        stripe: 'unknown',
-        endpoint: 'unknown',
-        order: 'unknown',
-        health: getServerHealth(),
-        timestamp: new Date().toISOString(),
-      }, { status: 500 });
+      return Response.json(
+        {
+          status: 'error',
+          message: `Monitor crashed: ${error.message}`,
+          stripe: 'unknown',
+          endpoint: 'unknown',
+          order: 'unknown',
+          health: getServerHealth(),
+          timestamp: new Date().toISOString(),
+        },
+        { status: 500 },
+      );
     }
   },
 };

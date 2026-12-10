@@ -3,12 +3,13 @@ import { LinkJSXConverter } from '@payloadcms/richtext-lexical/react';
 import escapeHTML from 'escape-html';
 import React from 'react';
 
-import Button from '../Button';
 import { lexicalInternalDocToHref } from '../../../utilities/lexicalInternalDocToHref';
 import {
   resolveRichTextHref,
   shouldUseNativeAnchor,
 } from '../../../utilities/resolveRichTextHref';
+import Button from '../Button';
+
 const { link: renderLexicalLink } = LinkJSXConverter({
   internalDocToHref: lexicalInternalDocToHref,
 });
@@ -18,7 +19,7 @@ export const lexicalJSXConverters: JSXConvertersFunction = ({
 }) => ({
   ...defaultConverters,
   link: (args) => {
-    const { node, nodesToJSX } = args;
+    const { node } = args;
     const appearance = node.fields?.appearance;
 
     if (appearance === 'button') {
@@ -50,7 +51,9 @@ export const lexicalJSXConverters: JSXConvertersFunction = ({
         <div className="pt-3 mb-4">
           <Button
             href={
-              shouldUseNativeAnchor(href, Boolean(newTab)) ? escapeHTML(href) : href
+              shouldUseNativeAnchor(href, Boolean(newTab))
+                ? escapeHTML(href)
+                : href
             }
             target={target}
             label={label}

@@ -1,5 +1,7 @@
 # Staging (`staging.shush.dance`)
 
+Cross-project pattern: [ldz-kit/infra/staging.md](../../ldz-kit/infra/staging.md).
+
 Staging runs on the same VPS as production with its own checkout, Mongo database (`shush_staging`), shared media directory, and Stripe/PayPal **test** keys. Deploy scripts: [`scripts/deploy.sh`](../scripts/deploy.sh) (prod), [`scripts/deploy-staging.sh`](../scripts/deploy-staging.sh) (staging).
 
 ## Repo workflow

@@ -5,6 +5,7 @@ import React from 'react';
 import { getCartLineBuyerQuestions } from '../../../utilities/buyerQuestions';
 import type { CheckoutStep } from '../../../utilities/checkoutSteps';
 import { useCheckout } from '../../_providers/CheckoutProvider';
+import { Reveal } from '../Reveal';
 import StepIndicator from '../StepIndicator';
 
 interface TicketDetailsStepProps {
@@ -50,7 +51,11 @@ const TicketDetailsStep: React.FC<TicketDetailsStepProps> = ({
   });
 
   return (
-    <div className="max-w-3xl mx-2 md:mx-auto mt-24 mb-12">
+    <Reveal
+      immediate
+      variant="fadeUp"
+      className="mx-2 mt-24 mb-12 max-w-3xl md:mx-auto"
+    >
       <StepIndicator
         currentStep={currentStep}
         onStepClick={onStepNavigation}
@@ -58,7 +63,7 @@ const TicketDetailsStep: React.FC<TicketDetailsStepProps> = ({
         includeTicketDetails={includeTicketDetailsStep}
       />
 
-      <div className="bg-gray-50 p-6 rounded-lg space-y-8">
+      <div className="space-y-8 rounded-lg bg-gray-50 p-6">
         <div>
           <h3 className="font-semibold mb-2">Ticket details</h3>
           <p className="text-sm text-gray-600">
@@ -184,7 +189,7 @@ const TicketDetailsStep: React.FC<TicketDetailsStepProps> = ({
           {isProcessing ? 'Processing…' : 'Continue to payment'}
         </button>
       </div>
-    </div>
+    </Reveal>
   );
 };
 

@@ -489,7 +489,7 @@ async function createTicketSaleFromOrderDataPi(
       ? normalizeCurrency(orderData.currency)
       : fromStripeCurrency(pi.currency);
 
-    await payload.create({
+    const created = await payload.create({
       collection: 'ticket-sales',
       data: {
         ticketNumber: `TICKET-${pi.id}-${eventId}`,
@@ -548,6 +548,12 @@ async function createTicketSaleFromOrderDataPi(
         internalNotes: `Backfilled from PaymentIntent orderData metadata: ${pi.id}.`,
       },
     });
+    if (created?.id) {
+      const { finalizeTicketSaleForDoor } = await import(
+        '../services/ticketDoor'
+      );
+      await finalizeTicketSaleForDoor(payload, String(created.id));
+    }
   }
 }
 
@@ -593,7 +599,7 @@ async function createGenericKlarnaTicketSale(
 
   const ticketNumber = `TICKET-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 
-  await payload.create({
+  const created = await payload.create({
     collection: 'ticket-sales',
     data: {
       ticketNumber,
@@ -635,28 +641,39 @@ async function createGenericKlarnaTicketSale(
       internalNotes: `Backfilled from Klarna PaymentIntent ${pi.id} (no Checkout Session line items in sync). Link event via Stripe metadata payload_event_id / cms_event_key on the PaymentIntent if needed.`,
     },
   });
+  if (created?.id) {
+    const { finalizeTicketSaleForDoor } = await import(
+      '../services/ticketDoor'
+    );
+    await finalizeTicketSaleForDoor(payload, String(created.id));
+  }
 }
 
 export const stripeBackfillTicketSalesEndpoint: Endpoint = {
   path: '/sync-stripe-ticket-sales',
   method: 'post',
   handler: async (req) => {
-    const apiKey =
-      req.headers.get('x-api-key') || req.searchParams.get('key');
+    const apiKey = req.headers.get('x-api-key') || req.searchParams.get('key');
     const expectedKey =
       process.env.STRIPE_TICKET_BACKFILL_KEY || process.env.MONITOR_API_KEY;
     if (!expectedKey || apiKey !== expectedKey) {
-      return Response.json({
-        ok: false,
-        error: 'Unauthorized',
-      }, { status: 401 });
+      return Response.json(
+        {
+          ok: false,
+          error: 'Unauthorized',
+        },
+        { status: 401 },
+      );
     }
 
     if (!process.env.STRIPE_SECRET_KEY) {
-      return Response.json({
-        ok: false,
-        error: 'STRIPE_SECRET_KEY not configured',
-      }, { status: 500 });
+      return Response.json(
+        {
+          ok: false,
+          error: 'STRIPE_SECRET_KEY not configured',
+        },
+        { status: 500 },
+      );
     }
 
     let body: Record<string, unknown> = {};
@@ -670,19 +687,25 @@ export const stripeBackfillTicketSalesEndpoint: Endpoint = {
 
     const sinceSec = parseUnixSeconds(sinceRaw);
     if (sinceSec === null) {
-      return Response.json({
-        ok: false,
-        error: 'Missing or invalid "since" (ISO date or unix seconds)',
-      }, { status: 400 });
+      return Response.json(
+        {
+          ok: false,
+          error: 'Missing or invalid "since" (ISO date or unix seconds)',
+        },
+        { status: 400 },
+      );
     }
 
     let untilSec = parseUnixSeconds(untilRaw);
     if (untilSec === null) untilSec = Math.floor(Date.now() / 1000);
     if (untilSec < sinceSec) {
-      return Response.json({
-        ok: false,
-        error: '"until" must be on or after "since"',
-      }, { status: 400 });
+      return Response.json(
+        {
+          ok: false,
+          error: '"until" must be on or after "since"',
+        },
+        { status: 400 },
+      );
     }
 
     const stripe = getStripe();

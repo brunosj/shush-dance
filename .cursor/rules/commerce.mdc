@@ -1,0 +1,20 @@
+---
+description: How tickets, checkout, tax, and the door list work in this repo
+alwaysApply: true
+---
+
+# Commerce
+
+The shop stays in this repo. Payload is the source of truth for events, prices, orders, VAT, and the ticket sales dashboard. Do not move checkout, the cart, or the dashboard into pretix or another ticketing host.
+
+- Event ticket tiers, VAT-inclusive prices, currency (EUR or GBP), buyer questions, and the ticket email footer are fields on `events` (`src/payload/collections/Events`).
+- A paid sale is a `ticket-sales` document. The cart can also contain merch. VAT math is in `src/utilities/tax.ts`. Bookkeeping exports are in `src/utilities/bookkeepingExports.ts`.
+- Creating a sale is duplicated. A change to what gets stored or emailed has to land in every path that mints a `ticketNumber`:
+  - `src/payload/utils/processStripeOrder.ts`
+  - `src/payload/endpoints/stripeWebhook.ts`
+  - `src/payload/endpoints/createOrder.ts`
+  - `src/payload/utils/importPaidCheckoutSession.ts`
+  - `src/payload/endpoints/stripeBackfillTicketSales.ts`
+- Emails go out through Payload (`payload.sendEmail`) using `SMTP_HOST`, `SMTP_USER`, and `SMTP_PASS` (port 587). Ticket copy is built in those sale paths, not in a separate template service.
+- Stripe webhooks today handle `payment_intent.succeeded` and `checkout.session.completed`. They do not mark a sale refunded.
+- Door QR codes and pretixSCAN are specified in `docs/QR_TICKET_CHECKIN.md` and are not built yet. pretix, when it is added, is only the scan list. Do not invent a second shop, a Safari scanner, or a native iOS app unless that doc changes.

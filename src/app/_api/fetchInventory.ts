@@ -20,7 +20,9 @@ export async function fetchInventory(): Promise<{
     ]);
 
     const merchJson = merchRes.ok ? await merchRes.json() : { docs: [] };
-    const releasesJson = releasesRes.ok ? await releasesRes.json() : { docs: [] };
+    const releasesJson = releasesRes.ok
+      ? await releasesRes.json()
+      : { docs: [] };
 
     return {
       merch: Array.isArray(merchJson.docs) ? merchJson.docs : [],

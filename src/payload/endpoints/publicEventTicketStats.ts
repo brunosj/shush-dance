@@ -48,18 +48,27 @@ export const publicEventTicketStatsEndpoint: Endpoint = {
   handler: async (req) => {
     try {
       if (!trackerKeyOk(req)) {
-        return Response.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+        return Response.json(
+          { ok: false, error: 'Unauthorized' },
+          { status: 401 },
+        );
       }
 
       const slugRaw = req.searchParams.get('slug');
       const slug =
         typeof slugRaw === 'string' ? slugRaw.trim().toLowerCase() : '';
       if (!slug) {
-        return Response.json({ ok: false, error: 'Missing slug' }, { status: 400 });
+        return Response.json(
+          { ok: false, error: 'Missing slug' },
+          { status: 400 },
+        );
       }
 
       if (!allowedSlugs().has(slug)) {
-        return Response.json({ ok: false, error: 'Not found' }, { status: 404 });
+        return Response.json(
+          { ok: false, error: 'Not found' },
+          { status: 404 },
+        );
       }
 
       const eventRes = await req.payload.find({
@@ -81,7 +90,10 @@ export const publicEventTicketStatsEndpoint: Endpoint = {
         | undefined;
 
       if (!event?.id) {
-        return Response.json({ ok: false, error: 'Event not found' }, { status: 404 });
+        return Response.json(
+          { ok: false, error: 'Event not found' },
+          { status: 404 },
+        );
       }
 
       const salesRes = await req.payload.find({
@@ -188,10 +200,13 @@ export const publicEventTicketStatsEndpoint: Endpoint = {
         tiers: tierList,
       });
     } catch (error) {
-      return Response.json({
-        ok: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      }, { status: 500 });
+      return Response.json(
+        {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Unknown error',
+        },
+        { status: 500 },
+      );
     }
   },
 };

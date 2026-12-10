@@ -6,15 +6,17 @@ export const backfillStripeFeesEndpoint: Endpoint = {
   path: '/backfill-stripe-fees',
   method: 'post',
   handler: async (req) => {
-    const apiKey =
-      req.headers.get('x-api-key') || req.searchParams.get('key');
+    const apiKey = req.headers.get('x-api-key') || req.searchParams.get('key');
     const expectedKey =
       process.env.STRIPE_TICKET_BACKFILL_KEY || process.env.MONITOR_API_KEY;
     if (!expectedKey || apiKey !== expectedKey) {
-      return Response.json({
-        ok: false,
-        error: 'Unauthorized',
-      }, { status: 401 });
+      return Response.json(
+        {
+          ok: false,
+          error: 'Unauthorized',
+        },
+        { status: 401 },
+      );
     }
 
     let body: Record<string, unknown> = {};
@@ -42,13 +44,16 @@ export const backfillStripeFeesEndpoint: Endpoint = {
         force,
         limit: Number.isFinite(limit) ? limit : undefined,
       });
-      return Response.json(result);;
+      return Response.json(result);
     } catch (error: any) {
       console.error('❌ Stripe fee backfill failed:', error);
-      return Response.json({
-        ok: false,
-        error: error?.message || 'Stripe fee backfill failed',
-      }, { status: 500 });
+      return Response.json(
+        {
+          ok: false,
+          error: error?.message || 'Stripe fee backfill failed',
+        },
+        { status: 500 },
+      );
     }
   },
 };

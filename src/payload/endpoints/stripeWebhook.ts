@@ -49,7 +49,10 @@ export const stripeWebhookEndpoint: Endpoint = {
         event = JSON.parse(raw) as Stripe.Event;
       } catch (error) {
         console.error('❌ Failed to parse webhook body:', error);
-        return Response.json({ error: 'Invalid webhook body' }, { status: 400 });
+        return Response.json(
+          { error: 'Invalid webhook body' },
+          { status: 400 },
+        );
       }
     } else {
       const sig = req.headers.get('stripe-signature');
@@ -57,7 +60,10 @@ export const stripeWebhookEndpoint: Endpoint = {
 
       if (!sig || !endpointSecret) {
         console.error('Missing Stripe signature or webhook secret');
-        return Response.json({ error: 'Missing webhook configuration' }, { status: 400 });
+        return Response.json(
+          { error: 'Missing webhook configuration' },
+          { status: 400 },
+        );
       }
 
       try {
@@ -66,7 +72,10 @@ export const stripeWebhookEndpoint: Endpoint = {
         console.log('✅ Webhook signature verified:', event.type);
       } catch (err: any) {
         console.error('❌ Webhook signature verification failed:', err.message);
-        return Response.json({ error: `Webhook Error: ${err.message}` }, { status: 400 });
+        return Response.json(
+          { error: `Webhook Error: ${err.message}` },
+          { status: 400 },
+        );
       }
     }
 
@@ -85,6 +94,29 @@ export const stripeWebhookEndpoint: Endpoint = {
             paymentIntent.id,
           );
           await processPaymentSuccess(paymentIntent, req);
+        }
+      } else if (event.type === 'charge.refunded') {
+        const charge = event.data.object as Stripe.Charge;
+        const paymentIntentId =
+          typeof charge.payment_intent === 'string'
+            ? charge.payment_intent
+            : charge.payment_intent?.id;
+        if (paymentIntentId) {
+          const sales = await req.payload.find({
+            collection: 'ticket-sales',
+            where: { transactionId: { equals: paymentIntentId } },
+            limit: 20,
+            depth: 0,
+            overrideAccess: true,
+          });
+          for (const sale of sales.docs) {
+            await req.payload.update({
+              collection: 'ticket-sales',
+              id: sale.id,
+              data: { status: 'refunded', paymentStatus: 'refunded' },
+              overrideAccess: true,
+            });
+          }
         }
       } else if (event.type === 'checkout.session.completed') {
         const session = event.data.object as Stripe.Checkout.Session;

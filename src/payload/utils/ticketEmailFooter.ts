@@ -144,18 +144,18 @@ function serializeNodes(children: SlateNode[] | null | undefined): string {
     .join('');
 }
 
-type RichTextData =
-  | SlateNode[]
-  | { root: unknown }
-  | null
-  | undefined;
+type RichTextData = SlateNode[] | { root: unknown } | null | undefined;
 
 export function serializeRichTextToHtml(content: RichTextData): string {
   if (!content) {
     return '';
   }
 
-  if (!Array.isArray(content) && typeof content === 'object' && 'root' in content) {
+  if (
+    !Array.isArray(content) &&
+    typeof content === 'object' &&
+    'root' in content
+  ) {
     return convertLexicalToHTML({
       data: content as Parameters<typeof convertLexicalToHTML>[0]['data'],
       converters: ({ defaultConverters }) => ({
@@ -176,7 +176,9 @@ export function serializeRichTextToHtml(content: RichTextData): string {
                   }
                 : null,
             });
-            const children = args.nodesToHTML({ nodes: args.node.children }).join('');
+            const children = args
+              .nodesToHTML({ nodes: args.node.children })
+              .join('');
             const label = children.trim() || 'Button';
             if (!href) {
               return `<p style="margin: 0 0 14px;">${escapeHTML(label)}</p>`;

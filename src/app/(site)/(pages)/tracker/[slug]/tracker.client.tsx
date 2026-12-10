@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import { Reveal } from '../../../../_components/Reveal';
 import { formatCurrency } from '../../../../_utilities/formatters';
 
 const POLL_MS = 15_000;
@@ -112,20 +113,28 @@ export function EventTicketTracker({
 
   if (loading && !data) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-neutral-500">
+      <Reveal
+        immediate
+        variant="fadeIn"
+        className="page-pad mx-auto max-w-3xl px-4 pb-16 text-center text-neutral-500"
+      >
         Loading ticket stats…
-      </div>
+      </Reveal>
     );
   }
 
   if (error && !data) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <Reveal
+        immediate
+        variant="fadeUp"
+        className="page-pad mx-auto max-w-3xl px-4 pb-16 text-center"
+      >
         <p className="text-lg font-medium text-neutral-800">
           Tracker unavailable
         </p>
         <p className="mt-2 text-sm text-neutral-500">{error}</p>
-      </div>
+      </Reveal>
     );
   }
 
@@ -135,7 +144,11 @@ export function EventTicketTracker({
   const currency = event.currency || 'EUR';
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+    <Reveal
+      immediate
+      variant="fadeUp"
+      className="page-pad mx-auto max-w-3xl px-4 pb-10 sm:pb-14"
+    >
       <header className="mb-8 border-b border-neutral-200 pb-6">
         <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-500">
           Live ticket tracker
@@ -211,7 +224,7 @@ export function EventTicketTracker({
       <p className="mt-8 text-center text-xs text-neutral-400">
         Aggregates only · no customer details
       </p>
-    </div>
+    </Reveal>
   );
 }
 

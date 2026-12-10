@@ -133,6 +133,7 @@ async function resolveTicketFromCms(
   payload: Payload,
   eventId: string,
   tierId: string,
+  incomingAccessCode?: string,
 ) {
   const event = await payload.findByID({
     collection: 'events',
@@ -151,7 +152,15 @@ async function resolveTicketFromCms(
     throw new Error(`Ticket tier ${tierId} not found for event ${eventId}`);
   }
 
-  if (!tier.visible) {
+  const tierAccessCode =
+    typeof tier.accessCode === 'string' ? tier.accessCode.trim() : '';
+  if (tier.secretLink) {
+    const sent =
+      typeof incomingAccessCode === 'string' ? incomingAccessCode.trim() : '';
+    if (!tierAccessCode || sent !== tierAccessCode) {
+      throw new Error(`Ticket tier "${tier.tierName}" is not available`);
+    }
+  } else if (!tier.visible) {
     throw new Error(`Ticket tier "${tier.tierName}" is not available`);
   }
 
@@ -234,7 +243,16 @@ export async function validateAndNormalizeOrderData(
         );
       }
 
-      const resolved = await resolveTicketFromCms(payload, eventId, tierId);
+      const incomingAccessCode =
+        typeof item.metadata?.accessCode === 'string'
+          ? item.metadata.accessCode
+          : undefined;
+      const resolved = await resolveTicketFromCms(
+        payload,
+        eventId,
+        tierId,
+        incomingAccessCode,
+      );
       ticketCurrencies.add(resolved.currency);
       const lineGrossCents = resolved.grossCents * quantity;
       const { netCents, vatCents } = splitGrossIntoNetAndVatCents(
@@ -273,6 +291,7 @@ export async function validateAndNormalizeOrderData(
           eventDate: resolved.event.date,
           eventLocation: resolved.event.location,
           stripePriceId: resolved.tier.stripePriceId || null,
+          ...(incomingAccessCode ? { accessCode: incomingAccessCode } : {}),
           ...(buyerAnswerSets.length ? { buyerAnswerSets } : {}),
         },
         parentItem: String(resolved.event.title || ''),

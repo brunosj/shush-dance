@@ -7,6 +7,7 @@ import {
   revalidateEvents,
   revalidateEventsDelete,
 } from '../../hooks/revalidateContent';
+import { assignTicketTierAccessCodes } from '../../hooks/ticketTierSecretLink';
 
 export const Events: CollectionConfig = {
   slug: 'events',
@@ -23,6 +24,7 @@ export const Events: CollectionConfig = {
   },
   defaultSort: '-date',
   hooks: {
+    beforeChange: [assignTicketTierAccessCodes],
     afterChange: [revalidateEvents],
     afterDelete: [revalidateEventsDelete],
   },
@@ -138,32 +140,45 @@ export const Events: CollectionConfig = {
           label: 'Tickets',
           fields: [
             {
-              type: 'row',
-              fields: [
-                {
-                  name: 'ticketsAvailable',
-                  type: 'checkbox',
-                  label: 'Tickets Available',
-                  defaultValue: true,
-                  admin: { width: '50%' },
+              name: 'ticketsAvailable',
+              type: 'checkbox',
+              label: 'Tickets Available',
+              defaultValue: true,
+            },
+            {
+              name: 'doorQrCheckIn',
+              type: 'checkbox',
+              label: 'QR door check-in',
+              defaultValue: false,
+              admin: {
+                description:
+                  'When on, each buyer gets QR codes, pretix door copy, and pretixSCAN check-in. When off, confirmation is list-at-the-door only.',
+              },
+            },
+            {
+              name: 'qrFollowupPanel',
+              type: 'ui',
+              admin: {
+                condition: (data) => data.ticketsAvailable === true,
+                components: {
+                  Field: './components/EventQrFollowupControls#default',
                 },
-                {
-                  name: 'currency',
-                  type: 'select',
-                  label: 'Currency',
-                  required: true,
-                  defaultValue: 'EUR',
-                  options: [
-                    { label: 'EUR (€)', value: 'EUR' },
-                    { label: 'GBP (£)', value: 'GBP' },
-                  ],
-                  admin: {
-                    width: '50%',
-                    description:
-                      'Ticket prices and Stripe charges use this currency.',
-                  },
-                },
+              },
+            },
+            {
+              name: 'currency',
+              type: 'select',
+              label: 'Currency',
+              required: true,
+              defaultValue: 'EUR',
+              options: [
+                { label: 'EUR (€)', value: 'EUR' },
+                { label: 'GBP (£)', value: 'GBP' },
               ],
+              admin: {
+                description:
+                  'Ticket prices and Stripe charges use this currency.',
+              },
             },
             {
               name: 'ticketTiers',
@@ -227,6 +242,34 @@ export const Events: CollectionConfig = {
                       label: 'Strike Through',
                       defaultValue: false,
                       admin: { width: '50%' },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'secretLink',
+                      type: 'checkbox',
+                      label: 'Secret link',
+                      defaultValue: false,
+                      admin: {
+                        width: '50%',
+                        description:
+                          'Sell this tier only via a guest URL, not on the event page.',
+                      },
+                    },
+                    {
+                      name: 'accessCode',
+                      type: 'text',
+                      label: 'Guest link code',
+                      admin: {
+                        width: '50%',
+                        readOnly: true,
+                        condition: (_data, siblingData) =>
+                          Boolean(siblingData?.secretLink),
+                        description: 'Copy the guest URL after save.',
+                      },
                     },
                   ],
                 },
@@ -347,6 +390,16 @@ export const Events: CollectionConfig = {
                     },
                   ],
                 },
+                {
+                  name: 'pretixItemId',
+                  type: 'number',
+                  label: 'pretix item id',
+                  admin: {
+                    readOnly: true,
+                    description:
+                      'Set when this tier is copied to the door list.',
+                  },
+                },
               ],
             },
             {
@@ -383,5 +436,79 @@ export const Events: CollectionConfig = {
       ],
     },
     slugField(),
+    {
+      name: 'qrFollowupSendStatus',
+      type: 'select',
+      label: 'QR follow-up send',
+      defaultValue: 'draft',
+      options: [
+        { label: 'Not sent', value: 'draft' },
+        { label: 'Sending', value: 'sending' },
+        { label: 'Sent', value: 'sent' },
+      ],
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) =>
+          data.ticketsAvailable === true && data.doorQrCheckIn === true,
+      },
+    },
+    {
+      name: 'qrFollowupSentCount',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) =>
+          data.ticketsAvailable === true && data.doorQrCheckIn === true,
+      },
+    },
+    {
+      name: 'qrFollowupFailedCount',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) =>
+          data.ticketsAvailable === true && data.doorQrCheckIn === true,
+      },
+    },
+    {
+      name: 'qrFollowupSkippedCount',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) =>
+          data.ticketsAvailable === true && data.doorQrCheckIn === true,
+      },
+    },
+    {
+      name: 'qrFollowupCompletedAt',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) =>
+          data.ticketsAvailable === true && data.doorQrCheckIn === true,
+        date: {
+          pickerAppearance: 'dayAndTime',
+        },
+      },
+    },
+    {
+      name: 'pretixEvent',
+      type: 'text',
+      label: 'pretix event slug',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Door-list event on door.shush.dance. Created on the first paid sale.',
+      },
+    },
   ],
 };

@@ -1,4 +1,9 @@
-import type { Merch, Release, Sale, TicketSale } from '../payload/payload-types';
+import type {
+  Merch,
+  Release,
+  Sale,
+  TicketSale,
+} from '../payload/payload-types';
 import { normalizeCurrency } from './currency';
 import { downloadWorkbook } from './downloadWorkbook';
 
@@ -27,15 +32,7 @@ function formatDateTimeIso(iso: string): string {
 
 export function getPreviousCalendarMonthRange(): [Date, Date] {
   const now = new Date();
-  const start = new Date(
-    now.getFullYear(),
-    now.getMonth() - 1,
-    1,
-    0,
-    0,
-    0,
-    0,
-  );
+  const start = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
   const end = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
   return [start, end];
 }
@@ -47,10 +44,7 @@ export function isYearBoundaryCrossing(sale: TicketSale): boolean {
   return eventDate.getFullYear() > saleDate.getFullYear();
 }
 
-function inDateRange(
-  iso: string,
-  range: [Date | null, Date | null],
-): boolean {
+function inDateRange(iso: string, range: [Date | null, Date | null]): boolean {
   if (!range[0] || !range[1]) return true;
   const d = new Date(iso);
   return d >= range[0] && d <= range[1];
@@ -96,7 +90,9 @@ export function exportTicketSalesForBooks(
         'Sale date': formatDateTimeIso(sale.createdAt),
         'Ticket number': sale.ticketNumber,
         Event: eventTitle,
-        'Event date': sale.eventDate ? formatIsoDate(new Date(sale.eventDate)) : '',
+        'Event date': sale.eventDate
+          ? formatIsoDate(new Date(sale.eventDate))
+          : '',
         Currency: currency,
         Tier: sale.ticketTier || '',
         Quantity: 0,
@@ -148,7 +144,10 @@ export function exportTicketSalesForBooks(
     });
   }
 
-  const vatBuckets = new Map<number, { net: number; vat: number; gross: number }>();
+  const vatBuckets = new Map<
+    number,
+    { net: number; vat: number; gross: number }
+  >();
   let totalStripeFees = 0;
   let refundedGross = 0;
   const countedFeeSales = new Set<string>();
@@ -159,10 +158,7 @@ export function exportTicketSalesForBooks(
     if (isRefunded) {
       refundedGross += sale.ticketTotals?.total ?? 0;
     }
-    if (
-      typeof sale.stripeFee === 'number' &&
-      !countedFeeSales.has(sale.id)
-    ) {
+    if (typeof sale.stripeFee === 'number' && !countedFeeSales.has(sale.id)) {
       totalStripeFees += sale.stripeFee;
       countedFeeSales.add(sale.id);
     }
@@ -204,7 +200,10 @@ export function exportTicketSalesForBooks(
   }
 
   summaryRows.push(
-    { Metric: 'Stripe fees (unique per order)', Value: roundMoney(totalStripeFees) },
+    {
+      Metric: 'Stripe fees (unique per order)',
+      Value: roundMoney(totalStripeFees),
+    },
     { Metric: 'Refunded orders gross', Value: roundMoney(refundedGross) },
     {
       Metric: 'Year-boundary orders',
@@ -237,7 +236,14 @@ export function exportLabelMerchForBooks(
 
   const summaryByPos: Record<
     string,
-    { count: number; subtotal: number; sellerTax: number; marketplaceTax: number; fees: number; received: number }
+    {
+      count: number;
+      subtotal: number;
+      sellerTax: number;
+      marketplaceTax: number;
+      fees: number;
+      received: number;
+    }
   > = {};
 
   for (const pos of POINTS_OF_SALE) {
@@ -324,10 +330,7 @@ export function exportLabelMerchForBooks(
   downloadWorkbook(`Bookkeeping_LabelMerch_${rangeLabel}.xlsx`, sheets);
 }
 
-export function exportStockSnapshot(
-  merch: Merch[],
-  releases: Release[],
-): void {
+export function exportStockSnapshot(merch: Merch[], releases: Release[]): void {
   const exportedAt = new Date().toISOString();
   const rows: Record<string, string | number>[] = [
     ...merch.map((item) => ({

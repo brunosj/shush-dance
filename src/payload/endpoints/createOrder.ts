@@ -5,9 +5,11 @@ import {
   splitGrossIntoNetAndVatCents,
 } from '../../utilities/tax';
 import {
-  fetchEventFooterHtml,
-  renderEventFooterSection,
-} from '../utils/ticketEmailFooter';
+  newTicketSaleHtml,
+  orderConfirmationHtml,
+  ticketConfirmationHtml,
+} from '../emails/ticketConfirmation';
+import { fetchEventFooterHtml } from '../utils/ticketEmailFooter';
 
 export const createOrderEndpoint: Endpoint = {
   path: '/create-order',
@@ -28,9 +30,12 @@ export const createOrderEndpoint: Endpoint = {
       // Validate required fields
       if (!orderNumber || !customerData || !cartItems || !totals) {
         console.error('Missing required fields');
-        return Response.json({
-          error: 'Missing required order data',
-        }, { status: 400 });
+        return Response.json(
+          {
+            error: 'Missing required order data',
+          },
+          { status: 400 },
+        );
       }
 
       // Separate ticket items from physical items
@@ -129,21 +134,43 @@ ${customerData.city}, ${customerData.postalCode}
 ${customerData.country}
           `;
 
-          // Send confirmation email to customer
+          const buyerName =
+            `${customerData.firstName || ''} ${customerData.lastName || ''}`.trim();
+          const buyerAddress = {
+            name: buyerName,
+            street: String(customerData.street || ''),
+            postalCode: String(customerData.postalCode || ''),
+            city: String(customerData.city || ''),
+            country: String(customerData.country || ''),
+            phone: String(customerData.phone || ''),
+          };
+          const html = await orderConfirmationHtml({
+            firstName: String(customerData.firstName || ''),
+            ships: physicalItems.some((item: any) => !item.isDigital),
+            lines: physicalItems.map((item: any) => ({
+              name: item.name,
+              quantity: item.quantity,
+              total: `€${(item.lineTotal / 100).toFixed(2)}`,
+              detail: item.variant || undefined,
+            })),
+            subtotal: `€${physicalSubtotal.toFixed(2)}`,
+            shipping: `€${totals.shipping.toFixed(2)}`,
+            vat: `€${totals.vat.toFixed(2)}`,
+            total: `€${physicalTotal.toFixed(2)}`,
+            orderNumber,
+            email: String(customerData.email || ''),
+            paymentMethod,
+            transactionId: transactionId || 'Pending',
+            shippingAddress: buyerAddress,
+            billingAddress: buyerAddress,
+          });
+
           await req.payload.sendEmail({
             to: customerData.email,
             from: `SHUSH <${process.env.SMTP_USER}>`,
             replyTo: 'SHUSH <hello@shush.dance>',
             subject: `Order Confirmation - ${orderNumber}`,
-            html: `
-              <h2>Thank you for your order!</h2>
-              <p>Hi ${customerData.firstName},</p>
-              <p>We've received your order and it's being processed. Here are the details:</p>
-              <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; font-family: monospace;">${orderSummary}</pre>
-              <p>We'll notify you by email when your order is shipped.</p>
-              <p>Thanks for supporting us and what we do!</p>
-              <p>- SHUSH crew</p>
-            `,
+            html,
           });
 
           // Send notification email to merch team
@@ -255,6 +282,19 @@ ${customerData.country}
             collection: 'ticket-sales',
             data: ticketSaleData,
           });
+          const {
+            finalizeTicketSaleForDoor,
+            recordQrEmailSent,
+            ticketQrEmail,
+          } = await import('../services/ticketDoor');
+          const withDoor = await finalizeTicketSaleForDoor(
+            req.payload,
+            String(ticketSale.id),
+          );
+          const door = await ticketQrEmail(
+            (withDoor as { admissions?: Array<{ token: string }> } | null)
+              ?.admissions,
+          );
 
           ticketSaleRecords.push(ticketSale.id);
 
@@ -286,6 +326,37 @@ Transaction ID: ${transactionId}
               req,
               ticketItems[0]?.metadata?.eventId,
             );
+            const html = await ticketConfirmationHtml({
+              firstName: customerData.firstName,
+              eventTitle:
+                eventMetadata.eventTitle || firstTicket?.parentItem || 'SHUSH',
+              eventDate: eventMetadata.eventDate || null,
+              eventLocation: eventMetadata.eventLocation || null,
+              lines: ticketItems.map(
+                (item: {
+                  name: string;
+                  quantity: number;
+                  lineTotal: number;
+                }) => ({
+                  name: item.name,
+                  quantity: item.quantity,
+                  total: `€${(item.lineTotal / 100).toFixed(2)}`,
+                }),
+              ),
+              receipt: {
+                ticketNumber,
+                customerName:
+                  `${customerData.firstName || ''} ${customerData.lastName || ''}`.trim(),
+                email: customerData.email,
+                subtotal: `€${ticketNet.toFixed(2)}`,
+                vat: `€${ticketVAT.toFixed(2)}`,
+                total: `€${ticketTotal.toFixed(2)}`,
+                paymentMethod,
+                transactionId,
+              },
+              passes: door.passes,
+              eventFooterHtml,
+            });
 
             // Send ticket confirmation email to customer
             await req.payload.sendEmail({
@@ -293,22 +364,13 @@ Transaction ID: ${transactionId}
               from: `SHUSH <${process.env.SMTP_USER}>`,
               replyTo: 'SHUSH <hello@shush.dance>',
               subject: `Ticket Confirmation - ${ticketNumber}`,
-              html: `
-                <h2>SHUSH - Ticket Purchase Confirmation</h2>
-                <p>Hi ${customerData.firstName},</p>
-                <p>Thank you for purchasing tickets! Here are your ticket details:</p>
-                <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; font-family: monospace;">${ticketSummary}</pre>
-                <p><strong>Important:</strong></p>
-                <ul>
-                  <li>Save this email as your ticket confirmation</li>
-                  <li>Your name will be added to a list at the door</li>
-                  <li>Be mindful and respectful of the venue and other attendees</li>
-                </ul>
-                <p>Thanks for supporting us and what we do. See you on the dance!</p>
-                <p>- SHUSH crew</p>
-                ${renderEventFooterSection(eventFooterHtml)}
-              `,
-            });
+              html,
+              attachments: door.attachments,
+            } as Parameters<typeof req.payload.sendEmail>[0]);
+
+            if (door.attachments.length > 0) {
+              await recordQrEmailSent(req.payload, String(ticketSale.id));
+            }
 
             // Send notification email to events team
             await req.payload.sendEmail({
@@ -316,12 +378,10 @@ Transaction ID: ${transactionId}
               from: `SHUSH <${process.env.SMTP_USER}>`,
               replyTo: 'SHUSH <hello@shush.dance>',
               subject: `New Ticket Sale - ${ticketNumber}`,
-              html: `
-                <h2>New Ticket Sale</h2>
-                <p>New tickets have been sold:</p>
-                <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; font-family: monospace;">${ticketSummary}</pre>
-                ${customerData.customerNotes ? `<p>Customer Notes: ${customerData.customerNotes}</p>` : ''}
-              `,
+              html: newTicketSaleHtml({
+                ticketSummary,
+                customerNotes: customerData.customerNotes,
+              }),
             });
           } catch (emailError) {
             console.error('Failed to send ticket emails:', emailError);
@@ -396,11 +456,14 @@ Transaction ID: ${transactionId}
       });
     } catch (error: any) {
       console.error('Create order error:', error);
-      return Response.json({
-        success: false,
-        error: 'Failed to create order',
-        details: error.message,
-      }, { status: 500 });
+      return Response.json(
+        {
+          success: false,
+          error: 'Failed to create order',
+          details: error.message,
+        },
+        { status: 500 },
+      );
     }
   },
 };

@@ -1,0 +1,44 @@
+---
+description: Locked Next.js 16 tsconfig options — do not rewrite
+globs: tsconfig.json
+alwaysApply: true
+---
+
+# tsconfig.json (do not churn)
+
+Next.js 16 rewrites required `compilerOptions` on `next dev` / `next build`. Agents with older Next habits keep undoing the correct values. Leave this file alone unless you are deliberately changing path aliases.
+
+## Required (Next enforces these)
+
+- `"jsx": "react-jsx"` — never `"preserve"` (that is the old default and triggers the outdated JSX transform warning)
+- `"module": "esnext"`
+- `"moduleResolution": "bundler"`
+- `"esModuleInterop": true`
+- `"resolveJsonModule": true`
+- `"isolatedModules": true`
+- `"plugins": [{ "name": "next" }]`
+
+## Include (keep both type globs)
+
+```json
+"include": [
+  "next-env.d.ts",
+  "**/*.mts",
+  "**/*.ts",
+  "**/*.tsx",
+  ".next/types/**/*.ts",
+  ".next/dev/types/**/*.ts"
+]
+```
+
+Do not drop `.next/dev/types/**/*.ts` — Next 16 writes route types there in dev; removing it causes include churn every time you switch between `next dev` and `next build`.
+
+## Do not add
+
+- `"baseUrl"` — not needed; `paths` values are already `./`-relative. It is deprecated toward TypeScript 6/7 and agents keep reintroducing `"baseUrl": "."`.
+- A top-level `"ts-node"` block — the Express/custom-server era is gone.
+- `"jsx": "preserve"`
+
+## Paths only
+
+Safe to edit: the `paths` map (`@/*`, `@payload-config`). Keep each value rooted with `./`.

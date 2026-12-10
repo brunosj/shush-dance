@@ -1,8 +1,8 @@
 import { draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { payloadToken } from '../../../_api/token';
 import { getDraftPreviewSecret } from '../../../../payload/utilities/draftPreviewSecret';
+import { payloadToken } from '../../../_api/token';
 
 export async function GET(
   req: Request & {
@@ -23,7 +23,9 @@ export async function GET(
   }
 
   if (!token) {
-    return new Response('You are not allowed to preview this page', { status: 403 });
+    return new Response('You are not allowed to preview this page', {
+      status: 403,
+    });
   }
 
   // validate the Payload token

@@ -16,8 +16,8 @@ import fs from 'fs';
 import path from 'path';
 import { getPayload } from 'payload';
 
-import config from '../src/payload/payload.config';
 import { getMediaRoot } from '../src/payload/paths';
+import config from '../src/payload/payload.config';
 
 type Args = {
   dryRun: boolean;

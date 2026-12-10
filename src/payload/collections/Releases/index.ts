@@ -14,7 +14,13 @@ export const Releases: CollectionConfig = {
   admin: {
     group: 'Shop',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'artist', 'catalogNumber', 'releaseDate', 'price'],
+    defaultColumns: [
+      'title',
+      'artist',
+      'catalogNumber',
+      'releaseDate',
+      'price',
+    ],
   },
   defaultSort: '-releaseDate',
   versions: {
@@ -87,8 +93,7 @@ export const Releases: CollectionConfig = {
                       pickerAppearance: 'dayOnly',
                       displayFormat: 'yyyy-MM-dd',
                     },
-                    description:
-                      'Used to sort shop listings newest → oldest',
+                    description: 'Used to sort shop listings newest → oldest',
                   },
                 },
               ],

@@ -5,7 +5,7 @@ import { fetchBands, fetchSalesForBand } from '../services/bandcamp';
 export const testBandcampEndpoint: Endpoint = {
   path: '/test-bandcamp',
   method: 'get',
-  handler: async (req) => {
+  handler: async (_req) => {
     try {
       // Test last 30 days of sales
       const endDate = new Date();
@@ -49,9 +49,9 @@ export const testBandcampEndpoint: Endpoint = {
       console.error('Bandcamp API Test Error:', error);
       return Response.json(
         {
-        success: false,
-        error: error instanceof Error ? error.message : String(error),
-        timestamp: new Date().toISOString(),
+          success: false,
+          error: error instanceof Error ? error.message : String(error),
+          timestamp: new Date().toISOString(),
         },
         { status: 500 },
       );

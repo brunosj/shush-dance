@@ -12,6 +12,7 @@ import RenderBlocks from '../Blocks';
 import Button from '../Button';
 import EventListing from '../EventListing';
 import ProductCard from '../ProductCard';
+import { Reveal } from '../Reveal';
 import { RichText } from '../RichText';
 
 type PageOrLivePreview =
@@ -47,6 +48,65 @@ function unwrapPage(page: PageOrLivePreview): Page | null {
   return page as Page;
 }
 
+function EventsBlock({
+  events,
+  imageHover = true,
+  headingDelay = 0,
+}: {
+  events: Event[];
+  imageHover?: boolean;
+  headingDelay?: number;
+}) {
+  return (
+    <div className="space-y-6">
+      <Reveal delay={headingDelay} variant="fadeUp">
+        <h2>{events.length > 1 ? 'Upcoming Events' : 'Upcoming Event'}</h2>
+      </Reveal>
+      <div className="divide-y border-brand-gray">
+        {events.map((event, index) => (
+          <Reveal
+            key={event.id}
+            className="py-4 lg:py-8 [&:first-child]:pt-0 [&:last-child]:pb-0"
+            delay={headingDelay + 0.06 + index * 0.07}
+            variant="fadeUp"
+          >
+            <ul className="list-none">
+              <EventListing event={event} imageHover={imageHover} />
+            </ul>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FeaturedProductBlock({
+  product,
+  type,
+  title,
+  delay = 0,
+  bordered = true,
+}: {
+  product: Release | Merch;
+  type: 'release' | 'merch';
+  title?: string;
+  delay?: number;
+  bordered?: boolean;
+}) {
+  return (
+    <Reveal
+      className={`space-y-6 ${bordered ? 'border-b border-brand-gray pb-6 lg:pb-12' : ''}`}
+      delay={delay}
+      variant="fadeUp"
+    >
+      {title ? <h2>{title}</h2> : null}
+      <ul className="list-none">
+        <ProductCard product={product} type={type} />
+      </ul>
+    </Reveal>
+  );
+}
+
 const HomePage: React.FC<HomePageProps> = ({ data }) => {
   const page = unwrapPage(data.page);
   const { events, socials } = data;
@@ -55,7 +115,9 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
     ?.slice()
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
-  const featuredRelease = resolveRelationshipDoc<Release>(page?.featuredRelease);
+  const featuredRelease = resolveRelationshipDoc<Release>(
+    page?.featuredRelease,
+  );
   const featuredMerch = resolveRelationshipDoc<Merch>(page?.featuredMerch);
 
   if (!page) {
@@ -64,25 +126,36 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
 
   return (
     <article className="relative overflow-hidden">
-      <div className="mx-2 lg:mx-24 my-24 lg:my-32 lg:flex relative lg:gap-32 flex-grow-0">
-        <aside className=" text-left text-lg  ">
-          <div className="lg:fixed lg:w-1/4 lg:top-1/2 transform lg:-translate-y-1/2">
-            <RichText content={page.content} />
-            <RenderBlocks blocks={page.layout} />
+      <div className="relative mx-2 my-24 flex-grow-0 lg:mx-24 lg:my-32 lg:flex lg:gap-32">
+        <aside className="text-left text-lg">
+          <div className="transform lg:fixed lg:top-1/2 lg:w-1/4 lg:-translate-y-1/2">
+            <Reveal immediate variant="fadeUp">
+              <RichText content={page.content} />
+            </Reveal>
+
+            <Reveal immediate delay={0.1} variant="fadeIn">
+              <RenderBlocks blocks={page.layout} />
+            </Reveal>
 
             {socials && socials.items.length > 0 && (
-              <nav className="mt-6 lg:mt-12 lowercase">
+              <nav className="mt-6 lowercase lg:mt-12">
                 <ul className="space-y-1">
-                  {socials.items.map((social) => {
+                  {socials.items.map((social, index) => {
                     const resolved = resolveCmsLink(social.link);
                     return (
-                      <li key={social.id} className="">
-                        <Button
-                          href={resolved.href}
-                          target={resolved.newTab ? '_blank' : ''}
-                          label={resolved.label}
-                          textStyles="text-xs"
-                        />
+                      <li key={social.id}>
+                        <Reveal
+                          immediate
+                          delay={0.16 + index * 0.05}
+                          variant="fadeUp"
+                        >
+                          <Button
+                            href={resolved.href}
+                            target={resolved.newTab ? '_blank' : ''}
+                            label={resolved.label}
+                            textStyles="text-xs"
+                          />
+                        </Reveal>
                       </li>
                     );
                   })}
@@ -92,77 +165,53 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
           </div>
         </aside>
 
-        <div className="w-full lg:w-2/3 ml-auto space-y-6 lg:space-y-12 mt-12 lg:mt-0">
+        <div className="mt-12 ml-auto w-full space-y-6 lg:mt-0 lg:w-2/3 lg:space-y-12">
           {page.showEventsFirst ? (
             <>
               {upcomingEvents && upcomingEvents.length > 0 && (
-                <div className="space-y-6 border-brand-gray pb-6 lg:pb-12 border-b">
-                  <h2>
-                    {upcomingEvents.length > 1
-                      ? 'Upcoming Events'
-                      : 'Upcoming Event'}
-                  </h2>
-                  <ul className="divide-y border-brand-gray [&>li]:py-4 lg:[&>li]:py-8 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
-                    {upcomingEvents.map((event) => (
-                      <EventListing
-                        key={event.id}
-                        event={event}
-                        imageHover={false}
-                      />
-                    ))}
-                  </ul>
+                <div className="border-b border-brand-gray pb-6 lg:pb-12">
+                  <EventsBlock events={upcomingEvents} imageHover={false} />
                 </div>
               )}
 
               {featuredRelease && (
-                <div className="space-y-6 border-brand-gray pb-6 lg:pb-12 border-b">
-                  <ul className="list-none">
-                    <ProductCard product={featuredRelease} type="release" />
-                  </ul>
-                </div>
+                <FeaturedProductBlock
+                  product={featuredRelease}
+                  type="release"
+                  delay={0.08}
+                />
               )}
 
               {featuredMerch && (
-                <div className="space-y-6">
-                  <ul className="list-none">
-                    <ProductCard product={featuredMerch} type="merch" />
-                  </ul>
-                </div>
+                <FeaturedProductBlock
+                  product={featuredMerch}
+                  type="merch"
+                  delay={0.12}
+                  bordered={false}
+                />
               )}
             </>
           ) : (
             <>
               {featuredRelease && (
-                <div className="space-y-6 border-brand-gray pb-6 lg:pb-12 border-b">
-                  <h2>Announcing!</h2>
-                  <ul className="list-none">
-                    <ProductCard product={featuredRelease} type="release" />
-                  </ul>
-                </div>
+                <FeaturedProductBlock
+                  product={featuredRelease}
+                  type="release"
+                  title="Announcing!"
+                />
               )}
 
               {featuredMerch && (
-                <div className="space-y-6 border-brand-gray pb-6 lg:pb-12 border-b">
-                  <h2>Latest Merch</h2>
-                  <ul className="list-none">
-                    <ProductCard product={featuredMerch} type="merch" />
-                  </ul>
-                </div>
+                <FeaturedProductBlock
+                  product={featuredMerch}
+                  type="merch"
+                  title="Latest Merch"
+                  delay={0.08}
+                />
               )}
 
               {upcomingEvents && upcomingEvents.length > 0 && (
-                <div className="space-y-6">
-                  <h2>
-                    {upcomingEvents.length >= 1
-                      ? 'Upcoming Events'
-                      : 'Upcoming Event'}
-                  </h2>
-                  <ul className="divide-y border-brand-gray [&>li]:py-4 lg:[&>li]:py-8 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
-                    {upcomingEvents.map((event) => (
-                      <EventListing key={event.id} event={event} />
-                    ))}
-                  </ul>
-                </div>
+                <EventsBlock events={upcomingEvents} headingDelay={0.1} />
               )}
             </>
           )}

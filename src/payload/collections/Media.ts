@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload';
 
-import { shushLexicalEditor } from '../fields/shushLexicalEditor';
 import { mediaBlurDataURLField } from '../fields/mediaBlurField';
+import { shushLexicalEditor } from '../fields/shushLexicalEditor';
 import { generateBlurDataURL } from '../hooks/generateBlurDataURL';
 import { revalidateMedia } from '../hooks/revalidateContent';
 import { getMediaRoot } from '../paths';

@@ -3,6 +3,7 @@ import React from 'react';
 import { Merch, Page } from '../../../payload/payload-types';
 import type { ExtendedMerch } from '../../_types/extended-payload-types';
 import ProductListing from '../ProductListing';
+import { Reveal } from '../Reveal';
 
 type PageOrLivePreview =
   | Page
@@ -34,19 +35,21 @@ const MerchPage: React.FC<MerchPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container layout relative overflow-hidden  ">
+    <article className="container layout relative">
       {merchItems && merchItems.length > 0 && (
         <section>
           {merchItems.map((merchItem, index) => (
-            <li
-              key={index}
-              className="list-none mb-12 border-b border-gray-300 last:border-b-0"
+            <Reveal
+              key={merchItem.id ?? index}
+              className="mb-8 border-b border-gray-300 pb-8 last:mb-0 last:border-b-0"
+              delay={Math.min(index, 4) * 0.06}
+              variant="fadeUp"
             >
               <ProductListing
                 product={merchItem as ExtendedMerch}
                 type="merch"
               />
-            </li>
+            </Reveal>
           ))}
         </section>
       )}

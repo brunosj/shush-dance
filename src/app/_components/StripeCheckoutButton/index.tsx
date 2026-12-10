@@ -48,6 +48,7 @@ const CheckoutForm: React.FC<{
 }) => {
   const stripe = useStripe();
   const elements = useElements();
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const { cartDetails } = useShoppingCart();
   const { ticketBuyerAnswers } = useCheckout();
@@ -105,6 +106,7 @@ const CheckoutForm: React.FC<{
 
       if (error) {
         onError(error.message || 'Payment failed');
+        setIsLoading(false);
       } else if (paymentIntent) {
         console.log('✅ Payment succeeded:', {
           id: paymentIntent.id,
@@ -118,17 +120,15 @@ const CheckoutForm: React.FC<{
           '🎉 Payment completed, webhook will process order creation',
         );
 
-        // Don't clear cart here - let success page handle it after processing timeout
-        // Add a brief delay to allow webhook processing and improve UX
-        setTimeout(() => {
-          console.log('✅ Redirecting to success page...');
-          // Redirect with payment intent ID for fallback mechanism
-          window.location.href = `/success?payment_intent=${paymentIntent.id}`;
-        }, 1000); // 1 second delay
+        // Keep the button in its loading state until the success page takes
+        // over. Resetting it here flashes "Pay" again during the redirect.
+        console.log('✅ Redirecting to success page...');
+        router.push(`/success?payment_intent=${paymentIntent.id}`);
+      } else {
+        setIsLoading(false);
       }
     } catch (err: any) {
       onError(err.message || 'An unexpected error occurred');
-    } finally {
       setIsLoading(false);
     }
   };
