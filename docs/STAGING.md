@@ -1,5 +1,7 @@
 # Staging (`staging.shush.dance`)
 
+**Deploys paused:** CI and `scripts/deploy-staging.sh` skip staging (no pull/build/PM2) until you re-enable — see comments in that script and `.github/workflows/deploy.yml` / `deploy-staging.yml`.
+
 Cross-project pattern: [ldz-kit/infra/staging.md](../../ldz-kit/infra/staging.md).
 
 Staging runs on the same VPS as production with its own checkout, Mongo database (`shush_staging`), shared media directory, and Stripe/PayPal **test** keys. Deploy scripts: [`scripts/deploy.sh`](../scripts/deploy.sh) (prod), [`scripts/deploy-staging.sh`](../scripts/deploy-staging.sh) (staging).
@@ -8,8 +10,8 @@ Staging runs on the same VPS as production with its own checkout, Mongo database
 
 | Event | Production (`shush.dance`) | Staging (`staging.shush.dance`) |
 |--------|---------------------------|----------------------------------|
-| Push to **`main`** | Deploy ([`deploy.yml`](../.github/workflows/deploy.yml)) | Deploy (same workflow) |
-| Push to **any other branch** | No deploy | Deploy ([`deploy-staging.yml`](../.github/workflows/deploy-staging.yml)) |
+| Push to **`main`** | Deploy ([`deploy.yml`](../.github/workflows/deploy.yml)) | **Off** (staging job disabled) |
+| Push to **any other branch** | No deploy | **Off** ([`deploy-staging.yml`](../.github/workflows/deploy-staging.yml) disabled) |
 
 **Big feature:** branch off `main` → push (staging updates) → test on staging → **one PR into `main`** → merge deploys prod + staging.
 

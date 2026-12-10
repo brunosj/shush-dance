@@ -1,4 +1,5 @@
 # Push to any branch except main → staging only (production unchanged).
+# Staging deploy job is off (if: false) until VPS has headroom — see scripts/deploy-staging.sh.
 name: Deploy SHUSH Staging (branch)
 
 on:
@@ -15,6 +16,7 @@ on:
 
 jobs:
   deploy-staging:
+    if: false
     name: Staging
     runs-on: ubuntu-latest
 

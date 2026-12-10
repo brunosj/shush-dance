@@ -87,7 +87,9 @@ jobs:
             ls -la /home/lando/shush/repo/
           '
 
+  # Staging paused — see scripts/deploy-staging.sh (SHUSH_STAGING_DEPLOY_ENABLED).
   deploy-staging:
+    if: false
     name: Staging
     runs-on: ubuntu-latest
 
@@ -138,7 +140,7 @@ jobs:
           '
 
   notify:
-    needs: [deploy-production, deploy-staging]
+    needs: [deploy-production]
     runs-on: ubuntu-latest
     if: failure()
 
