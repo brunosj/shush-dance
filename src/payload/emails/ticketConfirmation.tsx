@@ -4,17 +4,16 @@ import type { EventNoticeEmailProps } from './EventNoticeEmail';
 import { EventNoticeEmail } from './EventNoticeEmail';
 import type { OrderConfirmationEmailProps } from './OrderConfirmationEmail';
 import { OrderConfirmationEmail } from './OrderConfirmationEmail';
-import {
-  TicketConfirmationEmail,
-  type TicketConfirmationEmailProps,
-} from './TicketConfirmationEmail';
+import type { TicketConfirmationEmailProps } from './TicketConfirmationEmail';
 import type { TicketQrFollowupEmailProps } from './TicketQrFollowupEmail';
 import { TicketQrFollowupEmail } from './TicketQrFollowupEmail';
 
+// Temporary for the 90mil night. Checkout uses the Friday letter (venue,
+// timetable, QR). Restore `<TicketConfirmationEmail {...props} />` after.
 export async function ticketConfirmationHtml(
   props: TicketConfirmationEmailProps,
 ): Promise<string> {
-  return render(<TicketConfirmationEmail {...props} />);
+  return render(<TicketQrFollowupEmail {...props} />);
 }
 
 export async function ticketQrFollowupHtml(
