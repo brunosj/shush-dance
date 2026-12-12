@@ -445,6 +445,33 @@ export const Events: CollectionConfig = {
             },
           ],
         },
+        {
+          label: 'Ticket sales',
+          fields: [
+            {
+              name: 'ticketSales',
+              type: 'join',
+              collection: 'ticket-sales',
+              on: 'event',
+              admin: {
+                allowCreate: false,
+                defaultColumns: [
+                  'ticketNumber',
+                  'customerEmail',
+                  'ticketTier',
+                  'totalQuantity',
+                  'total',
+                  'paymentStatus',
+                  'status',
+                  'doorSync',
+                  'createdAt',
+                ],
+                description:
+                  'Paid ticket sales linked to this event (ticket-sales.event).',
+              },
+            },
+          ],
+        },
       ],
     },
     slugField(),

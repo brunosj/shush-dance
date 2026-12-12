@@ -86,7 +86,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    events: {
+      ticketSales: 'ticket-sales';
+    };
+  };
   collectionsSelect: {
     events: EventsSelect<false> | EventsSelect<true>;
     'event-messages': EventMessagesSelect<false> | EventMessagesSelect<true>;
@@ -278,6 +282,14 @@ export interface Event {
    * Optional fallback only. Prefer Stripe Price ID on each tier. If you paste a price_… / prod_… here it will also match, but the tier field is the right place. Metadata keys cms_event_key / cms_catalog_key still work too.
    */
   stripeCatalogMatchKey?: string | null;
+  /**
+   * Paid ticket sales linked to this event (ticket-sales.event).
+   */
+  ticketSales?: {
+    docs?: (string | TicketSale)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   slug?: string | null;
   qrFollowupSendStatus?: ('draft' | 'sending' | 'sent') | null;
   qrFollowupSentCount?: number | null;
@@ -370,53 +382,6 @@ export interface Media {
       filename?: string | null;
     };
   };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "event-messages".
- */
-export interface EventMessage {
-  id: string;
-  event: string | Event;
-  sendStatus?: ('draft' | 'sending' | 'sent') | null;
-  /**
-   * Unique paid ticket holders for the selected event (updated when you save).
-   */
-  recipientCount?: number | null;
-  sentCount?: number | null;
-  failedCount?: number | null;
-  completedAt?: string | null;
-  /**
-   * Required before you send or publish.
-   */
-  subject?: string | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  deliveryLog?:
-    | {
-        email: string;
-        status: 'sent' | 'failed';
-        error?: string | null;
-        sentAt?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -557,6 +522,53 @@ export interface TicketSale {
   internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-messages".
+ */
+export interface EventMessage {
+  id: string;
+  event: string | Event;
+  sendStatus?: ('draft' | 'sending' | 'sent') | null;
+  /**
+   * Unique paid ticket holders for the selected event (updated when you save).
+   */
+  recipientCount?: number | null;
+  sentCount?: number | null;
+  failedCount?: number | null;
+  completedAt?: string | null;
+  /**
+   * Required before you send or publish.
+   */
+  subject?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  deliveryLog?:
+    | {
+        email: string;
+        status: 'sent' | 'failed';
+        error?: string | null;
+        sentAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1215,6 +1227,7 @@ export interface EventsSelect<T extends boolean = true> {
       };
   ticket_email_footer?: T;
   stripeCatalogMatchKey?: T;
+  ticketSales?: T;
   slug?: T;
   qrFollowupSendStatus?: T;
   qrFollowupSentCount?: T;

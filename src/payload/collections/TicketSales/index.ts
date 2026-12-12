@@ -145,6 +145,7 @@ export const TicketSales: CollectionConfig = {
       relationTo: 'events',
       label: 'Event',
       required: false,
+      index: true,
       admin: {
         position: 'sidebar',
         description: 'The event this ticket is for (can be set manually later)',
