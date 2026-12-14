@@ -258,6 +258,17 @@ export const Events: CollectionConfig = {
                   ],
                 },
                 {
+                  name: 'maxQuantity',
+                  type: 'number',
+                  label: 'Max tickets',
+                  min: 1,
+                  admin: {
+                    description:
+                      'Optional cap on paid sales for this tier. Refunded or cancelled sales free slots. Leave empty for no limit.',
+                    step: 1,
+                  },
+                },
+                {
                   type: 'row',
                   fields: [
                     {

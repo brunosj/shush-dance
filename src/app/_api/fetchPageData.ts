@@ -1,10 +1,36 @@
 import { draftMode } from 'next/headers';
 
+import { getTierSoldCountsForEventIds } from '../../payload/utils/ticketTierCapacity';
 import { fetchEvents } from './fetchEvents';
 import { fetchMerch } from './fetchMerch';
 import { fetchPage } from './fetchPage';
 import { fetchReleases } from './fetchReleases';
 import { fetchSocials } from './fetchSocials';
+import { getLocalPayload } from './localPayload';
+
+export type TierSoldByEventId = Record<string, Record<string, number>>;
+
+async function tierSoldForEvents(
+  eventIds: string[],
+  draft: boolean,
+): Promise<TierSoldByEventId> {
+  if (eventIds.length === 0) return {};
+  if (draft) {
+    const payload = await getLocalPayload();
+    return getTierSoldCountsForEventIds(payload, eventIds);
+  }
+  const { cached } = await import('./cached');
+  const { CACHE_TAGS } = await import('./cacheTags');
+  const key = `tier-sold-${eventIds.slice().sort().join(',')}`;
+  return cached(
+    async () => {
+      const payload = await getLocalPayload();
+      return getTierSoldCountsForEventIds(payload, eventIds);
+    },
+    [key],
+    { tags: [CACHE_TAGS.site, CACHE_TAGS.events], revalidate: 60 },
+  )();
+}
 
 export const fetchPageData = async (slug: string) => {
   const { isEnabled: draft } = await draftMode();
@@ -14,18 +40,30 @@ export const fetchPageData = async (slug: string) => {
   const socials = await fetchSocials(draftOpts);
 
   switch (slug) {
-    case 'home':
+    case 'home': {
+      const events = await fetchEvents({ upcomingOnly: true, ...draftOpts });
       return {
         page: basePage,
         socials,
-        events: await fetchEvents({ upcomingOnly: true, ...draftOpts }),
+        events,
+        tierSoldByEventId: await tierSoldForEvents(
+          events.map((e) => e.id),
+          draft,
+        ),
       };
+    }
 
-    case 'events':
+    case 'events': {
+      const events = await fetchEvents(draftOpts);
       return {
         page: basePage,
-        events: await fetchEvents(draftOpts),
+        events,
+        tierSoldByEventId: await tierSoldForEvents(
+          events.map((e) => e.id),
+          draft,
+        ),
       };
+    }
 
     case 'releases':
       return {

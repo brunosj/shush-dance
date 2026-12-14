@@ -216,6 +216,10 @@ export interface Event {
         visible?: boolean | null;
         strikeThrough?: boolean | null;
         /**
+         * Optional cap on paid sales for this tier. Refunded or cancelled sales free slots. Leave empty for no limit.
+         */
+        maxQuantity?: number | null;
+        /**
          * Sell this tier only via a guest URL, not on the event page.
          */
         secretLink?: boolean | null;
@@ -1202,6 +1206,7 @@ export interface EventsSelect<T extends boolean = true> {
         vatRate?: T;
         visible?: T;
         strikeThrough?: T;
+        maxQuantity?: T;
         secretLink?: T;
         accessCode?: T;
         buyerQuestions?:

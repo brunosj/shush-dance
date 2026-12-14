@@ -27,6 +27,7 @@ export interface HomePageProps {
     page: PageOrLivePreview;
     socials: Social;
     events?: Event[];
+    tierSoldByEventId?: Record<string, Record<string, number>>;
   };
 }
 
@@ -52,10 +53,12 @@ function EventsBlock({
   events,
   imageHover = true,
   headingDelay = 0,
+  tierSoldByEventId = {},
 }: {
   events: Event[];
   imageHover?: boolean;
   headingDelay?: number;
+  tierSoldByEventId?: Record<string, Record<string, number>>;
 }) {
   return (
     <div className="space-y-6">
@@ -71,7 +74,11 @@ function EventsBlock({
             variant="fadeUp"
           >
             <ul className="list-none">
-              <EventListing event={event} imageHover={imageHover} />
+              <EventListing
+                event={event}
+                imageHover={imageHover}
+                tierSoldCounts={tierSoldByEventId[event.id]}
+              />
             </ul>
           </Reveal>
         ))}
@@ -109,7 +116,7 @@ function FeaturedProductBlock({
 
 const HomePage: React.FC<HomePageProps> = ({ data }) => {
   const page = unwrapPage(data.page);
-  const { events, socials } = data;
+  const { events, socials, tierSoldByEventId } = data;
 
   const upcomingEvents = events
     ?.slice()
@@ -170,7 +177,11 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
             <>
               {upcomingEvents && upcomingEvents.length > 0 && (
                 <div className="border-b border-brand-gray pb-6 lg:pb-12">
-                  <EventsBlock events={upcomingEvents} imageHover={false} />
+                  <EventsBlock
+                    events={upcomingEvents}
+                    imageHover={false}
+                    tierSoldByEventId={tierSoldByEventId}
+                  />
                 </div>
               )}
 
@@ -211,7 +222,11 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
               )}
 
               {upcomingEvents && upcomingEvents.length > 0 && (
-                <EventsBlock events={upcomingEvents} headingDelay={0.1} />
+                <EventsBlock
+                  events={upcomingEvents}
+                  headingDelay={0.1}
+                  tierSoldByEventId={tierSoldByEventId}
+                />
               )}
             </>
           )}

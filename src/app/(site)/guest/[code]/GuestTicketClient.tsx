@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useShoppingCart } from 'use-shopping-cart';
 
 import type { Event, Media } from '../../../../payload/payload-types';
+import { isTierSoldOutForDisplay } from '../../../../payload/utils/ticketTierCapacity';
 import { normalizeBuyerQuestionDefs } from '../../../../utilities/buyerQuestions';
 import {
   canAddCurrencyToCart,
@@ -48,12 +49,16 @@ export function GuestTicketClient({
   event,
   tier,
   accessCode,
+  tierSoldCounts = {},
 }: {
   event: Event;
   tier: Tier;
   accessCode: string;
+  tierSoldCounts?: Record<string, number>;
 }) {
   const { addItem, cartDetails } = useShoppingCart();
+  const sold = tierSoldCounts[tier.id] ?? 0;
+  const unavailable = isTierSoldOutForDisplay(tier, sold);
   const eventCurrency = normalizeCurrency(
     (event as Event & { currency?: string | null }).currency,
   );
@@ -179,13 +184,13 @@ export function GuestTicketClient({
                   onClick={handleAddToCart}
                   label="Add to cart"
                   textStyles="text-base"
-                  disabled={Boolean(tier.strikeThrough)}
+                  disabled={unavailable}
                 />
                 <Link href="/cart" className="text-sm underline textHover">
                   View cart
                 </Link>
               </div>
-              {tier.strikeThrough ? (
+              {unavailable ? (
                 <p className="text-sm text-darkGray">
                   This offer is no longer available.
                 </p>

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useShoppingCart } from 'use-shopping-cart';
 
 import type { Artist, Event, Media } from '../../../payload/payload-types';
+import { isTierSoldOutForDisplay } from '../../../payload/utils/ticketTierCapacity';
 import { normalizeBuyerQuestionDefs } from '../../../utilities/buyerQuestions';
 import {
   canAddCurrencyToCart,
@@ -24,11 +25,14 @@ import { RichText } from '../RichText';
 interface EventListingProps {
   event: Event;
   imageHover?: boolean;
+  /** Paid units sold per tier id (for maxQuantity caps). */
+  tierSoldCounts?: Record<string, number>;
 }
 
 const EventListing: React.FC<EventListingProps> = ({
   event,
   imageHover = true,
+  tierSoldCounts = {},
 }) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -198,19 +202,24 @@ const EventListing: React.FC<EventListingProps> = ({
         {!isPastEvent && (
           <div className="relative z-20 space-y-1">
             {event.ticketsAvailable &&
-              event.ticketTiers?.map((tier) => (
-                <div key={tier.id}>
-                  {tier.visible && !tier.secretLink && (
-                    <span data-hide-flyer className="inline-block">
-                      <Button
-                        onClick={() => handleAddToCart(tier)}
-                        label={`${tier.tierName} - ${formatMoneyAmount(tier.price, eventCurrency)}`}
-                        disabled={tier.strikeThrough}
-                      />
-                    </span>
-                  )}
-                </div>
-              ))}
+              event.ticketTiers?.map((tier) => {
+                const tierKey = tier.id ? String(tier.id) : '';
+                const sold = tierKey ? (tierSoldCounts[tierKey] ?? 0) : 0;
+                const unavailable = isTierSoldOutForDisplay(tier, sold);
+                return (
+                  <div key={tier.id}>
+                    {tier.visible && !tier.secretLink && (
+                      <span data-hide-flyer className="inline-block">
+                        <Button
+                          onClick={() => handleAddToCart(tier)}
+                          label={`${tier.tierName} - ${formatMoneyAmount(tier.price, eventCurrency)}`}
+                          disabled={unavailable}
+                        />
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
           </div>
         )}
 

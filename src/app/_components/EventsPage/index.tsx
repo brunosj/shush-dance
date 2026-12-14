@@ -13,6 +13,7 @@ export interface EventsPageProps {
   data: {
     page: PageOrLivePreview;
     events?: Event[];
+    tierSoldByEventId?: Record<string, Record<string, number>>;
   };
 }
 
@@ -26,7 +27,7 @@ function unwrapPage(page: PageOrLivePreview): Page | null {
 
 const EventsPage: React.FC<EventsPageProps> = ({ data }) => {
   const page = unwrapPage(data.page);
-  const { events } = data;
+  const { events, tierSoldByEventId } = data;
 
   if (!page) {
     return <p>Loading...</p>;
@@ -35,7 +36,11 @@ const EventsPage: React.FC<EventsPageProps> = ({ data }) => {
   return (
     <article className="relative w-full">
       {events && events.length > 0 && (
-        <EventList events={events} sortOrder="desc" />
+        <EventList
+          events={events}
+          sortOrder="desc"
+          tierSoldByEventId={tierSoldByEventId}
+        />
       )}
     </article>
   );

@@ -29,6 +29,7 @@ import {
   parseTicketCartId,
   splitGrossIntoNetAndVatCents,
 } from '../../utilities/tax';
+import { assertTierCapacity } from './ticketTierCapacity';
 
 export type ValidatedCartItem = {
   id: string;
@@ -133,7 +134,9 @@ async function resolveTicketFromCms(
   payload: Payload,
   eventId: string,
   tierId: string,
-  incomingAccessCode?: string,
+  incomingAccessCode: string | undefined,
+  quantityInCart: number,
+  soldCache: Map<string, number>,
 ) {
   const event = await payload.findByID({
     collection: 'events',
@@ -167,6 +170,14 @@ async function resolveTicketFromCms(
   if (tier.strikeThrough) {
     throw new Error(`Ticket tier "${tier.tierName}" is sold out`);
   }
+
+  await assertTierCapacity(payload, {
+    eventId,
+    tier,
+    tierId,
+    quantityInCart,
+    soldCache,
+  });
 
   const price =
     typeof tier.price === 'number'
@@ -224,6 +235,25 @@ export async function validateAndNormalizeOrderData(
   const taxInputs: CartItemTaxInput[] = [];
   const ticketCurrencies = new Set<CheckoutCurrency>();
   let hasPhysicalShopItems = false;
+  const ticketDemandByKey = new Map<string, number>();
+  const tierSoldCache = new Map<string, number>();
+
+  for (const item of orderData.cartItems || []) {
+    if (!isTicketItem(item)) continue;
+    const eventId =
+      (item.metadata?.eventId as string | undefined) ||
+      parseTicketCartId(item.id)?.eventId;
+    const tierId =
+      (item.metadata?.tierId as string | undefined) ||
+      (item.tierId as string | undefined) ||
+      parseTicketCartId(item.id)?.tierId;
+    if (!eventId || !tierId) continue;
+    const key = `${eventId}:${tierId}`;
+    ticketDemandByKey.set(
+      key,
+      (ticketDemandByKey.get(key) || 0) + parseQuantity(item.quantity),
+    );
+  }
 
   for (const item of orderData.cartItems || []) {
     const quantity = parseQuantity(item.quantity);
@@ -247,11 +277,14 @@ export async function validateAndNormalizeOrderData(
         typeof item.metadata?.accessCode === 'string'
           ? item.metadata.accessCode
           : undefined;
+      const demandKey = `${eventId}:${tierId}`;
       const resolved = await resolveTicketFromCms(
         payload,
         eventId,
         tierId,
         incomingAccessCode,
+        ticketDemandByKey.get(demandKey) ?? quantity,
+        tierSoldCache,
       );
       ticketCurrencies.add(resolved.currency);
       const lineGrossCents = resolved.grossCents * quantity;

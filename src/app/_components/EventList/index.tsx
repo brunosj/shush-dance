@@ -9,6 +9,7 @@ interface EventListProps {
   events: Event[];
   /** Default: earliest → latest. Use 'desc' for latest → earliest. */
   sortOrder?: 'asc' | 'desc';
+  tierSoldByEventId?: Record<string, Record<string, number>>;
 }
 
 function isPastEvent(date: string) {
@@ -19,7 +20,11 @@ function isPastEvent(date: string) {
   return eventDate.getTime() < today.getTime();
 }
 
-const EventList: React.FC<EventListProps> = ({ events, sortOrder = 'asc' }) => {
+const EventList: React.FC<EventListProps> = ({
+  events,
+  sortOrder = 'asc',
+  tierSoldByEventId = {},
+}) => {
   const eventsSortedByDate = [...events].sort((a, b) => {
     const dateA = new Date(a.date).getTime();
     const dateB = new Date(b.date).getTime();
@@ -47,7 +52,11 @@ const EventList: React.FC<EventListProps> = ({ events, sortOrder = 'asc' }) => {
                 variant="fadeUp"
               >
                 <ul className="list-none">
-                  <EventListing event={event} imageHover={false} />
+                  <EventListing
+                    event={event}
+                    imageHover={false}
+                    tierSoldCounts={tierSoldByEventId[event.id]}
+                  />
                 </ul>
               </Reveal>
             );

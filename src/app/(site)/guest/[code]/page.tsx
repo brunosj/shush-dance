@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import type { Event } from '../../../../payload/payload-types';
+import { getTierSoldCountsForEventIds } from '../../../../payload/utils/ticketTierCapacity';
 import { findGuestTicketByAccessCode } from '../../../../payload/utils/guestTicketLink';
 import { getLocalPayload } from '../../../_api/localPayload';
 import { GuestTicketClient } from './GuestTicketClient';
@@ -34,11 +35,17 @@ export default async function GuestTicketPage({
     overrideAccess: true,
   });
 
+  const tierSoldByEventId = await getTierSoldCountsForEventIds(payload, [
+    match.event.id,
+  ]);
+  const tierSoldCounts = tierSoldByEventId[match.event.id] ?? {};
+
   return (
     <GuestTicketClient
       event={event as Event}
       tier={match.tier}
       accessCode={code.trim()}
+      tierSoldCounts={tierSoldCounts}
     />
   );
 }
