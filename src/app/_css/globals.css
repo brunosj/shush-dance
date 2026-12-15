@@ -23,6 +23,13 @@
   outline: gray solid 1px;
 } */
 
+:root {
+  /* Logo row height. Player bar adds --nav-player when a show is loaded. */
+  --header-logo: 4.25rem;
+  --nav-player: 0px;
+  --site-header: calc(var(--header-logo) + var(--nav-player));
+}
+
 @layer base {
   body {
     @apply bg-pri text-black;
@@ -90,13 +97,42 @@
   @apply max-w-screen-lg mx-auto;
 }
 
-/* Clears the fixed blurred header (logo ~100–150px). Use on page roots. */
+/* Clears the fixed header. --nav-player grows while a show is in the bar. */
 .page-pad {
-  @apply pt-24 lg:pt-32;
+  padding-top: calc(6rem + var(--nav-player, 0px));
+  transition: padding-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  .page-pad {
+    padding-top: calc(8rem + var(--nav-player, 0px));
+  }
 }
 
 .layout {
-  @apply pt-24 lg:pt-32 px-2 lg:px-24 pb-12 lg:pb-32;
+  padding-top: calc(6rem + var(--nav-player, 0px));
+  transition: padding-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  @apply px-2 lg:px-24 pb-12 lg:pb-32;
+}
+
+/* Cart keeps a shorter top offset than .page-pad, and still clears the player bar. */
+.cart-pad {
+  margin-top: calc(6rem + var(--nav-player, 0px));
+  transition: margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    padding-top: calc(8rem + var(--nav-player, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-pad,
+  .layout,
+  .cart-pad {
+    transition: none;
+  }
 }
 
 .textHover {
@@ -155,4 +191,43 @@
     rgb(254 254 246 / 0.12) 40%,
     rgb(254 254 246 / 0) 100%
   );
+}
+
+/* Logo row and player share one fill, so content underneath both is covered the same. */
+.site-header {
+  --filter-fade: 3.5rem;
+  --filter-fill: rgb(254 254 246 / 0.92);
+  background-color: var(--filter-fill);
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--filter-fade);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(254 254 246 / 0.28) 0%,
+    rgb(254 254 246 / 0.12) 40%,
+    rgb(254 254 246 / 0) 100%
+  );
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-header[data-open='true'] {
+  background-color: #fefef6;
+}
+
+.site-header[data-open='true']::after {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header::after {
+    transition: none;
+  }
 }

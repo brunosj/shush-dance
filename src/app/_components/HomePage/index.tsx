@@ -2,14 +2,17 @@ import React from 'react';
 
 import {
   Event,
+  Media,
   Merch,
   Page,
   Release,
   Social,
 } from '../../../payload/payload-types';
 import { resolveCmsLink } from '../../../utilities/resolveRichTextHref';
+import { resolveMediaResource } from '../../_utilities/getMediaUrl';
 import RenderBlocks from '../Blocks';
 import Button from '../Button';
+import { CMSImage } from '../CMSImage';
 import EventListing from '../EventListing';
 import ProductCard from '../ProductCard';
 import { Reveal } from '../Reveal';
@@ -87,6 +90,40 @@ function EventsBlock({
   );
 }
 
+function heroHeightVh(value: number | null | undefined): number {
+  const n = typeof value === 'number' && Number.isFinite(value) ? value : 50;
+  return Math.min(100, Math.max(10, Math.round(n)));
+}
+
+function HomeHero({ media, height }: { media: Media; height: number }) {
+  const src = resolveMediaResource(media);
+  if (!src) return null;
+
+  const focalX = media.focalX ?? 50;
+  const focalY = media.focalY ?? 50;
+
+  return (
+    <div
+      className="relative w-full overflow-hidden"
+      style={{
+        height: `${height}vh`,
+        marginTop: 'var(--site-header, 0px)',
+      }}
+    >
+      <CMSImage
+        src={src}
+        alt={media.alt || ''}
+        media={media}
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+        style={{ objectPosition: `${focalX}% ${focalY}%` }}
+      />
+    </div>
+  );
+}
+
 function FeaturedProductBlock({
   product,
   type,
@@ -126,6 +163,10 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
     page?.featuredRelease,
   );
   const featuredMerch = resolveRelationshipDoc<Merch>(page?.featuredMerch);
+  const heroMedia =
+    page?.heroImage && typeof page.heroImage !== 'string'
+      ? page.heroImage
+      : null;
 
   if (!page) {
     return <p>Loading...</p>;
@@ -133,9 +174,28 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
 
   return (
     <article className="relative overflow-hidden">
-      <div className="relative mx-2 my-24 flex-grow-0 lg:mx-24 lg:my-32 lg:flex lg:gap-32">
-        <aside className="text-left text-lg">
-          <div className="transform lg:fixed lg:top-1/2 lg:w-1/4 lg:-translate-y-1/2">
+      {heroMedia ? (
+        <HomeHero media={heroMedia} height={heroHeightVh(page.heroHeight)} />
+      ) : null}
+      <div
+        className={
+          heroMedia
+            ? 'relative mx-2 mt-6 mb-24 flex-grow-0 lg:mx-24 lg:mt-12 lg:mb-32 lg:flex lg:gap-32'
+            : 'relative mx-2 my-24 flex-grow-0 lg:mx-24 lg:my-32 lg:flex lg:gap-32'
+        }
+      >
+        <aside
+          className={
+            heroMedia ? 'text-left text-lg lg:w-1/4' : 'text-left text-lg'
+          }
+        >
+          <div
+            className={
+              heroMedia
+                ? 'lg:sticky lg:top-[var(--site-header,0px)]'
+                : 'transform lg:fixed lg:top-1/2 lg:w-1/4 lg:-translate-y-1/2'
+            }
+          >
             <Reveal immediate variant="fadeUp">
               <RichText content={page.content} />
             </Reveal>

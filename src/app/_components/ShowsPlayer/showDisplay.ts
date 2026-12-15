@@ -11,6 +11,7 @@ export type ShowListItem = {
   showDate: string;
   subtitle: string;
   artworkUrl: string | null;
+  description: Show['description'];
   embedUrl: string;
   platform: 'soundcloud' | 'mixcloud';
 };
@@ -54,6 +55,7 @@ export function toShowListItem(show: Show): ShowListItem | null {
     showDate: show.showDate,
     subtitle: artistLine(show),
     artworkUrl: artworkForShow(show),
+    description: show.description ?? null,
     embedUrl: playbackEmbedUrl(platform, storedEmbed),
     platform,
   };

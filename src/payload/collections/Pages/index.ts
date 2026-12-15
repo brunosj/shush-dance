@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload';
 import { admins } from '../../access/admins';
 import { adminsOrPublished } from '../../access/adminsOrPublished';
 import { pageBlocks } from '../../blocks';
+import { createMediaField } from '../../fields/createMediaField';
 import { createRichTextField } from '../../fields/createRichTextField';
 import { meta } from '../../fields/meta';
 import { slugField } from '../../fields/slug';
@@ -67,6 +68,25 @@ export const Pages: CollectionConfig = {
             condition: (data) => data.slug === 'home',
           },
           fields: [
+            createMediaField('heroImage', {
+              label: 'Picture',
+              required: false,
+              description:
+                'Full-width image above the rest of the homepage. Leave empty to hide it.',
+            }),
+            {
+              name: 'heroHeight',
+              type: 'number',
+              label: 'Picture height (% of the screen)',
+              defaultValue: 50,
+              min: 10,
+              max: 100,
+              admin: {
+                description:
+                  'How tall the picture is. 50 is half the viewport.',
+                step: 1,
+              },
+            },
             {
               name: 'showEventsFirst',
               type: 'checkbox',
@@ -95,6 +115,21 @@ export const Pages: CollectionConfig = {
               admin: {
                 description:
                   'Manual only — nothing shows until you pick a merch item.',
+              },
+              filterOptions: {
+                _status: {
+                  equals: 'published',
+                },
+              },
+            },
+            {
+              name: 'featuredShow',
+              type: 'relationship',
+              relationTo: 'shows',
+              label: 'Show in the player',
+              admin: {
+                description:
+                  'Loaded into the site player on the first page view. Nothing plays until a visitor presses play.',
               },
               filterOptions: {
                 _status: {

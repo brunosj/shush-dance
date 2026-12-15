@@ -9,7 +9,7 @@ const LoadingSpinner: React.FC<{ message?: string }> = ({
     <Reveal
       immediate
       variant="fadeIn"
-      className="mx-2 mt-24 mb-12 max-w-3xl text-center md:mx-auto"
+      className="cart-pad mx-2 mb-12 max-w-3xl text-center md:mx-auto"
     >
       <div className="flex min-h-[300px] flex-col items-center justify-center space-y-6">
         <div className="h-16 w-16 animate-spin rounded-full border-b-2 border-black"></div>

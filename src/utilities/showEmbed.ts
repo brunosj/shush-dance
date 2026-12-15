@@ -4,6 +4,7 @@ type OEmbedResult = {
   title?: string;
   author_name?: string;
   thumbnail_url?: string;
+  html?: string;
 };
 
 const SOUNDCLOUD_HOSTS = new Set([
@@ -79,6 +80,22 @@ export function buildEmbedUrl(
 }
 
 /** Stored embeds may still point at the old www.mixcloud.com widget URL. */
+/** Rewrites a saved short-link embed so an existing show plays without a re-save. */
+export async function playableShowEmbedUrl(
+  platform: ShowPlatform,
+  embedUrl: string,
+  sourceUrl: string | null | undefined,
+): Promise<string> {
+  if (platform === 'mixcloud') return playbackEmbedUrl(platform, embedUrl);
+  if (!embedUsesSoundCloudShortLink(embedUrl)) return embedUrl;
+
+  const pageUrl = sourceUrl?.trim() || soundCloudResourceUrl(embedUrl);
+  if (!pageUrl) return embedUrl;
+
+  const resolved = await resolveShowFromSourceUrl(pageUrl);
+  return resolved.embedUrl;
+}
+
 export function playbackEmbedUrl(
   platform: ShowPlatform,
   embedUrl: string,
@@ -91,6 +108,43 @@ export function playbackEmbedUrl(
     return `https://player-widget.mixcloud.com/?${url.searchParams.toString()}`;
   } catch {
     return embedUrl;
+  }
+}
+
+function iframeSrcFromHtml(html: string | undefined): string | null {
+  if (!html) return null;
+  const match = html.match(/\ssrc=["']([^"']+)["']/i);
+  return match?.[1] ?? null;
+}
+
+/** Widget `url` must be an api.soundcloud.com resource. Short links 404. */
+function soundCloudResourceUrl(playerOrPageUrl: string): string | null {
+  try {
+    const url = new URL(playerOrPageUrl);
+    const inner = url.searchParams.get('url');
+    const target = inner ? new URL(inner) : url;
+    if (target.hostname === 'api.soundcloud.com') return target.toString();
+    if (
+      target.hostname === 'soundcloud.com' ||
+      target.hostname === 'www.soundcloud.com' ||
+      target.hostname === 'm.soundcloud.com'
+    ) {
+      return target.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function embedUsesSoundCloudShortLink(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const inner = url.searchParams.get('url');
+    const target = inner ? new URL(inner) : url;
+    return target.hostname === 'on.soundcloud.com';
+  } catch {
+    return value.includes('on.soundcloud.com');
   }
 }
 
@@ -136,7 +190,20 @@ export async function resolveShowFromSourceUrl(
   }
 
   const oembed = await fetchOEmbed(parsed.platform, parsed.canonicalUrl);
-  const embedUrl = buildEmbedUrl(parsed.platform, parsed.canonicalUrl);
+  let playbackTarget = parsed.canonicalUrl;
+  if (parsed.platform === 'soundcloud') {
+    const fromEmbed = soundCloudResourceUrl(
+      iframeSrcFromHtml(oembed.html) ?? '',
+    );
+    if (fromEmbed) {
+      playbackTarget = fromEmbed;
+    } else if (embedUsesSoundCloudShortLink(parsed.canonicalUrl)) {
+      throw new Error(
+        'SoundCloud could not resolve this short link. Paste the full soundcloud.com URL.',
+      );
+    }
+  }
+  const embedUrl = buildEmbedUrl(parsed.platform, playbackTarget);
 
   return {
     platform: parsed.platform,

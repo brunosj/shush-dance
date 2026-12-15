@@ -1022,6 +1022,14 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Full-width image above the rest of the homepage. Leave empty to hide it.
+   */
+  heroImage?: (string | null) | Media;
+  /**
+   * How tall the picture is. 50 is half the viewport.
+   */
+  heroHeight?: number | null;
   showEventsFirst?: boolean | null;
   /**
    * Manual only — nothing shows until you pick a release. Events on the homepage stay automatic.
@@ -1031,6 +1039,10 @@ export interface Page {
    * Manual only — nothing shows until you pick a merch item.
    */
   featuredMerch?: (string | null) | Merch;
+  /**
+   * Loaded into the site player on the first page view. Nothing plays until a visitor presses play.
+   */
+  featuredShow?: (string | null) | Show;
   /**
    * Optional blocks to render below the page content (e.g. Brevo newsletter form).
    */
@@ -1669,9 +1681,12 @@ export interface AudioSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   content?: T;
+  heroImage?: T;
+  heroHeight?: T;
   showEventsFirst?: T;
   featuredRelease?: T;
   featuredMerch?: T;
+  featuredShow?: T;
   layout?:
     | T
     | {

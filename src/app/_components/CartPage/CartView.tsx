@@ -60,7 +60,7 @@ const CartView: React.FC<CartViewProps> = ({
     <Reveal
       immediate
       variant="fadeUp"
-      className="mx-2 mt-24 mb-12 max-w-3xl md:mx-auto"
+      className="cart-pad mx-2 mb-12 max-w-3xl md:mx-auto"
     >
       <StepIndicator
         currentStep={currentStep}
