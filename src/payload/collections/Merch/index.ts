@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
+import { TSHIRT_SIZES } from '../../../utilities/productVariants';
 import { admins } from '../../access/admins';
 import { adminsOrPublished } from '../../access/adminsOrPublished';
 import { createRichTextField } from '../../fields/createRichTextField';
@@ -196,7 +197,8 @@ export const Merch: CollectionConfig = {
                   min: 0,
                   admin: {
                     width: '33%',
-                    description: 'Leave empty for unlimited stock',
+                    description:
+                      'Leave empty for unlimited stock. Ignored when Variants are filled in for clothing.',
                   },
                 },
                 {
@@ -209,6 +211,53 @@ export const Merch: CollectionConfig = {
                     description:
                       'Check if this is a digital product (no shipping required)',
                   },
+                },
+              ],
+            },
+            {
+              name: 'variants',
+              type: 'array',
+              label: 'Variants',
+              admin: {
+                condition: (data) => data.itemType === 'clothing',
+                description:
+                  'Optional per size (and color) stock. When set, shop and checkout use these rows instead of Stock Quantity above.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'size',
+                      type: 'select',
+                      label: 'Size',
+                      required: true,
+                      options: TSHIRT_SIZES.map((size) => ({
+                        label: size,
+                        value: size,
+                      })),
+                      admin: { width: '33%' },
+                    },
+                    {
+                      name: 'color',
+                      type: 'text',
+                      label: 'Color',
+                      admin: {
+                        width: '33%',
+                        description: 'Optional (e.g. Black, White)',
+                      },
+                    },
+                    {
+                      name: 'stockQuantity',
+                      type: 'number',
+                      label: 'Stock',
+                      min: 0,
+                      admin: {
+                        width: '34%',
+                        description: 'Empty = unlimited for this row',
+                      },
+                    },
+                  ],
                 },
               ],
             },

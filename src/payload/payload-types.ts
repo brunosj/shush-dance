@@ -75,6 +75,7 @@ export interface Config {
     'online-orders': OnlineOrder;
     sales: Sale;
     artists: Artist;
+    shows: Show;
     tracks: Track;
     audio: Audio;
     pages: Page;
@@ -100,6 +101,7 @@ export interface Config {
     'online-orders': OnlineOrdersSelect<false> | OnlineOrdersSelect<true>;
     sales: SalesSelect<false> | SalesSelect<true>;
     artists: ArtistsSelect<false> | ArtistsSelect<true>;
+    shows: ShowsSelect<false> | ShowsSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     audio: AudioSelect<false> | AudioSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -116,10 +118,12 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    navigation: Navigation;
     socials: Social;
     settings: Setting;
   };
   globalsSelect: {
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
     socials: SocialsSelect<false> | SocialsSelect<true>;
     settings: SettingsSelect<false> | SettingsSelect<true>;
   };
@@ -743,13 +747,30 @@ export interface Merch {
     restOfWorldAdditional: number;
   };
   /**
-   * Leave empty for unlimited stock
+   * Leave empty for unlimited stock. Ignored when Variants are filled in for clothing.
    */
   stockQuantity?: number | null;
   /**
    * Check if this is a digital product (no shipping required)
    */
   isDigital?: boolean | null;
+  /**
+   * Optional per size (and color) stock. When set, shop and checkout use these rows instead of Stock Quantity above.
+   */
+  variants?:
+    | {
+        size: 'XS' | 'S' | 'M' | 'L' | 'XL' | '2XL';
+        /**
+         * Optional (e.g. Black, White)
+         */
+        color?: string | null;
+        /**
+         * Empty = unlimited for this row
+         */
+        stockQuantity?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   mainImage: string | Media;
   images?:
     | {
@@ -937,6 +958,50 @@ export interface Sale {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shows".
+ */
+export interface Show {
+  id: string;
+  title: string;
+  /**
+   * Used to sort listings newest → oldest
+   */
+  showDate: string;
+  artists?: (string | Artist)[] | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional. Overrides the thumbnail from SoundCloud or Mixcloud.
+   */
+  artwork?: (string | null) | Media;
+  /**
+   * Paste the share link from SoundCloud or Mixcloud. Saving fetches metadata and builds the embed.
+   */
+  sourceUrl: string;
+  platform?: ('soundcloud' | 'mixcloud') | null;
+  embedUrl?: string | null;
+  thumbnailUrl?: string | null;
+  authorName?: string | null;
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -1110,6 +1175,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'artists';
         value: string | Artist;
+      } | null)
+    | ({
+        relationTo: 'shows';
+        value: string | Show;
       } | null)
     | ({
         relationTo: 'tracks';
@@ -1409,6 +1478,14 @@ export interface MerchSelect<T extends boolean = true> {
       };
   stockQuantity?: T;
   isDigital?: T;
+  variants?:
+    | T
+    | {
+        size?: T;
+        color?: T;
+        stockQuantity?: T;
+        id?: T;
+      };
   mainImage?: T;
   images?:
     | T
@@ -1527,6 +1604,26 @@ export interface ArtistsSelect<T extends boolean = true> {
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shows_select".
+ */
+export interface ShowsSelect<T extends boolean = true> {
+  title?: T;
+  showDate?: T;
+  artists?: T;
+  description?: T;
+  artwork?: T;
+  sourceUrl?: T;
+  platform?: T;
+  embedUrl?: T;
+  thumbnailUrl?: T;
+  authorName?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1732,6 +1829,63 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Links in the site menu and the footer. The logo and cart stay fixed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: string;
+  /**
+   * Menu order follows this list. Use a custom URL for site routes such as /events, or an internal link for a CMS page.
+   */
+  header?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'documents';
+                value: string | Document;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown at the bottom right.
+   */
+  footer?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'documents';
+                value: string | Document;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "socials".
  */
@@ -1772,6 +1926,43 @@ export interface Setting {
   lastBandcampSync?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  header?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  footer?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

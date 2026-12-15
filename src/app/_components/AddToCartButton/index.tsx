@@ -9,6 +9,12 @@ import {
   canAddCurrencyToCart,
   DEFAULT_CURRENCY,
 } from '../../../utilities/currency';
+import {
+  allMerchVariantsSoldOut,
+  merchHasVariants,
+  normalizeVariantColor,
+  variantDisplayLabel,
+} from '../../../utilities/merchVariants';
 import { useShipping } from '../../_providers/ShippingProvider';
 import {
   resolveMediaResource,
@@ -19,7 +25,9 @@ import Button from '../Button';
 interface AddToCartButtonProps {
   item: Merch | Release;
   type: 'merch' | 'release';
-  selectedVariant?: string; // For clothing sizes only
+  selectedVariant?: string;
+  selectedVariantSize?: string;
+  selectedVariantColor?: string;
   disabled?: boolean;
 }
 
@@ -40,6 +48,8 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
   item,
   type,
   selectedVariant,
+  selectedVariantSize,
+  selectedVariantColor,
   disabled,
 }) => {
   const { addItem, cartDetails } = useShoppingCart();
@@ -76,8 +86,20 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
           : resolveMediaResource(merch.mainImage, 'thumb') || '';
       };
 
+      const variantLabel =
+        selectedVariant ||
+        (selectedVariantSize
+          ? variantDisplayLabel(
+              selectedVariantSize,
+              normalizeVariantColor(selectedVariantColor),
+            )
+          : '');
+      const variantKey = selectedVariantSize
+        ? `${selectedVariantSize}${normalizeVariantColor(selectedVariantColor) ? `_${normalizeVariantColor(selectedVariantColor)}` : ''}`
+        : selectedVariant || '';
+
       const cartItem = {
-        id: `${type}_${item.id}_${selectedRegion}${selectedVariant ? `_${selectedVariant}` : ''}`,
+        id: `${type}_${item.id}_${selectedRegion}${variantKey ? `_${variantKey}` : ''}`,
         name: item.title,
         description:
           type === 'release'
@@ -92,7 +114,9 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
             itemId: item.id,
             shippingRegion: selectedRegion,
             basePrice: basePrice.toString(),
-            variant: selectedVariant || '',
+            variant: variantLabel,
+            variantSize: selectedVariantSize || selectedVariant || '',
+            variantColor: normalizeVariantColor(selectedVariantColor),
             isDigital: ('isDigital' in item
               ? item.isDigital
               : false
@@ -116,7 +140,10 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
   };
 
   const itemHasPrice = hasPrice(item);
-  const isOutOfStock = hasStockQuantity(item) && item.stockQuantity <= 0;
+  const merchWithVariants = type === 'merch' && merchHasVariants(item as Merch);
+  const isOutOfStock = merchWithVariants
+    ? allMerchVariantsSoldOut((item as Merch).variants || [])
+    : hasStockQuantity(item) && item.stockQuantity <= 0;
 
   if (!itemHasPrice) {
     return <Button label="Not Available" disabled />;

@@ -5,6 +5,7 @@ import { fetchEvents } from './fetchEvents';
 import { fetchMerch } from './fetchMerch';
 import { fetchPage } from './fetchPage';
 import { fetchReleases } from './fetchReleases';
+import { fetchShows } from './fetchShows';
 import { fetchSocials } from './fetchSocials';
 import { getLocalPayload } from './localPayload';
 
@@ -75,6 +76,12 @@ export const fetchPageData = async (slug: string) => {
       return {
         page: basePage,
         merchItems: await fetchMerch(draftOpts),
+      };
+
+    case 'shows':
+      return {
+        page: basePage,
+        shows: await fetchShows(draftOpts),
       };
 
     default:

@@ -6,6 +6,7 @@ import localFont from 'next/font/local';
 import React from 'react';
 import { Toaster } from 'react-hot-toast';
 
+import { fetchNavigation } from '../_api/fetchNavigation';
 import { Footer } from '../_components/Footer/footer';
 import { Header } from '../_components/Header';
 import { siteMetadata } from '../_components/Metadata';
@@ -41,6 +42,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const navigation = await fetchNavigation();
+
   return (
     <html
       lang="en"
@@ -63,9 +66,9 @@ export default async function RootLayout({
               },
             }}
           />
-          <Header />
+          <Header items={navigation.header} />
           {children}
-          <Footer />
+          <Footer items={navigation.footer} />
         </Providers>
       </body>
     </html>

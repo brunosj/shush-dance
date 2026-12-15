@@ -6,6 +6,13 @@ import React, { useState } from 'react';
 import Lightbox from 'yet-another-react-lightbox';
 
 import type { Media } from '../../../payload/payload-types';
+import {
+  colorsForSizeInCatalog,
+  colorUnavailable,
+  sizesInVariantCatalog,
+  sizeUnavailable,
+  variantRequiresColor,
+} from '../../../utilities/merchVariants';
 import { TSHIRT_SIZES } from '../../../utilities/productVariants';
 import type {
   ExtendedMerch,
@@ -29,9 +36,7 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string>('');
-
-  // Define available sizes for t-shirts
-  const tshirtSizes = TSHIRT_SIZES;
+  const [selectedColor, setSelectedColor] = useState<string>('');
 
   // Common properties
   const { title, description, images, price } = product;
@@ -75,11 +80,34 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
     : null;
 
   // Merch-specific data
-  const merchData = isMerch
+  const merchProduct = isMerch ? (product as ExtendedMerch) : null;
+  const merchData = merchProduct
     ? {
-        itemType: (product as ExtendedMerch).itemType,
+        itemType: merchProduct.itemType,
+        variants: merchProduct.variants,
       }
     : null;
+
+  const cmsVariants =
+    merchData?.variants && merchData.variants.length > 0
+      ? merchData.variants
+      : null;
+  const useCmsVariants = Boolean(
+    isMerch && merchData?.itemType === 'clothing' && cmsVariants,
+  );
+  const needsColor = cmsVariants ? variantRequiresColor(cmsVariants) : false;
+  const catalogSizes = cmsVariants
+    ? sizesInVariantCatalog(cmsVariants)
+    : TSHIRT_SIZES;
+  const colorsForSize =
+    cmsVariants && selectedSize
+      ? colorsForSizeInCatalog(cmsVariants, selectedSize)
+      : [];
+
+  const handleSizeSelect = (size: string) => {
+    setSelectedSize(size);
+    setSelectedColor('');
+  };
 
   const artistName = releaseData?.artist
     ? typeof releaseData.artist === 'string'
@@ -129,6 +157,23 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
   // Create anchor ID using slug or fallback to ID
   const anchorId = product.slug || product.id;
   const sizeSelectId = `size-${anchorId}`;
+  const colorGroupId = `color-${anchorId}`;
+
+  const needsColorForSelection = Boolean(
+    useCmsVariants && needsColor && selectedSize && colorsForSize.length > 0,
+  );
+  const variantReady =
+    isClothingItem &&
+    selectedSize &&
+    (!useCmsVariants || !needsColorForSelection || selectedColor);
+  const optionButtonClass = (selected: boolean, unavailable: boolean) =>
+    `px-3 py-1.5 text-sm border rounded-md transition-colors ${
+      unavailable
+        ? 'cursor-not-allowed border-gray-200 text-gray-400'
+        : selected
+          ? 'border-purple-500 bg-purple-50 text-gray-900'
+          : 'border-gray-300 bg-white hover:border-gray-400'
+    }`;
 
   return (
     <div
@@ -174,7 +219,87 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
 
           <div className="pt-3 my-auto">
             {/* Size selector for apparel items */}
-            {isClothingItem && (
+            {isClothingItem && useCmsVariants && cmsVariants && (
+              <div className="mb-4 space-y-4 max-w-md">
+                <div>
+                  <p
+                    id={sizeSelectId}
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
+                    Size
+                  </p>
+                  <div
+                    className="flex flex-wrap gap-2"
+                    role="group"
+                    aria-labelledby={sizeSelectId}
+                  >
+                    {catalogSizes.map((size) => {
+                      const unavailable = sizeUnavailable(cmsVariants, size);
+                      const selected = selectedSize === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          disabled={unavailable}
+                          aria-pressed={selected}
+                          onClick={() => handleSizeSelect(size)}
+                          className={optionButtonClass(selected, unavailable)}
+                        >
+                          <span
+                            className={unavailable ? 'line-through' : undefined}
+                          >
+                            {size}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {needsColor && selectedSize && colorsForSize.length > 0 && (
+                  <div>
+                    <p
+                      id={colorGroupId}
+                      className="block text-sm font-medium text-gray-700 mb-2"
+                    >
+                      Color
+                    </p>
+                    <div
+                      className="flex flex-wrap gap-2"
+                      role="group"
+                      aria-labelledby={colorGroupId}
+                    >
+                      {colorsForSize.map((color) => {
+                        const unavailable = colorUnavailable(
+                          cmsVariants,
+                          selectedSize,
+                          color,
+                        );
+                        const selected = selectedColor === color;
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            disabled={unavailable}
+                            aria-pressed={selected}
+                            onClick={() => setSelectedColor(color)}
+                            className={optionButtonClass(selected, unavailable)}
+                          >
+                            <span
+                              className={
+                                unavailable ? 'line-through' : undefined
+                              }
+                            >
+                              {color}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {isClothingItem && !useCmsVariants && (
               <div className="mb-4 w-1/2">
                 <label
                   htmlFor={sizeSelectId}
@@ -190,7 +315,7 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
                   required
                 >
                   <option value="">Select a size</option>
-                  {tshirtSizes.map((size) => (
+                  {catalogSizes.map((size) => (
                     <option key={size} value={size}>
                       {size}
                     </option>
@@ -202,8 +327,16 @@ const ProductListing: React.FC<ProductListingProps> = ({ product, type }) => {
             <AddToCartButton
               item={product as any}
               type={type}
-              selectedVariant={isClothingItem ? selectedSize : undefined}
-              disabled={isClothingItem && !selectedSize}
+              selectedVariant={
+                isClothingItem && !useCmsVariants ? selectedSize : undefined
+              }
+              selectedVariantSize={
+                useCmsVariants && selectedSize ? selectedSize : undefined
+              }
+              selectedVariantColor={
+                useCmsVariants && selectedColor ? selectedColor : undefined
+              }
+              disabled={isClothingItem && !variantReady}
             />
           </div>
         </div>

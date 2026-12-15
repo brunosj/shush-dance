@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import type { Event } from '../../../../payload/payload-types';
-import { getTierSoldCountsForEventIds } from '../../../../payload/utils/ticketTierCapacity';
 import { findGuestTicketByAccessCode } from '../../../../payload/utils/guestTicketLink';
+import { getTierSoldCountsForEventIds } from '../../../../payload/utils/ticketTierCapacity';
 import { getLocalPayload } from '../../../_api/localPayload';
 import { GuestTicketClient } from './GuestTicketClient';
 

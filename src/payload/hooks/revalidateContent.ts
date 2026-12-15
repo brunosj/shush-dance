@@ -148,6 +148,30 @@ export const revalidateMerchDelete: CollectionAfterDeleteHook = ({
   return doc;
 };
 
+/** Shows — catalog at /shows. */
+export const revalidateShows: CollectionAfterChangeHook = ({
+  doc,
+  previousDoc,
+  req: { context, payload },
+}) => {
+  if (skipRevalidate(context)) return doc;
+  const isPublished = doc?._status === 'published';
+  const wasPublished = previousDoc?._status === 'published';
+  if (!isPublished && !wasPublished) return doc;
+  payload.logger.info('Revalidating all public pages after shows change');
+  bustPublicSite();
+  return doc;
+};
+
+export const revalidateShowsDelete: CollectionAfterDeleteHook = ({
+  doc,
+  req: { context },
+}) => {
+  if (skipRevalidate(context)) return doc;
+  bustPublicSite();
+  return doc;
+};
+
 /** Media change can appear on any cached page that embeds it. */
 export const revalidateMedia: CollectionAfterChangeHook = ({
   doc,
@@ -165,6 +189,17 @@ export const revalidateSocials: GlobalAfterChangeHook = ({
 }) => {
   if (skipRevalidate(context)) return doc;
   payload.logger.info('Revalidating all public pages after socials change');
+  bustPublicSite();
+  return doc;
+};
+
+export const revalidateNavigation: GlobalAfterChangeHook = ({
+  doc,
+  req: { context, payload },
+}) => {
+  if (skipRevalidate(context)) return doc;
+  payload.logger.info('Revalidating all public pages after navigation change');
+  safeRevalidateTag(CACHE_TAGS.navigation);
   bustPublicSite();
   return doc;
 };

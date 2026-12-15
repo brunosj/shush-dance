@@ -6,6 +6,10 @@ import {
 } from '../../utilities/buyerQuestions';
 import { normalizeCurrency } from '../../utilities/currency';
 import {
+  merchHasVariants,
+  normalizeVariantColor,
+} from '../../utilities/merchVariants';
+import {
   getMerchVatRate,
   splitGrossIntoNetAndVatCents,
 } from '../../utilities/tax';
@@ -202,6 +206,28 @@ async function decrementStock(
     id: item.productId,
     depth: 0,
   });
+  if (item.type === 'merch' && merchHasVariants(product)) {
+    const variants = [...(product.variants || [])];
+    const size = String(item.metadata?.variantSize || '');
+    const color = normalizeVariantColor(item.metadata?.variantColor);
+    const index = variants.findIndex(
+      (row: { size?: string; color?: string | null }) =>
+        row.size === size && normalizeVariantColor(row.color) === color,
+    );
+    if (index === -1) return;
+    const row = variants[index];
+    if (typeof row.stockQuantity !== 'number') return;
+    variants[index] = {
+      ...row,
+      stockQuantity: Math.max(0, row.stockQuantity - item.quantity),
+    };
+    await payload.update({
+      collection,
+      id: item.productId,
+      data: { variants },
+    });
+    return;
+  }
   if (typeof product.stockQuantity !== 'number') return;
   await payload.update({
     collection,

@@ -8,10 +8,11 @@ import EventsPage from '../../../_components/EventsPage';
 import HomePage from '../../../_components/HomePage';
 import MerchPage from '../../../_components/MerchPage';
 import ReleasesPage from '../../../_components/ReleasesPage';
+import ShowsPage from '../../../_components/ShowsPage';
 import { getSiteUrl } from '../../../_utilities/siteUrl';
 import { PageTemplate } from './page.client';
 
-const SERVER_CATALOG_SLUGS = new Set(['events', 'releases', 'merch']);
+const SERVER_CATALOG_SLUGS = new Set(['events', 'releases', 'merch', 'shows']);
 
 interface PageParams {
   params: Promise<{ slug?: string }>;
@@ -97,7 +98,9 @@ export default async function Page({ params }: PageParams) {
         ? EventsPage
         : slug === 'releases'
           ? ReleasesPage
-          : MerchPage;
+          : slug === 'shows'
+            ? ShowsPage
+            : MerchPage;
 
     return (
       <main>

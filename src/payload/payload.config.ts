@@ -18,6 +18,7 @@ import { OnlineOrders } from './collections/OnlineOrders';
 import { Pages } from './collections/Pages';
 import { Releases } from './collections/Releases';
 import { Sales } from './collections/Sales';
+import { Shows } from './collections/Shows';
 import { TicketSales } from './collections/TicketSales';
 import Tracks from './collections/Tracks';
 import Users from './collections/Users';
@@ -35,6 +36,8 @@ import { syncBandcampEndpoint } from './endpoints/syncBandcamp';
 import { testBandcampEndpoint } from './endpoints/testBandcamp';
 import { ticketBuyerQuestionsEndpoint } from './endpoints/ticketBuyerQuestions';
 import { shushLexicalEditor } from './fields/shushLexicalEditor';
+import { Navigation } from './globals/Navigation';
+import { seedNavigation } from './globals/seedNavigation';
 import { Settings } from './globals/settings';
 import { Socials } from './globals/Socials';
 import { getEnvFilePath } from './paths';
@@ -96,6 +99,7 @@ export default buildConfig({
     OnlineOrders,
     Sales,
     Artists,
+    Shows,
     Tracks,
     Audio,
     Pages,
@@ -103,7 +107,14 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [Socials, Settings],
+  globals: [Navigation, Socials, Settings],
+  onInit: async (payload) => {
+    try {
+      await seedNavigation(payload);
+    } catch (error) {
+      payload.logger.error({ err: error }, 'Failed to seed navigation');
+    }
+  },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
     declare: false,

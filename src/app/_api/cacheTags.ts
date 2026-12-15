@@ -6,6 +6,8 @@ export const CACHE_TAGS = {
   events: 'events',
   releases: 'releases',
   merch: 'merch',
+  shows: 'shows',
   socials: 'socials',
+  navigation: 'navigation',
   sitemap: 'sitemap',
 } as const;

@@ -17,6 +17,14 @@ import {
   normalizeCurrency,
   toStripeCurrency,
 } from '../../utilities/currency';
+import {
+  findMerchVariantRow,
+  merchHasVariants,
+  normalizeVariantColor,
+  rowHasStock,
+  variantDisplayLabel,
+  variantRequiresColor,
+} from '../../utilities/merchVariants';
 import { isValidTshirtSize } from '../../utilities/productVariants';
 import {
   buildTicketCartId,
@@ -366,17 +374,28 @@ export async function validateAndNormalizeOrderData(
     if (!Number.isFinite(price) || price <= 0) {
       throw new Error(`"${cmsItem?.title || itemId}" is not available`);
     }
-    if (
-      typeof cmsItem.stockQuantity === 'number' &&
-      cmsItem.stockQuantity < quantity
-    ) {
-      throw new Error(`Not enough stock for "${cmsItem.title}"`);
+    const usesMerchVariants = itemType === 'merch' && merchHasVariants(cmsItem);
+    if (!usesMerchVariants) {
+      if (
+        typeof cmsItem.stockQuantity === 'number' &&
+        cmsItem.stockQuantity < quantity
+      ) {
+        throw new Error(`Not enough stock for "${cmsItem.title}"`);
+      }
     }
 
     const unitPrice = Math.round(price * 100);
-    const variant =
+    let variant =
       typeof item.metadata?.variant === 'string'
         ? item.metadata.variant.slice(0, 100)
+        : '';
+    let variantSize =
+      typeof item.metadata?.variantSize === 'string'
+        ? item.metadata.variantSize.slice(0, 20)
+        : '';
+    let variantColor =
+      typeof item.metadata?.variantColor === 'string'
+        ? item.metadata.variantColor.slice(0, 50)
         : '';
     const shippingPrices = cmsItem.shippingPrices || {
       germany: 0,
@@ -389,12 +408,30 @@ export async function validateAndNormalizeOrderData(
     const isDigital = cmsItem.isDigital === true;
     const itemTypeForShipping =
       itemType === 'merch' ? cmsItem.itemType || 'other' : 'vinyl';
-    if (
-      itemType === 'merch' &&
-      cmsItem.itemType === 'clothing' &&
-      !isValidTshirtSize(variant)
-    ) {
-      throw new Error(`Select a valid size for "${cmsItem.title}"`);
+    if (itemType === 'merch' && cmsItem.itemType === 'clothing') {
+      if (usesMerchVariants) {
+        const rows = cmsItem.variants as NonNullable<typeof cmsItem.variants>;
+        if (!isValidTshirtSize(variantSize)) {
+          throw new Error(`Select a valid size for "${cmsItem.title}"`);
+        }
+        const color = normalizeVariantColor(variantColor);
+        if (variantRequiresColor(rows) && !color) {
+          throw new Error(`Select a color for "${cmsItem.title}"`);
+        }
+        const row = findMerchVariantRow(rows, variantSize, color);
+        if (!row) {
+          throw new Error(
+            `That size or color is not available for "${cmsItem.title}"`,
+          );
+        }
+        if (!rowHasStock(row, quantity)) {
+          throw new Error(`Not enough stock for "${cmsItem.title}"`);
+        }
+        variant = variantDisplayLabel(variantSize, color);
+        variantColor = color;
+      } else if (!isValidTshirtSize(variant)) {
+        throw new Error(`Select a valid size for "${cmsItem.title}"`);
+      }
     }
     if (variant && (itemType !== 'merch' || cmsItem.itemType !== 'clothing')) {
       throw new Error(`"${cmsItem.title}" does not support variants`);
@@ -415,6 +452,9 @@ export async function validateAndNormalizeOrderData(
         type: itemType,
         itemId,
         variant,
+        ...(usesMerchVariants
+          ? { variantSize, variantColor: variantColor }
+          : {}),
         isDigital: String(isDigital),
         itemType: itemTypeForShipping,
         shippingPrices,

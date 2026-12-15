@@ -1,12 +1,12 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload';
 
 import { admins } from '../../access/admins';
-import { createRichTextField } from '../../fields/createRichTextField';
 import {
   eventMessageRecipientCountEndpoint,
   eventMessageSendEndpoint,
   eventMessageSendTestEndpoint,
 } from '../../endpoints/eventMessages';
+import { createRichTextField } from '../../fields/createRichTextField';
 import { listPaidHoldersForEvent } from '../../services/eventMessageRecipients';
 
 function eventIdFromValue(value: unknown): string | null {

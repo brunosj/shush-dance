@@ -26,6 +26,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { default as default_8107a46835b167e322cc7af37030794a } from '../../../payload/components/EventQrFollowupControls'
 import { default as default_451f6b05491e34aa49ff706469673c0d } from '../../../payload/components/EventMessageSendControls'
 import { default as default_bef9012a18b74fc5a0c5107328f8d255 } from '../../../payload/components/SyncBandcampButton'
+import { default as default_f8c1d39dba440abeeaf4ed07cec573e2 } from '../../../payload/components/ShowEmbedPreview'
 import { default as default_0eb4b6c886a5cc76a352ddb5b17e898b } from '../../../payload/components/AudioField/AudioSelectField'
 import { default as default_32d15b2b13e1e9f604c74e03d9ff8022 } from '../../../payload/components/Icon'
 import { default as default_2396ffa5fcb8566707b31b0d1917b213 } from '../../../payload/components/Logo'
@@ -61,6 +62,7 @@ export const importMap = {
   "./components/EventQrFollowupControls#default": default_8107a46835b167e322cc7af37030794a,
   "./components/EventMessageSendControls#default": default_451f6b05491e34aa49ff706469673c0d,
   "./components/SyncBandcampButton#default": default_bef9012a18b74fc5a0c5107328f8d255,
+  "./components/ShowEmbedPreview#default": default_f8c1d39dba440abeeaf4ed07cec573e2,
   "./components/AudioField/AudioSelectField#default": default_0eb4b6c886a5cc76a352ddb5b17e898b,
   "./components/Icon#default": default_32d15b2b13e1e9f604c74e03d9ff8022,
   "./components/Logo#default": default_2396ffa5fcb8566707b31b0d1917b213,

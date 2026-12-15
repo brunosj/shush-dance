@@ -8,12 +8,13 @@ import { useEffect, useState } from 'react';
 import { HiOutlineShoppingBag } from 'react-icons/hi2';
 import { useShoppingCart } from 'use-shopping-cart';
 
-import { menuItems } from '../Menu';
+import type { SiteNavLink as SiteNavLinkData } from '../../../utilities/siteNav';
 import { Reveal } from '../Reveal';
+import { SiteNavLink } from '../SiteNavLink';
 
 const logoSrc = '/shush_triple_logo_black.png';
 
-export function Header() {
+export function Header({ items }: { items: SiteNavLinkData[] }) {
   const { cartCount } = useShoppingCart();
   const [isOpen, setOpen] = useState(false);
 
@@ -96,15 +97,13 @@ export function Header() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             <ul className="flex flex-col items-center space-y-2 pt-12 pb-4 lg:space-y-4 lg:pt-16 lg:pb-6">
-              {menuItems.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
+              {items.map((item) => (
+                <li key={item.id}>
+                  <SiteNavLink
+                    item={item}
                     className="textHover text-sm lg:text-base"
                     onClick={closeMenu}
-                  >
-                    {item.label}
-                  </Link>
+                  />
                 </li>
               ))}
             </ul>

@@ -1,6 +1,12 @@
 import type { CollectionConfig } from 'payload';
 
 import { admins } from '../../access/admins';
+import {
+  eventQrFollowupCountEndpoint,
+  eventQrFollowupSendEndpoint,
+  eventQrFollowupSendTestEndpoint,
+  eventQrFollowupSyncDoorEndpoint,
+} from '../../endpoints/eventQrFollowup';
 import { createRichTextField } from '../../fields/createRichTextField';
 import { slugField } from '../../fields/slug';
 import {
@@ -8,12 +14,6 @@ import {
   revalidateEventsDelete,
 } from '../../hooks/revalidateContent';
 import { assignTicketTierAccessCodes } from '../../hooks/ticketTierSecretLink';
-import {
-  eventQrFollowupCountEndpoint,
-  eventQrFollowupSendEndpoint,
-  eventQrFollowupSendTestEndpoint,
-  eventQrFollowupSyncDoorEndpoint,
-} from '../../endpoints/eventQrFollowup';
 
 export const Events: CollectionConfig = {
   slug: 'events',
