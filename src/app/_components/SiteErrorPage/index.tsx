@@ -29,7 +29,7 @@ const SiteErrorPage = ({ error, reset }: SiteErrorPageProps) => {
   }, [error, status]);
 
   return (
-    <article className="container layout flex min-h-[60vh] flex-col items-center justify-center text-center">
+    <article className="container layout site-gutter flex min-h-[60vh] flex-col items-center justify-center text-center">
       <Reveal immediate variant="fadeUp">
         <p className="text-xs tracking-[0.35em] text-darkGray uppercase">
           Error {status ?? 500}

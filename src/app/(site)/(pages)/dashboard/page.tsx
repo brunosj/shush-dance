@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function DashboardPage() {
   return (
-    <main className="page-pad container mx-auto px-4 pb-16">
+    <main className="page-pad site-gutter container pb-16">
       <Reveal immediate variant="fadeUp">
         <DashboardClient />
       </Reveal>

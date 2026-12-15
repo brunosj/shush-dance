@@ -21,7 +21,7 @@ const ImprintPage: React.FC<ImprintPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container layout relative overflow-hidden">
+    <article className="container layout site-gutter relative overflow-hidden">
       <Reveal variant="fadeUp">
         <RichText content={page.data.content} className="richText" />
       </Reveal>

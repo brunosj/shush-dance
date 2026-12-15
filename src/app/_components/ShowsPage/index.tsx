@@ -35,9 +35,12 @@ const ShowsPage: React.FC<ShowsPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container layout relative">
+    <article className="container shows-page relative">
       {page.content ? (
-        <Reveal variant="fadeUp" className="mb-8 max-w-2xl">
+        <Reveal
+          variant="fadeUp"
+          className="site-gutter max-w-2xl [&_.payload-richtext>:last-child]:mb-0"
+        >
           <RichText content={page.content} className="richTextSmallP" />
         </Reveal>
       ) : null}

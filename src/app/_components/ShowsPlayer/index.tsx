@@ -30,14 +30,14 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
 
   if (items.length === 0) {
     return (
-      <p className="text-sm opacity-70">
+      <p className="site-gutter text-sm opacity-70">
         No shows published yet. Check back soon.
       </p>
     );
   }
 
   return (
-    <ul className="divide-y divide-black/10">
+    <ul className="grid grid-cols-1 gap-px bg-black/10 pt-px lg:grid-cols-2">
       {items.map((item, index) => {
         const isCurrent = item.id === current?.id;
         const isPlaying = isCurrent && playing;
@@ -46,8 +46,9 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
             key={item.id}
             variant="fadeUp"
             delay={Math.min(index, 4) * 0.05}
+            className="bg-pri"
           >
-            <li className="py-6">
+            <li className="site-gutter py-6">
               <button
                 type="button"
                 className="textHover group flex w-full cursor-pointer gap-4 text-left"

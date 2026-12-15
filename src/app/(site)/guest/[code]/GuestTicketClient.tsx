@@ -123,7 +123,7 @@ export function GuestTicketClient({
   };
 
   return (
-    <main className="layout pb-16 lg:pb-24">
+    <main className="layout site-gutter pb-16 lg:pb-24">
       <div className="max-w-4xl mx-auto">
         <div
           className={

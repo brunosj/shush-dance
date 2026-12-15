@@ -33,7 +33,7 @@ const EventList: React.FC<EventListProps> = ({
 
   return (
     <EventCursorFlyer events={eventsSortedByDate}>
-      <div className="container layout my-12 lg:my-0">
+      <div className="container layout site-gutter my-12 lg:my-0">
         <div className="relative divide-y border-brand-gray">
           {eventsSortedByDate.map((event, index) => {
             const nextEvent = eventsSortedByDate[index + 1];

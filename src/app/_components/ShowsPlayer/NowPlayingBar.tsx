@@ -73,7 +73,7 @@ export function NowPlayingBar() {
       }
     `}</style>
       <Reveal immediate variant="fadeIn" delay={0.14}>
-        <div className="flex items-center gap-2 px-3 py-1.5 sm:gap-3">
+        <div className="site-gutter container flex items-center gap-2 py-1.5 sm:gap-3">
           <Link href="/shows" className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-sm font-semibold">
               {current.title}

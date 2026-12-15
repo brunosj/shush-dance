@@ -7,7 +7,7 @@ import { SiteNavLink } from '../SiteNavLink';
 export function Footer({ items }: { items: SiteNavLinkData[] }) {
   return (
     <footer className="fixed bottom-0 z-30 w-full py-2">
-      <nav className="m flex px-3">
+      <nav className="site-gutter container m flex">
         <div className="ml-auto">
           <ul className="flex items-center space-x-12">
             {items.map((item, index) => (

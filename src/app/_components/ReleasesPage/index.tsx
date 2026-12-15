@@ -35,7 +35,7 @@ const ReleasesPage: React.FC<ReleasesPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container layout relative">
+    <article className="container layout site-gutter relative">
       {releases && releases.length > 0 && (
         <section>
           {releases.map((release, index) => (

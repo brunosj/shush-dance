@@ -177,8 +177,8 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
       <div
         className={
           heroMedia
-            ? 'relative mx-2 mt-6 mb-24 flex-grow-0 lg:mx-24 lg:mt-12 lg:mb-32 lg:flex lg:gap-32'
-            : 'relative mx-2 my-24 flex-grow-0 lg:mx-24 lg:my-32 lg:flex lg:gap-32'
+            ? 'container site-gutter relative mt-6 mb-24 flex-grow-0 lg:mt-12 lg:mb-32 lg:flex lg:gap-32'
+            : 'container site-gutter relative my-24 flex-grow-0 lg:my-32 lg:flex lg:gap-32'
         }
       >
         <aside

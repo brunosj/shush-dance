@@ -28,6 +28,10 @@
   --header-logo: 4.25rem;
   --nav-player: 0px;
   --site-header: calc(var(--header-logo) + var(--nav-player));
+  /* Side inset. Add .site-gutter to a block to use it. Leave the class off
+     when that block should run to the viewport edge. Header, player, and
+     footer already use it. */
+  --site-gutter: 2rem;
 }
 
 @layer base {
@@ -94,7 +98,14 @@
 }
 
 .container {
-  @apply max-w-screen-lg mx-auto;
+  width: 100%;
+  max-width: none;
+}
+
+/* Opt-in side inset. .layout does not add this, so a page can mix
+   inset copy and full-bleed sections. */
+.site-gutter {
+  padding-inline: var(--site-gutter);
 }
 
 /* Clears the fixed header. --nav-player grows while a show is in the bar. */
@@ -112,7 +123,14 @@
 .layout {
   padding-top: calc(6rem + var(--nav-player, 0px));
   transition: padding-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  @apply px-2 lg:px-24 pb-12 lg:pb-32;
+  @apply pb-12 lg:pb-32;
+}
+
+/* Show list starts on the header edge so its top rule has no gap above it. */
+.shows-page {
+  padding-top: var(--site-header);
+  transition: padding-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  @apply pb-12 lg:pb-32;
 }
 
 /* Cart keeps a shorter top offset than .page-pad, and still clears the player bar. */
@@ -130,6 +148,7 @@
 @media (prefers-reduced-motion: reduce) {
   .page-pad,
   .layout,
+  .shows-page,
   .cart-pad {
     transition: none;
   }
@@ -221,7 +240,8 @@
   background-color: #fefef6;
 }
 
-.site-header[data-open='true']::after {
+.site-header[data-open='true']::after,
+.site-header[data-folded='true']::after {
   opacity: 0;
 }
 

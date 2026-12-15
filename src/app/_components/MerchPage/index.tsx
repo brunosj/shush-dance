@@ -35,7 +35,7 @@ const MerchPage: React.FC<MerchPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container layout relative">
+    <article className="container layout site-gutter relative">
       {merchItems && merchItems.length > 0 && (
         <section>
           {merchItems.map((merchItem, index) => (
