@@ -6,7 +6,7 @@ import { SiteNavLink } from '../SiteNavLink';
 
 export function Footer({ items }: { items: SiteNavLinkData[] }) {
   return (
-    <footer className="filter-bottom fixed bottom-0 z-30 w-full py-2">
+    <footer className="fixed bottom-0 z-30 w-full py-2">
       <nav className="m flex px-3">
         <div className="ml-auto">
           <ul className="flex items-center space-x-12">

@@ -105,10 +105,7 @@ function HomeHero({ media, height }: { media: Media; height: number }) {
   return (
     <div
       className="relative w-full overflow-hidden"
-      style={{
-        height: `${height}vh`,
-        marginTop: 'var(--site-header, 0px)',
-      }}
+      style={{ height: `${height}vh` }}
     >
       <CMSImage
         src={src}
