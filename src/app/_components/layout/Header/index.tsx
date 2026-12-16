@@ -10,6 +10,7 @@ import CartPage from '@/app/_components/cart/CartPage';
 import { SiteNavLink } from '@/app/_components/layout/SiteNavLink';
 import { NowPlayingBar } from '@/app/_components/shows/ShowsPlayer/NowPlayingBar';
 import { useShowPlayer } from '@/app/_components/shows/ShowsPlayer/ShowPlayerProvider';
+import type { PlayerCurrent } from '@/app/_components/shows/ShowsPlayer/showDisplay';
 import { Reveal } from '@/app/_components/ui/Reveal';
 import { revealTransition } from '@/utilities/motion/reveal';
 import type { SiteNavLink as SiteNavLinkData } from '@/utilities/siteNav';
@@ -23,12 +24,16 @@ const panelTransition = {
   ease: [0.22, 1, 0.36, 1] as const,
 };
 
+function playerItemKey(current: PlayerCurrent): string {
+  return `${current.kind}:${current.id}`;
+}
+
 export function Header({ items }: { items: SiteNavLinkData[] }) {
   const { cartCount } = useShoppingCart();
   const { current, playing } = useShowPlayer();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [hidden, setHidden] = useState(false);
-  const shownForShow = useRef<string | null>(null);
+  const shownForPlayer = useRef<string | null>(null);
   const [chromeHeight, setChromeHeight] = useState(0);
   const chromeRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
@@ -61,13 +66,15 @@ export function Header({ items }: { items: SiteNavLinkData[] }) {
 
   useEffect(() => {
     if (!current) return;
-    const isNewShow =
-      shownForShow.current !== null && shownForShow.current !== current.id;
-    if (playing || isNewShow) {
+    const playerKey = playerItemKey(current);
+    const isNewItem =
+      shownForPlayer.current !== null &&
+      shownForPlayer.current !== playerKey;
+    if (playing || isNewItem) {
       lastScrollY.current = window.scrollY;
       setHidden(false);
     }
-    shownForShow.current = current.id;
+    shownForPlayer.current = playerKey;
   }, [current, playing]);
 
   useEffect(() => {

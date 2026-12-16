@@ -11,6 +11,7 @@ import React, {
   useState,
 } from 'react';
 
+import type { ReleaseTrackItem } from '@/app/_utilities/releaseTracks';
 import type { Show } from '@/payload/payload-types';
 
 import { createEmbedController, type EmbedController } from './embedController';
@@ -18,16 +19,21 @@ import {
   markEmbedScriptFailed,
   markEmbedScriptReady,
 } from './embedScriptRegistry';
-import { type ShowListItem, toShowListItem } from './showDisplay';
+import {
+  type PlayerCurrent,
+  type ShowListItem,
+  toShowListItem,
+} from './showDisplay';
 
 type ShowPlayerContextValue = {
-  current: ShowListItem | null;
+  current: PlayerCurrent | null;
   playing: boolean;
   ready: boolean;
   position: number;
   duration: number;
   loadError: string | null;
   playShow: (item: ShowListItem) => void;
+  playTrack: (item: ReleaseTrackItem) => void;
   togglePlay: () => void;
   seek: (seconds: number) => void;
 };
@@ -42,6 +48,24 @@ export function useShowPlayer(): ShowPlayerContextValue {
   return value;
 }
 
+function stopHtmlAudio(audio: HTMLAudioElement | null) {
+  if (!audio) return;
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+}
+
+function audioSourceMatches(
+  audio: HTMLAudioElement,
+  url: string,
+): boolean {
+  try {
+    return new URL(url, window.location.origin).href === audio.currentSrc;
+  } catch {
+    return audio.src === url;
+  }
+}
+
 export function ShowPlayerProvider({
   children,
   initialShow = null,
@@ -49,9 +73,10 @@ export function ShowPlayerProvider({
   children: React.ReactNode;
   initialShow?: Show | null;
 }) {
-  const [current, setCurrent] = useState<ShowListItem | null>(() =>
-    initialShow ? toShowListItem(initialShow) : null,
-  );
+  const [current, setCurrent] = useState<PlayerCurrent | null>(() => {
+    if (!initialShow) return null;
+    return toShowListItem(initialShow);
+  });
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [position, setPosition] = useState(0);
@@ -60,8 +85,13 @@ export function ShowPlayerProvider({
   const [loadedEmbedUrl, setLoadedEmbedUrl] = useState<string | null>(null);
 
   const autoplayOnReadyRef = useRef(false);
+  const trackAutoplayRef = useRef(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const controllerRef = useRef<EmbedController | null>(null);
+
+  const showCurrent =
+    current?.kind === 'show' ? current : null;
 
   useLayoutEffect(() => {
     document.documentElement.style.setProperty(
@@ -71,11 +101,15 @@ export function ShowPlayerProvider({
   }, [current]);
 
   useEffect(() => {
+    if (current?.kind !== 'show') {
+      setReady(false);
+      return;
+    }
+
     const item = current;
     const iframe = iframeRef.current;
-    if (!item?.embedUrl || !iframe || loadedEmbedUrl !== item.embedUrl) {
+    if (!item.embedUrl || !iframe || loadedEmbedUrl !== item.embedUrl) {
       setReady(false);
-      if (!item?.embedUrl) setLoadError(null);
       return;
     }
 
@@ -124,8 +158,63 @@ export function ShowPlayerProvider({
   }, [current, loadedEmbedUrl]);
 
   useEffect(() => {
+    if (current?.kind !== 'track') return;
+
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    setReady(true);
+    setLoadError(null);
+    setPosition(0);
+    setDuration(0);
+
+    const onLoadedMetadata = () => {
+      if (Number.isFinite(audio.duration)) setDuration(audio.duration);
+    };
+    const onTimeUpdate = () => setPosition(audio.currentTime);
+    const onEnded = () => {
+      setPlaying(false);
+      setPosition(0);
+    };
+    const onError = () => {
+      setLoadError('Could not load audio');
+      setPlaying(false);
+    };
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+
+    audio.addEventListener('loadedmetadata', onLoadedMetadata);
+    audio.addEventListener('timeupdate', onTimeUpdate);
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
+
+    if (!audioSourceMatches(audio, current.mp3Url)) {
+      audio.src = current.mp3Url;
+    }
+
+    if (trackAutoplayRef.current) {
+      trackAutoplayRef.current = false;
+      void audio.play().catch(() => {
+        setLoadError('Could not play audio');
+        setPlaying(false);
+      });
+    }
+
+    return () => {
+      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+      audio.removeEventListener('timeupdate', onTimeUpdate);
+      audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('error', onError);
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
+    };
+  }, [current]);
+
+  useEffect(() => {
     const controller = controllerRef.current;
-    if (!ready || !controller) return;
+    if (current?.kind !== 'show' || !ready || !controller) return;
 
     const applyDuration = (dur: number) => {
       if (dur > 0) setDuration(dur);
@@ -158,9 +247,24 @@ export function ShowPlayerProvider({
       unsubscribe();
       window.clearInterval(interval);
     };
-  }, [ready, current?.id]);
+  }, [ready, showCurrent?.id, current?.kind]);
 
   const togglePlay = useCallback(() => {
+    if (current?.kind === 'track') {
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (playing) {
+        audio.pause();
+        setPlaying(false);
+        return;
+      }
+      void audio.play().catch(() => {
+        setLoadError('Could not play audio');
+        setPlaying(false);
+      });
+      return;
+    }
+
     const controller = controllerRef.current;
     if (!controller) {
       autoplayOnReadyRef.current = true;
@@ -173,25 +277,42 @@ export function ShowPlayerProvider({
     }
     controller.play();
     setPlaying(true);
-  }, [playing]);
+  }, [playing, current?.kind]);
 
   const seek = useCallback(
     (value: number) => {
+      if (current?.kind === 'track') {
+        const audio = audioRef.current;
+        if (!audio || !ready) return;
+        audio.currentTime = value;
+        setPosition(value);
+        return;
+      }
+
       const controller = controllerRef.current;
       if (!controller || !ready) return;
       controller.seek(value);
       setPosition(value);
     },
-    [ready],
+    [ready, current?.kind],
   );
 
   const playShow = useCallback(
     (item: ShowListItem) => {
-      if (item.id === current?.id && controllerRef.current) {
+      stopHtmlAudio(audioRef.current);
+
+      if (
+        current?.kind === 'show' &&
+        item.id === current.id &&
+        controllerRef.current
+      ) {
         controllerRef.current.play();
         setPlaying(true);
         return;
       }
+
+      controllerRef.current?.dispose();
+      controllerRef.current = null;
       autoplayOnReadyRef.current = true;
       setLoadedEmbedUrl(null);
       setCurrent(item);
@@ -200,7 +321,45 @@ export function ShowPlayerProvider({
       setDuration(0);
       setLoadError(null);
     },
-    [current?.id],
+    [current],
+  );
+
+  const playTrack = useCallback(
+    (item: ReleaseTrackItem) => {
+      if (!item.mp3Url || !item.href) return;
+
+      controllerRef.current?.dispose();
+      controllerRef.current = null;
+      setLoadedEmbedUrl(null);
+      autoplayOnReadyRef.current = false;
+
+      if (current?.kind === 'track' && current.id === item.id) {
+        const audio = audioRef.current;
+        if (audio) {
+          void audio.play().catch(() => {
+            setLoadError('Could not play audio');
+            setPlaying(false);
+          });
+        }
+        return;
+      }
+
+      stopHtmlAudio(audioRef.current);
+      trackAutoplayRef.current = true;
+      setCurrent({
+        kind: 'track',
+        id: item.id,
+        title: item.title,
+        subtitle: item.artistName,
+        mp3Url: item.mp3Url,
+        href: item.href,
+      });
+      setPlaying(false);
+      setPosition(0);
+      setDuration(0);
+      setLoadError(null);
+    },
+    [current],
   );
 
   const value: ShowPlayerContextValue = {
@@ -211,13 +370,14 @@ export function ShowPlayerProvider({
     duration,
     loadError,
     playShow,
+    playTrack,
     togglePlay,
     seek,
   };
 
   return (
     <ShowPlayerContext.Provider value={value}>
-      {current?.platform === 'soundcloud' ? (
+      {showCurrent?.platform === 'soundcloud' ? (
         <Script
           src="https://w.soundcloud.com/player/api.js"
           strategy="afterInteractive"
@@ -230,7 +390,7 @@ export function ShowPlayerProvider({
           }
         />
       ) : null}
-      {current?.platform === 'mixcloud' ? (
+      {showCurrent?.platform === 'mixcloud' ? (
         <Script
           src="https://widget.mixcloud.com/media/js/widgetApi.js"
           strategy="afterInteractive"
@@ -244,12 +404,13 @@ export function ShowPlayerProvider({
         />
       ) : null}
       {children}
-      {current ? (
+      <audio ref={audioRef} preload="none" className="hidden" />
+      {showCurrent ? (
         <iframe
           ref={iframeRef}
-          key={current.embedUrl}
+          key={showCurrent.embedUrl}
           title="Show playback"
-          src={current.embedUrl}
+          src={showCurrent.embedUrl}
           width={400}
           height={180}
           allow="autoplay; encrypted-media; fullscreen"

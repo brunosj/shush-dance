@@ -8,7 +8,7 @@ import { CMSImage } from '@/app/_components/cms/CMSImage';
 import { RichText } from '@/app/_components/cms/RichText';
 import Button from '@/app/_components/ui/Button';
 import { formatCatalogMetaDate } from '@/app/_utilities/eventDateMeta';
-import { eventListAnchorId, getEventCover } from '@/app/_utilities/eventFlyers';
+import { getEventCover } from '@/app/_utilities/eventFlyers';
 import { resolveMediaResource } from '@/app/_utilities/getMediaUrl';
 import type { Artist, Event } from '@/payload/payload-types';
 import { isTierSoldOutForDisplay } from '@/payload/utils/ticketTierCapacity';
@@ -145,12 +145,7 @@ const EventListing: React.FC<EventListingProps> = ({
       <p className="catalog-meta">{metaLine}</p>
       <div>
         {compact ? (
-          <a
-            href={`#${eventListAnchorId(event.id)}`}
-            className="textHover block min-w-0 text-left"
-          >
-            <h3 className={titleClass}>{event.title}</h3>
-          </a>
+          <h3 className={titleClass}>{event.title}</h3>
         ) : (
           <div className="flex items-start justify-between gap-4">
             <h3 className={titleClass}>{event.title}</h3>

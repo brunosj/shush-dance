@@ -15,6 +15,7 @@ export function NowPlayingBar() {
 
   if (!current) return null;
 
+  const linkHref = current.kind === 'show' ? '/shows' : current.href;
   const progressMax = duration > 0 ? duration : 1;
   const durationLabel = duration > 0 ? formatPlayerTime(duration) : null;
   // Hold the width of a long time (122:47) while duration is still unknown.
@@ -76,7 +77,7 @@ export function NowPlayingBar() {
     `}</style>
       <Reveal immediate variant="fadeIn" delay={0.14}>
         <div className="site-gutter container flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4 sm:py-1.5">
-          <Link href="/shows" className="min-w-0 leading-tight sm:flex-1">
+          <Link href={linkHref} className="min-w-0 leading-tight sm:flex-1">
             <span className="font-display block truncate text-sm font-medium leading-tight">
               {current.title}
             </span>
@@ -84,12 +85,16 @@ export function NowPlayingBar() {
               <span className="mt-0.5 block truncate text-xs text-meta">
                 {loadError}
               </span>
-            ) : (
+            ) : current.kind === 'show' ? (
               <span className="catalog-meta mt-0.5 block truncate">
                 {formatCatalogMetaDate(current.showDate)}
                 {current.subtitle ? ` · ${current.subtitle}` : ''}
               </span>
-            )}
+            ) : current.subtitle ? (
+              <span className="catalog-meta mt-0.5 block truncate">
+                {current.subtitle}
+              </span>
+            ) : null}
           </Link>
 
           <div className="flex min-w-0 items-center sm:shrink-0">

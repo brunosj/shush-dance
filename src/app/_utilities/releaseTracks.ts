@@ -1,4 +1,6 @@
-import type { Artist, Audio, Track } from '../../payload/payload-types';
+import { shopItemHref } from '@/app/_components/shop/catalog/shopItemPath';
+
+import type { Artist, Audio, Release, Track } from '../../payload/payload-types';
 
 export type ReleaseTrackItem = {
   id: string;
@@ -7,6 +9,7 @@ export type ReleaseTrackItem = {
   title: string;
   mp3Url: string | null;
   label: string;
+  href: string | null;
 };
 
 function artistName(artist: Track['artist']): string {
@@ -19,6 +22,11 @@ function mp3Url(track: Track): string | null {
   const upload = track.audioGroup?.audioUpload;
   if (!upload || typeof upload === 'string') return null;
   return (upload as Audio).url ?? null;
+}
+
+function releaseHref(release: Track['release']): string | null {
+  if (!release || typeof release === 'string') return null;
+  return shopItemHref('release', release as Release);
 }
 
 export function toReleaseTrackItem(track: Track): ReleaseTrackItem {
@@ -35,6 +43,7 @@ export function toReleaseTrackItem(track: Track): ReleaseTrackItem {
     title,
     mp3Url: mp3Url(track),
     label,
+    href: releaseHref(track.release),
   };
 }
 

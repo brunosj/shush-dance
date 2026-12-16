@@ -6,6 +6,7 @@ import type { Artist, Media, Show } from '@/payload/payload-types';
 import { playbackEmbedUrl } from '@/utilities/showEmbed';
 
 export type ShowListItem = {
+  kind: 'show';
   id: string;
   title: string;
   showDate: string;
@@ -15,6 +16,17 @@ export type ShowListItem = {
   embedUrl: string;
   platform: 'soundcloud' | 'mixcloud';
 };
+
+export type PlayerTrackItem = {
+  kind: 'track';
+  id: string;
+  title: string;
+  subtitle: string;
+  mp3Url: string;
+  href: string;
+};
+
+export type PlayerCurrent = ShowListItem | PlayerTrackItem;
 
 function artistLine(show: Show): string {
   const artists = show.artists;
@@ -50,6 +62,7 @@ export function toShowListItem(show: Show): ShowListItem | null {
   }
 
   return {
+    kind: 'show',
     id: show.id,
     title: show.title,
     showDate: show.showDate,

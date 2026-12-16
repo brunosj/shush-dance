@@ -43,7 +43,8 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
       {rows.map((pair, row) => (
         <div key={pair[0].id} className="board-row">
           {pair.map((item, index) => {
-            const isCurrent = item.id === current?.id;
+            const isCurrent =
+              current?.kind === 'show' && item.id === current.id;
             const isPlaying = isCurrent && playing;
             return (
               <Reveal
