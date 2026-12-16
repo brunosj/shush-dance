@@ -7,6 +7,8 @@ import { RichText } from '@/app/_components/cms/RichText';
 import { ShopBuyStrip } from '@/app/_components/shop/catalog/ShopBuyStrip';
 import type { ExtendedRelease } from '@/app/_types/extended-payload-types';
 
+import { shopItemHref } from '@/app/_components/shop/catalog/shopItemPath';
+
 import AddToCartButton from '../AddToCartButton';
 import { ProductGallery } from '../ProductGallery';
 import { buildProductGallerySlides } from '../ProductGallery/buildSlides';
@@ -118,7 +120,10 @@ export default function ReleaseListing({
 
           {tracks && tracks.length > 0 ? (
             <div className="py-3">
-              <ReleaseTracklist tracks={tracks} />
+              <ReleaseTracklist
+                tracks={tracks}
+                releaseHref={shopItemHref('release', product)}
+              />
             </div>
           ) : null}
 

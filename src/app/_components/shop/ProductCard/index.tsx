@@ -83,7 +83,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, type }) => {
         ) : null}
 
         {release?.tracks?.length ? (
-          <ReleaseTracklist tracks={release.tracks} />
+          <ReleaseTracklist
+            tracks={release.tracks}
+            releaseHref={shopItemHref('release', release)}
+          />
         ) : null}
       </div>
     </li>

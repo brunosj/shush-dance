@@ -8,11 +8,14 @@ import type { ReleaseTrackItem } from '@/app/_utilities/releaseTracks';
 
 type ReleaseTracklistProps = {
   tracks: ReleaseTrackItem[];
+  /** Fallback when cached track data has no `href` (e.g. pre–nav-player cache). */
+  releaseHref?: string | null;
   className?: string;
 };
 
 export function ReleaseTracklist({
   tracks,
+  releaseHref = null,
   className = 'listing-copy space-y-1',
 }: ReleaseTracklistProps) {
   const { current, playing, playTrack, togglePlay } = useShowPlayer();
@@ -20,20 +23,21 @@ export function ReleaseTracklist({
   if (!tracks.length) return null;
 
   const onTrackClick = (track: ReleaseTrackItem) => {
-    if (!track.mp3Url) return;
+    const href = track.href ?? releaseHref;
+    if (!track.mp3Url || !href) return;
     const isCurrent =
       current?.kind === 'track' && current.id === track.id;
     if (isCurrent && playing) {
       togglePlay();
       return;
     }
-    playTrack(track);
+    playTrack({ ...track, href });
   };
 
   return (
     <ol className={className}>
       {tracks.map((track) => {
-        const canPlay = Boolean(track.mp3Url && track.href);
+        const canPlay = Boolean(track.mp3Url && (track.href ?? releaseHref));
         const isCurrent =
           current?.kind === 'track' && current.id === track.id;
         const isPlaying = isCurrent && playing;

@@ -1,3 +1,5 @@
+import { shopItemHref } from '@/app/_components/shop/catalog/shopItemPath';
+
 import type { Release, Track } from '../../payload/payload-types';
 import {
   releaseIdOf,
@@ -12,11 +14,30 @@ export type ReleaseWithTracks = Release & {
   tracks: ReleaseTrackItem[];
 };
 
-async function tracksForReleaseIds(
-  releaseIds: string[],
+function trackItemForRelease(
+  track: Track,
+  releaseById: Map<string, Release>,
+): ReleaseTrackItem | null {
+  const releaseId = releaseIdOf(track);
+  if (!releaseId) return null;
+
+  const item = toReleaseTrackItem(track);
+  if (item.href) return item;
+
+  const release = releaseById.get(releaseId);
+  if (!release) return item;
+
+  return { ...item, href: shopItemHref('release', release) };
+}
+
+async function tracksForReleases(
+  releases: Release[],
 ): Promise<Map<string, ReleaseTrackItem[]>> {
   const byRelease = new Map<string, ReleaseTrackItem[]>();
-  if (releaseIds.length === 0) return byRelease;
+  if (releases.length === 0) return byRelease;
+
+  const releaseById = new Map(releases.map((release) => [release.id, release]));
+  const releaseIds = [...releaseById.keys()];
 
   const payload = await getLocalPayload();
   const tracksRes = await payload.find({
@@ -35,8 +56,10 @@ async function tracksForReleaseIds(
   for (const track of (tracksRes.docs ?? []) as Track[]) {
     const releaseId = releaseIdOf(track);
     if (!releaseId) continue;
+    const item = trackItemForRelease(track, releaseById);
+    if (!item) continue;
     const list = byRelease.get(releaseId) ?? [];
-    list.push(toReleaseTrackItem(track));
+    list.push(item);
     byRelease.set(releaseId, list);
   }
 
@@ -62,7 +85,7 @@ async function queryReleases(options?: {
   });
 
   const releases = (releasesRes.docs ?? []) as Release[];
-  const tracksByRelease = await tracksForReleaseIds(releases.map((r) => r.id));
+  const tracksByRelease = await tracksForReleases(releases);
 
   return releases.map((release) => ({
     ...release,
@@ -111,7 +134,7 @@ async function queryReleaseBySlug(
   const release = res.docs?.[0] as Release | undefined;
   if (!release) return null;
 
-  const tracksByRelease = await tracksForReleaseIds([release.id]);
+  const tracksByRelease = await tracksForReleases([release]);
   return {
     ...release,
     tracks: tracksByRelease.get(release.id) ?? [],
