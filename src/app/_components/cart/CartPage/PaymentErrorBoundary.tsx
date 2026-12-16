@@ -42,7 +42,7 @@ class PaymentErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+        <div className="border border-black p-6 text-center">
           <div className="mb-4">
             <svg
               className="mx-auto h-12 w-12 text-red-400"
@@ -67,14 +67,16 @@ class PaymentErrorBoundary extends React.Component<
           </p>
           <div className="space-x-3">
             <button
+              type="button"
               onClick={this.handleRetry}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md transition-colors"
+              className="btn-solid"
             >
               Try Again
             </button>
             <button
+              type="button"
               onClick={() => window.location.reload()}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors"
+              className="btn-outline"
             >
               Refresh Page
             </button>

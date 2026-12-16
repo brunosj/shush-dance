@@ -124,6 +124,26 @@ export const revalidateReleasesDelete: CollectionAfterDeleteHook = ({
   return doc;
 };
 
+/** Tracks — listed on release pages via reverse release relation. */
+export const revalidateTracks: CollectionAfterChangeHook = ({
+  doc,
+  req: { context, payload },
+}) => {
+  if (skipRevalidate(context)) return doc;
+  payload.logger.info('Revalidating all public pages after tracks change');
+  bustPublicSite();
+  return doc;
+};
+
+export const revalidateTracksDelete: CollectionAfterDeleteHook = ({
+  doc,
+  req: { context },
+}) => {
+  if (skipRevalidate(context)) return doc;
+  bustPublicSite();
+  return doc;
+};
+
 /** Merch — shop list + home embed. */
 export const revalidateMerch: CollectionAfterChangeHook = ({
   doc,

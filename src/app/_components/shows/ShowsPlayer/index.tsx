@@ -4,14 +4,12 @@ import Image from 'next/image';
 import React, { useMemo } from 'react';
 import { HiOutlinePause, HiOutlinePlay } from 'react-icons/hi2';
 
-import type { Show } from '../../../payload/payload-types';
-import { Reveal } from '../Reveal';
-import { RichText } from '../RichText';
-import {
-  formatShowDate,
-  type ShowListItem,
-  toShowListItem,
-} from './showDisplay';
+import { RichText } from '@/app/_components/cms/RichText';
+import { Reveal } from '@/app/_components/ui/Reveal';
+import { formatCatalogMetaDate } from '@/app/_utilities/eventDateMeta';
+import type { Show } from '@/payload/payload-types';
+
+import { type ShowListItem, toShowListItem } from './showDisplay';
 import { useShowPlayer } from './ShowPlayerProvider';
 
 type ShowsPlayerProps = {
@@ -30,81 +28,105 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
 
   if (items.length === 0) {
     return (
-      <p className="site-gutter text-sm opacity-70">
+      <p className="listing-copy text-meta">
         No shows published yet. Check back soon.
       </p>
     );
   }
 
+  const rows = Array.from({ length: Math.ceil(items.length / 2) }, (_, row) =>
+    items.slice(row * 2, row * 2 + 2),
+  );
+
   return (
-    <ul className="grid grid-cols-1 gap-px bg-black/10 pt-px lg:grid-cols-2">
-      {items.map((item, index) => {
-        const isCurrent = item.id === current?.id;
-        const isPlaying = isCurrent && playing;
-        return (
-          <Reveal
-            key={item.id}
-            variant="fadeUp"
-            delay={Math.min(index, 4) * 0.05}
-            className="bg-pri"
-          >
-            <li className="site-gutter py-6">
-              <button
-                type="button"
-                className="textHover group flex w-full cursor-pointer gap-4 text-left"
-                onClick={() => (isPlaying ? togglePlay() : playShow(item))}
-                aria-label={
-                  isPlaying ? `Pause ${item.title}` : `Play ${item.title}`
-                }
+    <div className="board-list">
+      {rows.map((pair, row) => (
+        <div key={pair[0].id} className="board-row">
+          {pair.map((item, index) => {
+            const isCurrent = item.id === current?.id;
+            const isPlaying = isCurrent && playing;
+            return (
+              <Reveal
+                key={item.id}
+                className="board-item flex flex-col"
+                delay={Math.min(row * 2 + index, 4) * 0.05}
+                variant="fadeUp"
               >
-                <span className="relative h-24 w-24 shrink-0 bg-black/5">
-                  {item.artworkUrl ? (
-                    <Image
-                      src={item.artworkUrl}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="96px"
-                      unoptimized
-                    />
-                  ) : null}
-                  <span
-                    className={`absolute inset-0 flex items-center justify-center bg-black/35 transition-opacity duration-200 ${
-                      isPlaying
-                        ? 'opacity-100'
-                        : 'opacity-0 group-hover:opacity-100'
-                    }`}
-                  >
-                    {isPlaying ? (
-                      <HiOutlinePause className="h-8 w-8 text-white" />
-                    ) : (
-                      <HiOutlinePlay className="h-8 w-8 text-white" />
-                    )}
-                  </span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-normal uppercase tracking-wide opacity-60">
-                    {formatShowDate(item.showDate)}
-                  </span>
-                  <span className="mt-1 block">{item.title}</span>
-                  {item.subtitle ? (
-                    <span className="mt-0.5 block text-sm font-normal opacity-70">
-                      {item.subtitle}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isPlaying}
+                  className="group grid h-full min-h-full w-full cursor-pointer items-start gap-4 py-6 grid-cols-[5.75rem_minmax(0,1fr)] sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-5 md:py-8"
+                  onClick={(event) => {
+                    if (
+                      event.target instanceof Element &&
+                      event.target.closest('a')
+                    ) {
+                      return;
+                    }
+                    if (isPlaying) togglePlay();
+                    else playShow(item);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    if (isPlaying) togglePlay();
+                    else playShow(item);
+                  }}
+                >
+                  <div className="relative block aspect-square w-full bg-black/5">
+                    {item.artworkUrl ? (
+                      <Image
+                        src={item.artworkUrl}
+                        alt=""
+                        fill
+                        className="object-cover"
+                        sizes="8rem"
+                        unoptimized
+                      />
+                    ) : null}
+                    <span
+                      className={`pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 transition-opacity duration-300 ease-[var(--ease-chrome)] ${
+                        isPlaying
+                          ? 'opacity-100'
+                          : 'opacity-0 group-hover:opacity-100'
+                      }`}
+                    >
+                      {isPlaying ? (
+                        <HiOutlinePause className="h-8 w-8 text-white" />
+                      ) : (
+                        <HiOutlinePlay className="h-8 w-8 text-white" />
+                      )}
                     </span>
-                  ) : null}
-                </span>
-              </button>
-              {item.description ? (
-                <RichText
-                  content={item.description}
-                  className="richTextSmallP mt-3 pl-28 [&_.payload-richtext>:last-child]:mb-0"
-                />
-              ) : null}
-            </li>
-          </Reveal>
-        );
-      })}
-    </ul>
+                  </div>
+
+                  <div className="min-w-0 space-y-3">
+                    <p className="catalog-meta">
+                      {formatCatalogMetaDate(item.showDate)}
+                    </p>
+                    <div>
+                      <h3 className="listing-title-board transition-colors duration-300 ease-[var(--ease-chrome)] group-hover:text-brand-gray">
+                        {item.title}
+                      </h3>
+                      {item.subtitle ? (
+                        <p className="listing-sub mt-1">{item.subtitle}</p>
+                      ) : null}
+                    </div>
+                    {item.description ? (
+                      <RichText
+                        content={item.description}
+                        className="listing-copy [&_.payload-richtext>:last-child]:mb-0"
+                      />
+                    ) : null}
+                  </div>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      ))}
+    </div>
   );
 };
 

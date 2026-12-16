@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { Reveal } from '../../../../_components/Reveal';
+import { Reveal } from '@/app/_components/ui/Reveal';
+
 import { formatCurrency } from '../../../../_utilities/formatters';
 
 const POLL_MS = 15_000;

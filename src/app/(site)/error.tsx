@@ -1,6 +1,6 @@
 'use client';
 
-import SiteErrorPage from '../_components/SiteErrorPage';
+import SiteErrorPage from '@/app/_components/layout/SiteErrorPage';
 
 export default function Error({
   error,

@@ -1,11 +1,12 @@
 // componentMapping.tsx
-import CartPage from './CartPage';
+import CartPage from '@/app/_components/cart/CartPage';
+
 import ContentPage from './ContentPage';
 import EventsPage from './EventsPage';
 import HomePage from './HomePage';
 import ImprintPage from './ImprintPage';
-import MerchPage from './MerchPage';
 import ReleasesPage from './ReleasesPage';
+import ShopPage from './ShopPage';
 import ShowsPage from './ShowsPage';
 
 const componentMapping: { [key: string]: React.FC<{ data: any }> } = {
@@ -15,7 +16,8 @@ const componentMapping: { [key: string]: React.FC<{ data: any }> } = {
   releases: ReleasesPage,
   shows: ShowsPage,
   imprint: ImprintPage,
-  merch: MerchPage,
+  shop: ShopPage,
+  merch: ShopPage,
   newsletter: ContentPage,
 };
 

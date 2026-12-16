@@ -42,6 +42,7 @@ Thumbs.db
 .next/
 build/
 dist/
+*.tsbuildinfo
 
 # Ignore files in the root media folder
 media/

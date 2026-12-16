@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 
-import { Reveal } from '../../../_components/Reveal';
+import { Reveal } from '@/app/_components/ui/Reveal';
 
 type TicketViewProps = {
   missing?: boolean;

@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 
-import type { CheckoutStep } from '../../../utilities/checkoutSteps';
+import type { CheckoutStep } from '@/utilities/checkoutSteps';
 
 interface StepIndicatorProps {
   currentStep: CheckoutStep;
@@ -37,12 +37,6 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({
     return base;
   }, [includeTicketDetails]);
 
-  const getCurrentStepIndex = () => {
-    return steps.findIndex((step) => step.key === currentStep);
-  };
-
-  const currentStepIndex = getCurrentStepIndex();
-
   const isStepClickable = (stepKey: CheckoutStep) => {
     return (
       stepKey === 'cart' ||
@@ -57,62 +51,42 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({
     }
   };
 
-  const gridCols = includeTicketDetails ? 'grid-cols-4' : 'grid-cols-3';
-
   return (
-    <div className="mb-8">
-      <div className={`grid ${gridCols} gap-4 max-w-2xl mx-auto`}>
-        {steps.map((step, index) => {
+    <nav className="@container mb-8" aria-label="Checkout steps">
+      <ol
+        className={`grid gap-x-4 gap-y-2 ${
+          steps.length > 3
+            ? 'grid-cols-2 @min-[36rem]:grid-cols-4'
+            : 'grid-cols-3'
+        }`}
+      >
+        {steps.map((step) => {
           const isCompleted = completedSteps.includes(step.key);
           const isCurrent = step.key === currentStep;
           const isClickable = isStepClickable(step.key);
 
           return (
-            <div
-              key={step.key}
-              className={`relative flex flex-col items-center ${
-                isClickable ? 'cursor-pointer' : 'cursor-default'
-              }`}
-              onClick={() => handleStepClick(step.key)}
-            >
-              <div
-                className={`
-                  w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-200
-                  ${
-                    isCompleted
-                      ? 'bg-green-600 text-white'
-                      : isCurrent
-                        ? 'bg-black text-white'
-                        : 'bg-gray-200 text-gray-600'
-                  }
-                  ${isClickable ? 'hover:scale-110 hover:shadow-lg' : ''}
-                `}
+            <li key={step.key} className="min-w-0">
+              <button
+                type="button"
+                disabled={!isClickable}
+                onClick={() => handleStepClick(step.key)}
+                className={`catalog-meta w-full text-left tracking-wide normal-case ${
+                  isCurrent
+                    ? 'text-black underline decoration-1 underline-offset-4'
+                    : isCompleted
+                      ? 'text-black'
+                      : 'text-meta'
+                } ${isClickable ? 'textHover' : 'cursor-default'}`}
               >
-                {isCompleted ? '✓' : step.number}
-              </div>
-              <span
-                className={`
-                  mt-2 text-xs font-medium text-center transition-colors duration-200
-                  ${isCompleted || isCurrent ? 'text-black' : 'text-gray-500'}
-                  ${isClickable ? 'hover:text-black' : ''}
-                `}
-              >
+                <span className="tabular-nums">{step.number}.</span>{' '}
                 {step.label}
-              </span>
-
-              {index < steps.length - 1 && (
-                <div
-                  className={`
-                    absolute top-5 left-full w-4 h-0.5 transform translate-x-2 transition-colors duration-200
-                    ${isCompleted ? 'bg-green-600' : index < currentStepIndex ? 'bg-black' : 'bg-gray-200'}
-                  `}
-                />
-              )}
-            </div>
+              </button>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ol>
+    </nav>
   );
 };
 

@@ -9,11 +9,11 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { useShoppingCart } from 'use-shopping-cart';
 
-import { buildOrderCartItemsFromCart } from '../../../utilities/buildOrderCartItems';
-import { cartNeedsTicketDetails } from '../../../utilities/checkoutCart';
-import { getCartCurrency } from '../../../utilities/currency';
-import type { OrderTotalsBreakdown } from '../../../utilities/tax';
-import { useCheckout } from '../../_providers/CheckoutProvider';
+import { useCheckout } from '@/app/_providers/CheckoutProvider';
+import { buildOrderCartItemsFromCart } from '@/utilities/buildOrderCartItems';
+import { cartNeedsTicketDetails } from '@/utilities/checkoutCart';
+import { getCartCurrency } from '@/utilities/currency';
+import type { OrderTotalsBreakdown } from '@/utilities/tax';
 
 // Create a fresh Stripe promise for each component instance to avoid caching issues
 const createStripePromise = () => {
@@ -142,7 +142,7 @@ const CheckoutForm: React.FC<{
       />
       <button
         disabled={isLoading || !stripe || !elements}
-        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+        className="commerce-btn-primary"
       >
         {isLoading ? (
           <div className="flex items-center justify-center">
@@ -492,7 +492,7 @@ const StripeCheckoutButton: React.FC<StripeCheckoutButtonProps> = ({
     return (
       <div className="text-center py-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-        <p className="mt-2 text-gray-600">
+        <p className="commerce-muted mt-2">
           {!stripePromise ? 'Initializing Stripe...' : 'Preparing payment...'}
         </p>
       </div>
@@ -514,7 +514,7 @@ const StripeCheckoutButton: React.FC<StripeCheckoutButtonProps> = ({
             const newKey = `payment-retry-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
             setPaymentKey(newKey);
           }}
-          className="text-blue-600 hover:text-blue-800 underline"
+          className="btn-text"
         >
           Try again
         </button>
@@ -526,7 +526,7 @@ const StripeCheckoutButton: React.FC<StripeCheckoutButtonProps> = ({
   if (!clientSecret) {
     return (
       <div className="text-center py-8">
-        <p className="text-gray-600">Unable to initialize payment</p>
+        <p className="commerce-muted">Unable to initialize payment</p>
         <button
           onClick={() => {
             // Force complete refresh of payment component
@@ -538,7 +538,7 @@ const StripeCheckoutButton: React.FC<StripeCheckoutButtonProps> = ({
             const newKey = `payment-retry-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
             setPaymentKey(newKey);
           }}
-          className="mt-2 text-blue-600 hover:text-blue-800 underline"
+          className="btn-text mt-2"
         >
           Try again
         </button>

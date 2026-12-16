@@ -31,9 +31,9 @@ export const defaultHeaderLinks: SiteNavLink[] = [
     external: false,
   },
   {
-    id: 'merch',
-    label: 'Merch',
-    href: '/merch',
+    id: 'shop',
+    label: 'Shop',
+    href: '/shop',
     newTab: false,
     external: false,
   },

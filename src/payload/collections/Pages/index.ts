@@ -63,16 +63,16 @@ export const Pages: CollectionConfig = {
           ],
         },
         {
-          label: 'Homepage',
+          label: 'Picture',
           admin: {
-            condition: (data) => data.slug === 'home',
+            condition: (data) => data.slug === 'home' || data.slug === 'events',
           },
           fields: [
             createMediaField('heroImage', {
               label: 'Picture',
               required: false,
               description:
-                'Full-width image above the rest of the homepage. Leave empty to hide it.',
+                'Full-width image at the top of the page. Leave empty to hide it.',
             }),
             {
               name: 'heroHeight',
@@ -87,6 +87,14 @@ export const Pages: CollectionConfig = {
                 step: 1,
               },
             },
+          ],
+        },
+        {
+          label: 'Homepage',
+          admin: {
+            condition: (data) => data.slug === 'home',
+          },
+          fields: [
             {
               name: 'showEventsFirst',
               type: 'checkbox',

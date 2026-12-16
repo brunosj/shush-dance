@@ -2,8 +2,8 @@
 
 import React from 'react';
 
-import Button from '../../../_components/Button';
-import { Reveal } from '../../../_components/Reveal';
+import Button from '@/app/_components/ui/Button';
+import { Reveal } from '@/app/_components/ui/Reveal';
 
 const ErrorPage: React.FC = () => {
   return (

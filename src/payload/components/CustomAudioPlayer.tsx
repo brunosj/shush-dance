@@ -5,9 +5,13 @@ import AudioPlayer from 'react-h5-audio-player';
 
 interface CustomAudioPlayerProps {
   src: string;
+  autoPlay?: boolean;
 }
 
-const CustomAudioPlayer: React.FC<CustomAudioPlayerProps> = ({ src }) => {
+const CustomAudioPlayer: React.FC<CustomAudioPlayerProps> = ({
+  src,
+  autoPlay = false,
+}) => {
   if (!src) {
     return <p>No audio file available</p>;
   }
@@ -15,7 +19,7 @@ const CustomAudioPlayer: React.FC<CustomAudioPlayerProps> = ({ src }) => {
   return (
     <AudioPlayer
       src={src}
-      autoPlay={false}
+      autoPlay={autoPlay}
       showJumpControls={false}
       customAdditionalControls={[]}
       layout="horizontal"

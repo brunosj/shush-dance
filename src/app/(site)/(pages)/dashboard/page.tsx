@@ -1,4 +1,5 @@
-import { Reveal } from '../../../_components/Reveal';
+import { Reveal } from '@/app/_components/ui/Reveal';
+
 import { DashboardClient } from './page.client';
 
 export const metadata = {

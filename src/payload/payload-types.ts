@@ -625,7 +625,6 @@ export interface Release {
     };
     [k: string]: unknown;
   } | null;
-  tracks?: (string | Track)[] | null;
   artwork: string | Media;
   images?:
     | {
@@ -660,63 +659,17 @@ export interface Release {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tracks".
- */
-export interface Track {
-  id: string;
-  title?: string | null;
-  /**
-   * Search existing artists, or click + to create one here (name is enough).
-   */
-  artist: string | Artist;
-  release?: (string | null) | Release;
-  description?: string | null;
-  audioGroup?: {
-    /**
-     * Select the associated audio file.
-     */
-    audioFile?: (string | null) | Audio;
-    /**
-     * Master / high-quality file (AIFF)
-     */
-    audioHighQuality?: (string | null) | Audio;
-    /**
-     * Preview MP3. Refresh the page after uploading a new audio file to see player changes.
-     */
-    audioUpload?: (string | null) | Audio;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "audio".
- */
-export interface Audio {
-  id: string;
-  title: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "merch".
  */
 export interface Merch {
   id: string;
   title: string;
+  /**
+   * Clothing can be sold by size. Prints and other use one stock number.
+   */
   itemType: 'clothing' | 'prints' | 'other';
   /**
-   * Used to sort shop listings newest → oldest
+   * Shop listings sort newest to oldest by this date.
    */
   releaseDate: string;
   description?: {
@@ -735,10 +688,30 @@ export interface Merch {
     [k: string]: unknown;
   } | null;
   /**
-   * Price in EUR (without VAT)
+   * Shown first on the product page.
+   */
+  mainImage: string | Media;
+  /**
+   * Shown after the main photo.
+   */
+  images?:
+    | {
+        image?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * EUR, without VAT.
    */
   price: number;
-  shippingPrices: {
+  /**
+   * No postage. Buyers are not charged shipping.
+   */
+  isDigital?: boolean | null;
+  /**
+   * Without VAT. The first unit uses the first price. Every extra unit of this item uses the second.
+   */
+  shippingPrices?: {
     germany: number;
     germanyAdditional: number;
     eu: number;
@@ -747,37 +720,23 @@ export interface Merch {
     restOfWorldAdditional: number;
   };
   /**
-   * Leave empty for unlimited stock. Ignored when Variants are filled in for clothing.
-   */
-  stockQuantity?: number | null;
-  /**
-   * Check if this is a digital product (no shipping required)
-   */
-  isDigital?: boolean | null;
-  /**
-   * Optional per size (and color) stock. When set, shop and checkout use these rows instead of Stock Quantity above.
+   * One row per size. Add a color only when the same size comes in more than one. Leave stock empty for unlimited. These rows replace the single stock number.
    */
   variants?:
     | {
         size: 'XS' | 'S' | 'M' | 'L' | 'XL' | '2XL';
-        /**
-         * Optional (e.g. Black, White)
-         */
         color?: string | null;
         /**
-         * Empty = unlimited for this row
+         * Empty = unlimited
          */
         stockQuantity?: number | null;
         id?: string | null;
       }[]
     | null;
-  mainImage: string | Media;
-  images?:
-    | {
-        image?: (string | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
+  /**
+   * Leave empty for unlimited. Clothing sizes replace this number once you add them.
+   */
+  stockQuantity?: number | null;
   slug?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1002,6 +961,55 @@ export interface Show {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tracks".
+ */
+export interface Track {
+  id: string;
+  /**
+   * Record position, e.g. A1, B2
+   */
+  side?: string | null;
+  title?: string | null;
+  /**
+   * Search existing artists, or click + to create one here (name is enough).
+   */
+  artist: string | Artist;
+  release?: (string | null) | Release;
+  description?: string | null;
+  audioGroup?: {
+    /**
+     * Master / high-quality AIFF file
+     */
+    audioHighQuality?: (string | null) | Audio;
+    /**
+     * MP3 file
+     */
+    audioUpload?: (string | null) | Audio;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audio".
+ */
+export interface Audio {
+  id: string;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -1023,7 +1031,7 @@ export interface Page {
     [k: string]: unknown;
   } | null;
   /**
-   * Full-width image above the rest of the homepage. Leave empty to hide it.
+   * Full-width image at the top of the page. Leave empty to hide it.
    */
   heroImage?: (string | null) | Media;
   /**
@@ -1442,7 +1450,6 @@ export interface ReleasesSelect<T extends boolean = true> {
   releaseDate?: T;
   description?: T;
   credits?: T;
-  tracks?: T;
   artwork?: T;
   images?:
     | T
@@ -1477,7 +1484,15 @@ export interface MerchSelect<T extends boolean = true> {
   itemType?: T;
   releaseDate?: T;
   description?: T;
+  mainImage?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
   price?: T;
+  isDigital?: T;
   shippingPrices?:
     | T
     | {
@@ -1488,8 +1503,6 @@ export interface MerchSelect<T extends boolean = true> {
         restOfWorld?: T;
         restOfWorldAdditional?: T;
       };
-  stockQuantity?: T;
-  isDigital?: T;
   variants?:
     | T
     | {
@@ -1498,13 +1511,7 @@ export interface MerchSelect<T extends boolean = true> {
         stockQuantity?: T;
         id?: T;
       };
-  mainImage?: T;
-  images?:
-    | T
-    | {
-        image?: T;
-        id?: T;
-      };
+  stockQuantity?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1642,6 +1649,7 @@ export interface ShowsSelect<T extends boolean = true> {
  * via the `definition` "tracks_select".
  */
 export interface TracksSelect<T extends boolean = true> {
+  side?: T;
   title?: T;
   artist?: T;
   release?: T;
@@ -1649,7 +1657,6 @@ export interface TracksSelect<T extends boolean = true> {
   audioGroup?:
     | T
     | {
-        audioFile?: T;
         audioHighQuality?: T;
         audioUpload?: T;
       };

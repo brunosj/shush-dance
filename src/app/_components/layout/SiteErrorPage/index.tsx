@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react';
 
-import { isPayloadFetchError } from '../../_utilities/payloadFetchError';
-import Button from '../Button';
-import { Reveal } from '../Reveal';
+import Button from '@/app/_components/ui/Button';
+import { Reveal } from '@/app/_components/ui/Reveal';
+import { isPayloadFetchError } from '@/app/_utilities/payloadFetchError';
 
 interface SiteErrorPageProps {
   error: Error & { digest?: string };
@@ -31,17 +31,15 @@ const SiteErrorPage = ({ error, reset }: SiteErrorPageProps) => {
   return (
     <article className="container layout site-gutter flex min-h-[60vh] flex-col items-center justify-center text-center">
       <Reveal immediate variant="fadeUp">
-        <p className="text-xs tracking-[0.35em] text-darkGray uppercase">
-          Error {status ?? 500}
-        </p>
+        <p className="catalog-meta">Error {status ?? 500}</p>
       </Reveal>
       <Reveal immediate delay={0.06} variant="fadeUp">
-        <h1 className="mt-6 text-3xl font-bold lg:text-5xl">
+        <h1 className="font-display mt-6 text-3xl lg:text-5xl">
           {isTemporary ? 'Temporarily unavailable' : 'Something went wrong'}
         </h1>
       </Reveal>
       <Reveal immediate delay={0.1} variant="fadeUp">
-        <p className="text-darkGray mt-6 max-w-md">
+        <p className="commerce-muted mt-6 max-w-md">
           {isTemporary
             ? 'We had trouble loading this page. Please wait a moment and try again.'
             : 'An unexpected error occurred while loading this page.'}

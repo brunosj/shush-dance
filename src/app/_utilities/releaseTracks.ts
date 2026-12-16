@@ -1,0 +1,46 @@
+import type { Artist, Audio, Track } from '../../payload/payload-types';
+
+export type ReleaseTrackItem = {
+  id: string;
+  side: string;
+  artistName: string;
+  title: string;
+  mp3Url: string | null;
+  label: string;
+};
+
+function artistName(artist: Track['artist']): string {
+  if (!artist) return '';
+  if (typeof artist === 'string') return artist;
+  return (artist as Artist).artistName ?? '';
+}
+
+function mp3Url(track: Track): string | null {
+  const upload = track.audioGroup?.audioUpload;
+  if (!upload || typeof upload === 'string') return null;
+  return (upload as Audio).url ?? null;
+}
+
+export function toReleaseTrackItem(track: Track): ReleaseTrackItem {
+  const side = track.side?.trim() || '';
+  const name = artistName(track.artist);
+  const title = track.title?.trim() || 'Untitled';
+  const head = [side, name].filter(Boolean).join(' ');
+  const label = head ? `${head} - ${title}` : title;
+
+  return {
+    id: track.id,
+    side,
+    artistName: name,
+    title,
+    mp3Url: mp3Url(track),
+    label,
+  };
+}
+
+export function releaseIdOf(track: Track): string | null {
+  const release = track.release;
+  if (!release) return null;
+  if (typeof release === 'string') return release;
+  return release.id;
+}

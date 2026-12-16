@@ -2,7 +2,10 @@ import { Metadata } from 'next';
 
 const siteMetadata: Metadata = {
   metadataBase: new URL('https://shush.dance'),
-  title: 'SHUSH',
+  title: {
+    default: 'SHUSH',
+    template: 'SHUSH | %s',
+  },
   description: 'unity through movement and vibration',
 
   // Basic metadata

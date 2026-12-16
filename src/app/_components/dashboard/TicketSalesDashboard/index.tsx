@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 
-import type { TicketSale } from '../../../payload/payload-types';
+import type { TicketSale } from '@/payload/payload-types';
+
 import { TicketSalesFilters } from './TicketSalesFilters';
 import { TicketSalesSummary } from './TicketSalesSummary';
 

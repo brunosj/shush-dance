@@ -4,12 +4,12 @@ import { formatCurrencyString } from 'use-shopping-cart';
 import {
   type BuyerAnswerSet,
   formatBuyerAnswerSetsForDisplay,
-} from '../../../utilities/buyerQuestions';
+} from '@/utilities/buyerQuestions';
 import {
   type CheckoutCurrency,
   DEFAULT_CURRENCY,
   normalizeCurrency,
-} from '../../../utilities/currency';
+} from '@/utilities/currency';
 
 interface ReviewOrderItemsProps {
   cartDetails: any;
@@ -25,7 +25,7 @@ const ReviewOrderItems: React.FC<ReviewOrderItemsProps> = ({
   ticketBuyerAnswers = {},
 }) => {
   return (
-    <div className={`bg-gray-50 p-6 rounded-lg ${className}`}>
+    <div className={`commerce-panel ${className}`}>
       <h4 className="font-semibold mb-4">Order Items</h4>
       <ul className="space-y-3">
         {Object.entries(cartDetails || {}).map(([key, item]: [string, any]) => {
@@ -44,20 +44,20 @@ const ReviewOrderItems: React.FC<ReviewOrderItemsProps> = ({
           return (
             <li
               key={key}
-              className="flex justify-between items-start border-b border-gray-200 pb-3 last:border-b-0 last:pb-0"
+              className="flex items-start justify-between border-b border-brand-gray pb-3 last:border-b-0 last:pb-0"
             >
               <div className="flex-1">
                 <h5 className="font-medium text-sm">
                   {item?.name || 'Product'}
                 </h5>
-                <p className="text-gray-600 text-xs mt-1">
+                <p className="commerce-muted mt-1 text-xs">
                   <span className="capitalize">
                     {item?.description || 'Unknown'}
                   </span>
                   {variant &&
                     ` | ${metadata.type === 'merch' ? 'Size' : 'Format'}: ${variant}`}
                 </p>
-                <p className="text-gray-600 text-xs mt-1">
+                <p className="commerce-muted mt-1 text-xs">
                   {formatCurrencyString({
                     value: Math.round(unitPrice * 100),
                     currency: itemCurrency,
@@ -65,7 +65,7 @@ const ReviewOrderItems: React.FC<ReviewOrderItemsProps> = ({
                   × {item?.quantity}
                 </p>
                 {buyerDetails ? (
-                  <p className="text-gray-600 text-xs mt-1">{buyerDetails}</p>
+                  <p className="commerce-muted mt-1 text-xs">{buyerDetails}</p>
                 ) : null}
               </div>
               <div className="text-right">

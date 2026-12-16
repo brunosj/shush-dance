@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import type { SiteNavLink as SiteNavLinkData } from '../../utilities/siteNav';
+import type { SiteNavLink as SiteNavLinkData } from '@/utilities/siteNav';
 
 type Props = {
   item: SiteNavLinkData;

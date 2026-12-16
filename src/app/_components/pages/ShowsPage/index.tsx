@@ -1,9 +1,10 @@
 import React from 'react';
 
-import type { Page, Show } from '../../../payload/payload-types';
-import { Reveal } from '../Reveal';
-import { RichText } from '../RichText';
-import ShowsPlayer from '../ShowsPlayer';
+import { RichText } from '@/app/_components/cms/RichText';
+import { hasRichText } from '@/app/_components/cms/RichText/hasRichText';
+import ShowsPlayer from '@/app/_components/shows/ShowsPlayer';
+import { Reveal } from '@/app/_components/ui/Reveal';
+import type { Page, Show } from '@/payload/payload-types';
 
 type PageOrLivePreview =
   | Page
@@ -35,13 +36,16 @@ const ShowsPage: React.FC<ShowsPageProps> = ({ data }) => {
   }
 
   return (
-    <article className="container shows-page relative">
-      {page.content ? (
+    <article className="container shows-page site-gutter relative">
+      {hasRichText(page.content) ? (
         <Reveal
           variant="fadeUp"
-          className="site-gutter max-w-2xl [&_.payload-richtext>:last-child]:mb-0"
+          className="mb-8 max-w-3xl [&_.payload-richtext>:last-child]:mb-0"
         >
-          <RichText content={page.content} className="richTextSmallP" />
+          <RichText
+            content={page.content}
+            className="richText richTextManifesto font-display"
+          />
         </Reveal>
       ) : null}
 

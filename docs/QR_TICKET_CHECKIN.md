@@ -36,7 +36,6 @@ The same `ticketNumber` is minted in more than one place. Every path has to crea
 
 - [`src/payload/utils/processStripeOrder.ts`](../src/payload/utils/processStripeOrder.ts)
 - [`src/payload/endpoints/stripeWebhook.ts`](../src/payload/endpoints/stripeWebhook.ts)
-- [`src/payload/endpoints/createOrder.ts`](../src/payload/endpoints/createOrder.ts)
 - [`src/payload/endpoints/stripeBackfillTicketSales.ts`](../src/payload/endpoints/stripeBackfillTicketSales.ts)
 - [`src/payload/utils/importPaidCheckoutSession.ts`](../src/payload/utils/importPaidCheckoutSession.ts)
 
@@ -88,7 +87,7 @@ sequenceDiagram
 
 **Provision the night.** The Payload event stores a `pretixEvent` slug. Each ticket tier stores a pretix item id. Create the pretix event and one item per tier the first time tickets for that event are sold, then reuse them. Quotas stay off. Capacity remains whatever the site already enforces.
 
-**Paid sales.** After a `ticket-sales` row exists, create one admission per person, then `POST /api/v1/organizers/{organizer}/events/{event}/orders/` with `status: "p"`. One position per admission, `secret` set to that token, attendee name set to the holder. This runs from every path that mints a sale: [`processStripeOrder.ts`](../src/payload/utils/processStripeOrder.ts), [`stripeWebhook.ts`](../src/payload/endpoints/stripeWebhook.ts), [`createOrder.ts`](../src/payload/endpoints/createOrder.ts), [`importPaidCheckoutSession.ts`](../src/payload/utils/importPaidCheckoutSession.ts), and [`stripeBackfillTicketSales.ts`](../src/payload/endpoints/stripeBackfillTicketSales.ts). Stripe retries those webhooks, so a second call must not create a second pretix order. Before creating, look the token up as a pretix position secret and skip when it already exists. Store the pretix order code on the admission.
+**Paid sales.** After a `ticket-sales` row exists, create one admission per person, then `POST /api/v1/organizers/{organizer}/events/{event}/orders/` with `status: "p"`. One position per admission, `secret` set to that token, attendee name set to the holder. This runs from every path that mints a sale: [`processStripeOrder.ts`](../src/payload/utils/processStripeOrder.ts), [`stripeWebhook.ts`](../src/payload/endpoints/stripeWebhook.ts), [`importPaidCheckoutSession.ts`](../src/payload/utils/importPaidCheckoutSession.ts), and [`stripeBackfillTicketSales.ts`](../src/payload/endpoints/stripeBackfillTicketSales.ts). Stripe retries those webhooks, so a second call must not create a second pretix order. Before creating, look the token up as a pretix position secret and skip when it already exists. Store the pretix order code on the admission.
 
 **If pretix is down.** Save the admissions and send the email anyway. Mark the admission `pretixSyncStatus: pending`. A cron retries until the order exists. The buyer is not blocked on pretix. The door phone only accepts the QR after a retry has succeeded, so failed syncs need to be visible on the ticket sales dashboard.
 

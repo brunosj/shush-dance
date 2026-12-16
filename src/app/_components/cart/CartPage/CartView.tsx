@@ -1,20 +1,12 @@
 import React from 'react';
 
-import type { CheckoutStep } from '../../../utilities/checkoutSteps';
-import {
-  type CheckoutCurrency,
-  DEFAULT_CURRENCY,
-} from '../../../utilities/currency';
-import { Reveal } from '../Reveal';
+import { type CheckoutCurrency, DEFAULT_CURRENCY } from '@/utilities/currency';
+
 import ShippingLocationSelector from '../ShippingLocationSelector';
-import StepIndicator from '../StepIndicator';
 import CartItemsList from './CartItemsList';
 import OrderSummary from './OrderSummary';
 
 interface CartViewProps {
-  currentStep: CheckoutStep;
-  completedSteps: CheckoutStep[];
-  onStepNavigation: (step: CheckoutStep) => void;
   cartDetails: any;
   incrementItem: (id: string) => void;
   decrementItem: (id: string) => void;
@@ -31,13 +23,9 @@ interface CartViewProps {
   isTicketOnlyCart?: boolean;
   hasTickets?: boolean;
   currency?: CheckoutCurrency;
-  includeTicketDetailsStep?: boolean;
 }
 
 const CartView: React.FC<CartViewProps> = ({
-  currentStep,
-  completedSteps,
-  onStepNavigation,
   cartDetails,
   incrementItem,
   decrementItem,
@@ -54,21 +42,9 @@ const CartView: React.FC<CartViewProps> = ({
   isTicketOnlyCart = false,
   hasTickets = false,
   currency = DEFAULT_CURRENCY,
-  includeTicketDetailsStep = false,
 }) => {
   return (
-    <Reveal
-      immediate
-      variant="fadeUp"
-      className="cart-pad mx-2 mb-12 max-w-3xl md:mx-auto"
-    >
-      <StepIndicator
-        currentStep={currentStep}
-        onStepClick={onStepNavigation}
-        completedSteps={completedSteps}
-        includeTicketDetails={includeTicketDetailsStep}
-      />
-
+    <>
       <CartItemsList
         cartDetails={cartDetails}
         incrementItem={incrementItem}
@@ -98,7 +74,7 @@ const CartView: React.FC<CartViewProps> = ({
         hasTickets={hasTickets}
         currency={currency}
       />
-    </Reveal>
+    </>
   );
 };
 

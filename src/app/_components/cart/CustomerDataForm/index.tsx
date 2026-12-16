@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 
-import { useShipping } from '../../_providers/ShippingProvider';
+import { useShipping } from '@/app/_providers/ShippingProvider';
 
 export interface CustomerData {
   firstName: string;
@@ -85,9 +85,9 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
   };
 
   return (
-    <div className="bg-gray-50 p-6 rounded-lg">
+    <div className="commerce-panel">
       <h3 className="font-semibold mb-4">Customer Information</h3>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="commerce-muted mb-4">
         Shipping to: <strong>{getRegionLabel()}</strong>
       </p>
 
@@ -95,10 +95,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
         {/* Name Fields */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label
-              htmlFor="firstName"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="firstName" className="commerce-label">
               First Name *
             </label>
             <input
@@ -107,9 +104,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
               name="firstName"
               value={formData.firstName}
               onChange={handleInputChange}
-              className={`bg-pri w-full p-3 border rounded-md ${
-                errors.firstName ? 'border-red-500' : 'border-gray-300'
-              } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`commerce-field ${errors.firstName ? 'border-red-600' : ''}`}
               disabled={isSubmitting}
             />
             {errors.firstName && (
@@ -118,10 +113,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
           </div>
 
           <div>
-            <label
-              htmlFor="lastName"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="lastName" className="commerce-label">
               Last Name *
             </label>
             <input
@@ -130,9 +122,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
               name="lastName"
               value={formData.lastName}
               onChange={handleInputChange}
-              className={`bg-pri w-full p-3 border rounded-md ${
-                errors.lastName ? 'border-red-500' : 'border-gray-300'
-              } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`commerce-field ${errors.lastName ? 'border-red-600' : ''}`}
               disabled={isSubmitting}
             />
             {errors.lastName && (
@@ -144,10 +134,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
         {/* Contact Fields */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="email" className="commerce-label">
               Email Address *
             </label>
             <input
@@ -156,9 +143,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
               name="email"
               value={formData.email}
               onChange={handleInputChange}
-              className={`bg-pri w-full p-3 border rounded-md ${
-                errors.email ? 'border-red-500' : 'border-gray-300'
-              } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`commerce-field ${errors.email ? 'border-red-600' : ''}`}
               disabled={isSubmitting}
             />
             {errors.email && (
@@ -167,10 +152,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
           </div>
 
           <div>
-            <label
-              htmlFor="phone"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="phone" className="commerce-label">
               Phone Number
             </label>
             <input
@@ -179,7 +161,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
               name="phone"
               value={formData.phone}
               onChange={handleInputChange}
-              className="bg-pri w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="commerce-field"
               disabled={isSubmitting}
             />
           </div>
@@ -187,10 +169,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
 
         {/* Address Fields */}
         <div>
-          <label
-            htmlFor="street"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
+          <label htmlFor="street" className="commerce-label">
             Street Address *
           </label>
           <input
@@ -199,9 +178,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
             name="street"
             value={formData.street}
             onChange={handleInputChange}
-            className={`bg-pri w-full p-3 border rounded-md ${
-              errors.street ? 'border-red-500' : 'border-gray-300'
-            } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+            className={`commerce-field ${errors.street ? 'border-red-600' : ''}`}
             disabled={isSubmitting}
           />
           {errors.street && (
@@ -211,10 +188,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label
-              htmlFor="city"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="city" className="commerce-label">
               City *
             </label>
             <input
@@ -223,9 +197,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
               name="city"
               value={formData.city}
               onChange={handleInputChange}
-              className={`bg-pri w-full p-3 border rounded-md ${
-                errors.city ? 'border-red-500' : 'border-gray-300'
-              } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`commerce-field ${errors.city ? 'border-red-600' : ''}`}
               disabled={isSubmitting}
             />
             {errors.city && (
@@ -234,10 +206,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
           </div>
 
           <div>
-            <label
-              htmlFor="postalCode"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="postalCode" className="commerce-label">
               Postal Code *
             </label>
             <input
@@ -246,9 +215,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
               name="postalCode"
               value={formData.postalCode}
               onChange={handleInputChange}
-              className={`bg-pri w-full p-3 border rounded-md ${
-                errors.postalCode ? 'border-red-500' : 'border-gray-300'
-              } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`commerce-field ${errors.postalCode ? 'border-red-600' : ''}`}
               disabled={isSubmitting}
             />
             {errors.postalCode && (
@@ -257,10 +224,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
           </div>
 
           <div>
-            <label
-              htmlFor="country"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="country" className="commerce-label">
               Country *
             </label>
             <input
@@ -269,9 +233,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
               name="country"
               value={formData.country}
               onChange={handleInputChange}
-              className={`bg-pri w-full p-3 border rounded-md ${
-                errors.country ? 'border-red-500' : 'border-gray-300'
-              } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`commerce-field ${errors.country ? 'border-red-600' : ''}`}
               disabled={isSubmitting}
             />
             {errors.country && (
@@ -282,10 +244,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
 
         {/* Notes */}
         <div>
-          <label
-            htmlFor="customerNotes"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
+          <label htmlFor="customerNotes" className="commerce-label">
             Order Notes (Optional)
           </label>
           <textarea
@@ -294,7 +253,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
             value={formData.customerNotes}
             onChange={handleInputChange}
             rows={3}
-            className="text-sm bg-pri   w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="commerce-field min-h-[80px]"
             placeholder="Any special instructions or notes for your order..."
             disabled={isSubmitting}
           />
@@ -304,7 +263,7 @@ const CustomerDataForm: React.FC<CustomerDataFormProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-black text-white py-3 px-6 rounded-md hover:bg-gray-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+            className="commerce-btn-primary"
           >
             {isSubmitting ? 'Processing...' : 'Continue to Payment'}
           </button>

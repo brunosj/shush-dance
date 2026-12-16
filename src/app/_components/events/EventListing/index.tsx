@@ -1,37 +1,47 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import toast from 'react-hot-toast';
 import { useShoppingCart } from 'use-shopping-cart';
 
-import type { Artist, Event, Media } from '../../../payload/payload-types';
-import { isTierSoldOutForDisplay } from '../../../payload/utils/ticketTierCapacity';
-import { normalizeBuyerQuestionDefs } from '../../../utilities/buyerQuestions';
+import { CMSImage } from '@/app/_components/cms/CMSImage';
+import { RichText } from '@/app/_components/cms/RichText';
+import Button from '@/app/_components/ui/Button';
+import { formatCatalogMetaDate } from '@/app/_utilities/eventDateMeta';
+import { eventListAnchorId, getEventCover } from '@/app/_utilities/eventFlyers';
+import { resolveMediaResource } from '@/app/_utilities/getMediaUrl';
+import type { Artist, Event } from '@/payload/payload-types';
+import { isTierSoldOutForDisplay } from '@/payload/utils/ticketTierCapacity';
+import { normalizeBuyerQuestionDefs } from '@/utilities/buyerQuestions';
 import {
   canAddCurrencyToCart,
   formatMoneyAmount,
   normalizeCurrency,
-} from '../../../utilities/currency';
-import {
-  buildTicketCartId,
-  DEFAULT_TICKET_VAT_RATE,
-} from '../../../utilities/tax';
-import { formatDate } from '../../_utilities/formatDateTime';
-import { resolveMediaResource } from '../../_utilities/getMediaUrl';
-import Button from '../Button';
-import { CMSImage } from '../CMSImage';
-import { RichText } from '../RichText';
+} from '@/utilities/currency';
+import { buildTicketCartId, DEFAULT_TICKET_VAT_RATE } from '@/utilities/tax';
 
 interface EventListingProps {
   event: Event;
   imageHover?: boolean;
+  /** Half-width cells on the events page. */
+  compact?: boolean;
   /** Paid units sold per tier id (for maxQuantity caps). */
   tierSoldCounts?: Record<string, number>;
 }
 
+function eventArtistLine(event: Event): string | null {
+  if (!event.artists?.length) return null;
+  const names = event.artists
+    .map((artist: Artist | string) =>
+      typeof artist === 'string' ? artist : artist.artistName,
+    )
+    .filter(Boolean);
+  return names.length > 0 ? names.join(', ') : null;
+}
+
 const EventListing: React.FC<EventListingProps> = ({
   event,
-  imageHover = true,
+  compact = false,
   tierSoldCounts = {},
 }) => {
   const today = new Date();
@@ -44,41 +54,8 @@ const EventListing: React.FC<EventListingProps> = ({
   const eventDate = new Date(event.date);
   const isPastEvent = eventDate.setHours(0, 0, 0, 0) < today.getTime();
 
-  const multiImages = (
-    Array.isArray(
-      (
-        event as unknown as {
-          images?: Array<{ image?: string | Media | null }>;
-        }
-      ).images,
-    )
-      ? (
-          event as unknown as {
-            images?: Array<{ image?: string | Media | null }>;
-          }
-        ).images
-      : []
-  )
-    .map((row) => row?.image)
-    .filter((img): img is Media => Boolean(img) && typeof img !== 'string');
-
-  const legacyImage =
-    event.image && typeof event.image !== 'string' ? event.image : null;
-
-  const images: Media[] = [
-    ...multiImages,
-    ...(legacyImage ? [legacyImage] : []),
-  ].filter((img, idx, arr) => arr.findIndex((x) => x.id === img.id) === idx);
-
-  const [hoverImage] = useState<Media | null>(() => {
-    if (images.length === 0) return null;
-    return images[Math.floor(Math.random() * images.length)] ?? null;
-  });
-
-  const [imagePosition] = useState({
-    top: `${Math.random() * 80}%`,
-    left: `${Math.random() * 80}%`,
-  });
+  const cover = getEventCover(event);
+  const artistsLine = eventArtistLine(event);
 
   const handleAddToCart = (tier) => {
     const allowed = canAddCurrencyToCart(cartDetails, eventCurrency);
@@ -136,123 +113,108 @@ const EventListing: React.FC<EventListingProps> = ({
     toast.success('Added to cart!');
   };
 
-  return (
-    <li
-      key={event.id}
-      className="relative lg:grid grid-cols-5 space-y-3 lg:space-y-0 lg:space-x-16 group"
-    >
-      <div className="flex-grow-0">
-        {images.length > 0 && (
-          <div className="relative h-full">
-            <div className="flex flex-wrap gap-2 items-start">
-              {images.map((img) => (
-                <CMSImage
-                  key={img.id}
-                  src={resolveMediaResource(img, 'thumb')}
-                  alt={img.alt}
-                  media={img}
-                  width={imageHover ? 64 : 200}
-                  height={imageHover ? 64 : 200}
-                  className={
-                    imageHover
-                      ? 'object-cover rounded'
-                      : 'object-contain w-full h-auto'
-                  }
-                />
-              ))}
-            </div>
+  const tierButtons =
+    !isPastEvent && event.ticketsAvailable
+      ? event.ticketTiers
+          ?.filter((tier) => tier.visible && !tier.secretLink)
+          .map((tier) => {
+            const tierKey = tier.id ? String(tier.id) : '';
+            const sold = tierKey ? (tierSoldCounts[tierKey] ?? 0) : 0;
+            const unavailable = isTierSoldOutForDisplay(tier, sold);
+            return (
+              <Button
+                key={tier.id}
+                onClick={() => handleAddToCart(tier)}
+                label={`${tier.tierName} — ${formatMoneyAmount(tier.price, eventCurrency)}`}
+                variant="solid"
+                disabled={unavailable}
+              />
+            );
+          })
+      : null;
+
+  const metaLine = formatCatalogMetaDate(event.date, {
+    time: event.time,
+    includeTime: !isPastEvent,
+  });
+
+  const titleClass = compact ? 'listing-title-board' : 'listing-title min-w-0';
+
+  const body = (
+    <div className="min-w-0 space-y-3">
+      <p className="catalog-meta">{metaLine}</p>
+      <div>
+        {compact ? (
+          <a
+            href={`#${eventListAnchorId(event.id)}`}
+            className="textHover block min-w-0 text-left"
+          >
+            <h3 className={titleClass}>{event.title}</h3>
+          </a>
+        ) : (
+          <div className="flex items-start justify-between gap-4">
+            <h3 className={titleClass}>{event.title}</h3>
+            {tierButtons ? (
+              <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                {tierButtons}
+              </div>
+            ) : null}
           </div>
         )}
+        {event.location ? (
+          <p className="listing-sub mt-1">{event.location}</p>
+        ) : null}
       </div>
 
-      <div
-        className={`space-y-4 pb-3 col-span-4 lg:pb-0 ${isPastEvent ? 'opacity-30' : ''}`}
-      >
-        <div>
-          <h3 className="font-semibold">
-            {event.title} @ {event.location}
-          </h3>
-          <p className="pt-3 italic font-semibold">
-            <span className={` ${isPastEvent ? 'opacity-30' : ''}`}>
-              {formatDate(event.date)}
-            </span>
-            {event.time && !isPastEvent && (
-              <span className={`pl-2 `}>- {event.time}</span>
-            )}
-          </p>
-        </div>
+      {compact && artistsLine ? (
+        <p className="listing-copy leading-snug">{artistsLine}</p>
+      ) : null}
 
-        {/* Artists */}
-        <div>
-          {event.artists?.map((artist: Artist) => {
+      {!compact && event.artists && event.artists.length > 0 ? (
+        <ul className="listing-copy leading-snug">
+          {event.artists.map((artist: Artist) => {
             const artistName =
               typeof artist === 'string' ? artist : artist.artistName;
             const artistKey = typeof artist === 'string' ? artist : artist.id;
-
-            return (
-              <div key={artistKey}>
-                <p>{artistName}</p>
-              </div>
-            );
+            return <li key={artistKey}>{artistName}</li>;
           })}
-        </div>
+        </ul>
+      ) : null}
 
-        {/* Tickets */}
+      {!isPastEvent && event.event_information ? (
+        <RichText
+          content={event.event_information}
+          className="listing-copy [&_.payload-richtext>:last-child]:mb-0"
+        />
+      ) : null}
 
-        {!isPastEvent && (
-          <div className="relative z-20 space-y-1">
-            {event.ticketsAvailable &&
-              event.ticketTiers?.map((tier) => {
-                const tierKey = tier.id ? String(tier.id) : '';
-                const sold = tierKey ? (tierSoldCounts[tierKey] ?? 0) : 0;
-                const unavailable = isTierSoldOutForDisplay(tier, sold);
-                return (
-                  <div key={tier.id}>
-                    {tier.visible && !tier.secretLink && (
-                      <span data-hide-flyer className="inline-block">
-                        <Button
-                          onClick={() => handleAddToCart(tier)}
-                          label={`${tier.tierName} - ${formatMoneyAmount(tier.price, eventCurrency)}`}
-                          disabled={unavailable}
-                        />
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-          </div>
-        )}
+      {compact && tierButtons ? (
+        <div className="flex flex-wrap gap-2">{tierButtons}</div>
+      ) : null}
+    </div>
+  );
 
-        {/* Event Information */}
-        {!isPastEvent && (
-          <div>
-            <RichText
-              content={event.event_information}
-              className="richTextSmallP"
-            />
-          </div>
-        )}
-      </div>
+  if (compact) {
+    return body;
+  }
 
-      {/* Image on Hover */}
-      {hoverImage && imageHover && (
-        <div
-          className="h-32 lg:h-64 w-full absolute opacity-0 group-hover:opacity-80 transition-opacity duration-500 pointer-events-none z-10"
-          style={{
-            top: imagePosition.top,
-            left: imagePosition.left,
-            transform: 'translate(-50%, -50%)',
-          }}
-        >
+  return (
+    <li className="grid items-start gap-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
+      {cover ? (
+        <div className="relative aspect-square w-full">
           <CMSImage
-            src={resolveMediaResource(hoverImage, 'card')}
-            alt={hoverImage.alt}
-            media={hoverImage}
+            src={resolveMediaResource(cover, 'card')}
+            alt={cover.alt}
+            media={cover}
             fill
-            className="object-contain w-full"
+            className="object-cover"
+            sizes="(min-width: 1024px) 16rem, 11rem"
           />
         </div>
+      ) : (
+        <div />
       )}
+      {body}
     </li>
   );
 };

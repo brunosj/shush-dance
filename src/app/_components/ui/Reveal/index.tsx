@@ -20,7 +20,7 @@ import {
   type RevealVariant,
   revealVariants,
   staggerContainer,
-} from '../../../utilities/motion/reveal';
+} from '@/utilities/motion/reveal';
 
 type RevealViewportAmount = number | 'some' | 'all';
 type RevealViewportMargin = NonNullable<UseInViewOptions['margin']>;

@@ -3,20 +3,23 @@
 import React, { useEffect, useState } from 'react';
 import { useShoppingCart } from 'use-shopping-cart';
 
-import { cartNeedsTicketDetails } from '../../../utilities/checkoutCart';
-import type { CheckoutStep } from '../../../utilities/checkoutSteps';
-import { DEFAULT_CURRENCY, getCartCurrency } from '../../../utilities/currency';
+import { CustomerData, useCheckout } from '@/app/_providers/CheckoutProvider';
+import { useShipping } from '@/app/_providers/ShippingProvider';
+import {
+  calculateCartShipping,
+  type ShippingRegion,
+} from '@/app/_types/shipping';
+import { cartNeedsTicketDetails } from '@/utilities/checkoutCart';
+import type { CheckoutStep } from '@/utilities/checkoutSteps';
+import { DEFAULT_CURRENCY, getCartCurrency } from '@/utilities/currency';
 import {
   calculateOrderTotalsFromCartItems,
   DEFAULT_TICKET_VAT_RATE,
   type OrderTotalsBreakdown,
-} from '../../../utilities/tax';
-import { CustomerData, useCheckout } from '../../_providers/CheckoutProvider';
-import { useShipping } from '../../_providers/ShippingProvider';
-import {
-  calculateCartShipping,
-  type ShippingRegion,
-} from '../../_types/shipping';
+} from '@/utilities/tax';
+
+import StepIndicator from '../StepIndicator';
+import { CartEmbedContext, CartStep } from './CartStep';
 import CartView from './CartView';
 import CustomerInfoStep from './CustomerInfoStep';
 import EmptyCartState from './EmptyCartState';
@@ -44,7 +47,12 @@ function getCartTaxInputs(cartDetails: Record<string, any> | null) {
   });
 }
 
-const CartPage = () => {
+const CartPage = ({
+  embedded = false,
+}: {
+  embedded?: boolean;
+  data?: unknown;
+}) => {
   const { cartDetails, cartCount, incrementItem, decrementItem, removeItem } =
     useShoppingCart();
 
@@ -238,101 +246,98 @@ const CartPage = () => {
     setCheckoutStep('customer-info');
   };
 
-  const stepProps = {
-    includeTicketDetailsStep,
-  };
+  let body: React.ReactNode;
 
-  if (isInitialLoad) {
-    return <LoadingSpinner message="Loading your cart..." />;
-  }
+  if (!embedded && isInitialLoad) {
+    body = <LoadingSpinner message="Loading your cart..." />;
+  } else if (paymentProcessing) {
+    body = <LoadingSpinner message="Processing your payment..." />;
+  } else if (!cartDetails || cartCount === 0) {
+    body = <EmptyCartState />;
+  } else {
+    let stepBody: React.ReactNode;
 
-  if (paymentProcessing) {
-    return <LoadingSpinner message="Processing your payment..." />;
-  }
+    if (checkoutStep === 'customer-info') {
+      stepBody = (
+        <CustomerInfoStep
+          onSubmit={handleCustomerDataSubmit}
+          isProcessing={isProcessing}
+          customerData={customerData}
+          isTicketOnlyCart={isTicketOnlyCart()}
+          includeTicketDetailsStep={includeTicketDetailsStep}
+        />
+      );
+    } else if (checkoutStep === 'ticket-details') {
+      stepBody = (
+        <TicketDetailsStep
+          cartDetails={cartDetails}
+          onSubmit={handleTicketDetailsSubmit}
+          isProcessing={isProcessing}
+        />
+      );
+    } else if (checkoutStep === 'payment') {
+      stepBody = (
+        <PaymentStep
+          onStepNavigation={handleStepNavigation}
+          customerData={customerData}
+          cartDetails={cartDetails}
+          subtotalExclVAT={subtotalExclVAT}
+          shippingCost={shippingCost}
+          totalVAT={totalVAT}
+          ticketVatCents={ticketVatCents}
+          merchVatCents={merchVatCents}
+          finalTotal={finalTotal}
+          regionLabel={getRegionLabel()}
+          selectedRegion={selectedRegion}
+          shippingRegion={selectedRegion as ShippingRegion}
+          isTicketOnlyCart={isTicketOnlyCart()}
+          hasTickets={hasTickets()}
+          paymentRefreshKey={paymentRefreshKey}
+          orderTotals={orderTotals}
+          currency={checkoutCurrency}
+        />
+      );
+    } else {
+      stepBody = (
+        <CartView
+          cartDetails={cartDetails}
+          incrementItem={incrementItem}
+          decrementItem={decrementItem}
+          removeItem={removeItem}
+          subtotalExclVAT={subtotalExclVAT}
+          shippingCost={shippingCost}
+          totalVAT={totalVAT}
+          ticketVatCents={ticketVatCents}
+          merchVatCents={merchVatCents}
+          finalTotal={finalTotal}
+          regionLabel={getRegionLabel()}
+          selectedRegion={selectedRegion}
+          onProceedToCheckout={handleProceedToCheckout}
+          isTicketOnlyCart={isTicketOnlyCart()}
+          hasTickets={hasTickets()}
+          currency={checkoutCurrency}
+        />
+      );
+    }
 
-  if (!cartDetails || cartCount === 0) {
-    return <EmptyCartState />;
-  }
-
-  if (checkoutStep === 'customer-info') {
-    return (
-      <CustomerInfoStep
-        currentStep={checkoutStep}
-        completedSteps={getCompletedSteps()}
-        onStepNavigation={handleStepNavigation}
-        onSubmit={handleCustomerDataSubmit}
-        isProcessing={isProcessing}
-        customerData={customerData}
-        isTicketOnlyCart={isTicketOnlyCart()}
-        {...stepProps}
-      />
-    );
-  }
-
-  if (checkoutStep === 'ticket-details') {
-    return (
-      <TicketDetailsStep
-        currentStep={checkoutStep}
-        completedSteps={getCompletedSteps()}
-        onStepNavigation={handleStepNavigation}
-        cartDetails={cartDetails}
-        onSubmit={handleTicketDetailsSubmit}
-        isProcessing={isProcessing}
-        {...stepProps}
-      />
-    );
-  }
-
-  if (checkoutStep === 'payment') {
-    return (
-      <PaymentStep
-        currentStep={checkoutStep}
-        completedSteps={getCompletedSteps()}
-        onStepNavigation={handleStepNavigation}
-        customerData={customerData}
-        cartDetails={cartDetails}
-        subtotalExclVAT={subtotalExclVAT}
-        shippingCost={shippingCost}
-        totalVAT={totalVAT}
-        ticketVatCents={ticketVatCents}
-        merchVatCents={merchVatCents}
-        finalTotal={finalTotal}
-        regionLabel={getRegionLabel()}
-        selectedRegion={selectedRegion}
-        shippingRegion={selectedRegion as ShippingRegion}
-        isTicketOnlyCart={isTicketOnlyCart()}
-        hasTickets={hasTickets()}
-        paymentRefreshKey={paymentRefreshKey}
-        orderTotals={orderTotals}
-        currency={checkoutCurrency}
-        {...stepProps}
-      />
+    // One shell for every checkout step so width + breadcrumbs stay put.
+    body = (
+      <div className="cart-pad">
+        <StepIndicator
+          currentStep={checkoutStep}
+          onStepClick={handleStepNavigation}
+          completedSteps={getCompletedSteps()}
+          includeTicketDetails={includeTicketDetailsStep}
+        />
+        <CartStep key={checkoutStep}>{stepBody}</CartStep>
+      </div>
     );
   }
 
   return (
-    <CartView
-      currentStep={checkoutStep}
-      completedSteps={getCompletedSteps()}
-      onStepNavigation={handleStepNavigation}
-      cartDetails={cartDetails}
-      incrementItem={incrementItem}
-      decrementItem={decrementItem}
-      removeItem={removeItem}
-      subtotalExclVAT={subtotalExclVAT}
-      shippingCost={shippingCost}
-      totalVAT={totalVAT}
-      ticketVatCents={ticketVatCents}
-      merchVatCents={merchVatCents}
-      finalTotal={finalTotal}
-      regionLabel={getRegionLabel()}
-      selectedRegion={selectedRegion}
-      onProceedToCheckout={handleProceedToCheckout}
-      isTicketOnlyCart={isTicketOnlyCart()}
-      hasTickets={hasTickets()}
-      currency={checkoutCurrency}
-      {...stepProps}
-    />
+    <CartEmbedContext.Provider value={embedded}>
+      {body}
+    </CartEmbedContext.Provider>
   );
 };
 

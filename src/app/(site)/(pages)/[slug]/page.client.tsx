@@ -5,7 +5,7 @@ import { useLivePreview } from '@payloadcms/live-preview-react';
 
 import componentMapping, {
   DefaultPageComponent,
-} from '../../../_components/componentMapping';
+} from '@/app/_components/pages/componentMapping';
 
 interface PageTemplateProps {
   slug: string;
@@ -22,7 +22,7 @@ export const PageTemplate: React.FC<PageTemplateProps> = ({ slug, data }) => {
   });
 
   return (
-    <main>
+    <main id="site-main">
       <Component data={{ ...data, page: liveData }} />
     </main>
   );

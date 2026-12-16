@@ -1,7 +1,7 @@
 'use client';
 
-import type { Sale } from '../../../payload/payload-types';
-import { formatCurrency, formatNumber } from '../../_utilities/formatters';
+import { formatCurrency, formatNumber } from '@/app/_utilities/formatters';
+import type { Sale } from '@/payload/payload-types';
 
 interface SalesTableProps {
   sales: Sale[];

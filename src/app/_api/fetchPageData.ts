@@ -66,6 +66,16 @@ export const fetchPageData = async (slug: string) => {
       };
     }
 
+    case 'shop': {
+      // Prefer a CMS page with slug `shop`; fall back to legacy `merch` copy.
+      const page = basePage ?? (await fetchPage('merch'));
+      const [merchItems, releases] = await Promise.all([
+        fetchMerch(draftOpts),
+        fetchReleases(draftOpts),
+      ]);
+      return { page, merchItems, releases };
+    }
+
     case 'releases':
       return {
         page: basePage,

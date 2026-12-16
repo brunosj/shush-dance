@@ -34,7 +34,8 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:slate-to-lexical": "cross-env NODE_OPTIONS=--no-deprecation payload run ./scripts/migrateSlateToLexical.ts",
     "backfill:blur": "cross-env NODE_OPTIONS=--no-deprecation payload run ./scripts/backfillBlurDataURL.ts",
-    "backfill:image-sizes": "cross-env NODE_OPTIONS=--no-deprecation payload run ./scripts/backfillImageSizes.ts"
+    "backfill:image-sizes": "cross-env NODE_OPTIONS=--no-deprecation payload run ./scripts/backfillImageSizes.ts",
+    "seed:imprint-content": "cross-env NODE_OPTIONS=--no-deprecation payload run ./scripts/seedImprintContent.ts"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "3.94.1",
@@ -95,6 +96,7 @@
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-simple-import-sort": "^12.1.1",
+    "jsdom": "^31.3.0",
     "prettier": "^3.6.2",
     "tailwindcss": "^4.1.13",
     "tsx": "^4.23.0",

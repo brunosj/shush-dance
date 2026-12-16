@@ -5,8 +5,9 @@ import React from 'react';
 import {
   extractIframeHeight,
   extractIframeSrc,
-} from '../../../../payload/blocks/NewsletterEmbed';
-import type { NewsletterEmbedBlock } from '../../../../payload/payload-types';
+} from '@/payload/blocks/NewsletterEmbed';
+import type { NewsletterEmbedBlock } from '@/payload/payload-types';
+
 import styles from './index.module.css';
 
 type NewsletterEmbedProps = {

@@ -10,6 +10,45 @@ import {
   revalidateMerchDelete,
 } from '../../hooks/revalidateContent';
 
+type MerchFormData = {
+  isDigital?: boolean | null;
+  itemType?: string | null;
+  variants?: unknown[] | null;
+};
+
+const isClothing = (data: MerchFormData) => data?.itemType === 'clothing';
+
+const hasSizeRows = (data: MerchFormData) =>
+  isClothing(data) && Array.isArray(data?.variants) && data.variants.length > 0;
+
+const shippingRegion = (
+  name: string,
+  additionalName: string,
+  region: string,
+) => ({
+  type: 'row' as const,
+  fields: [
+    {
+      name,
+      type: 'number' as const,
+      label: `${region} — first item`,
+      required: true,
+      min: 0,
+      defaultValue: 0,
+      admin: { width: '50%' },
+    },
+    {
+      name: additionalName,
+      type: 'number' as const,
+      label: `${region} — each extra`,
+      required: true,
+      min: 0,
+      defaultValue: 0,
+      admin: { width: '50%' },
+    },
+  ],
+});
+
 export const Merch: CollectionConfig = {
   slug: 'merch',
   labels: {
@@ -19,7 +58,7 @@ export const Merch: CollectionConfig = {
   admin: {
     group: 'Shop',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'itemType', 'releaseDate', 'price', 'updatedAt'],
+    defaultColumns: ['title', 'itemType', 'price', 'releaseDate', '_status'],
   },
   defaultSort: '-releaseDate',
   versions: {
@@ -40,42 +79,46 @@ export const Merch: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Info',
+          label: 'Product',
           fields: [
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Title',
+              required: true,
+            },
             {
               type: 'row',
               fields: [
                 {
-                  name: 'title',
-                  type: 'text',
-                  label: 'Title',
-                  required: true,
-                  admin: { width: '34%' },
-                },
-                {
                   name: 'itemType',
                   type: 'select',
-                  label: 'Item Type',
+                  label: 'Item type',
                   required: true,
                   options: [
                     { label: 'Clothing', value: 'clothing' },
                     { label: 'Prints', value: 'prints' },
                     { label: 'Other', value: 'other' },
                   ],
-                  admin: { width: '33%' },
+                  admin: {
+                    width: '50%',
+                    description:
+                      'Clothing can be sold by size. Prints and other use one stock number.',
+                  },
                 },
                 {
                   name: 'releaseDate',
                   type: 'date',
-                  label: 'Release Date',
+                  label: 'Release date',
                   required: true,
                   admin: {
-                    width: '33%',
+                    width: '50%',
                     date: {
                       pickerAppearance: 'dayOnly',
                       displayFormat: 'yyyy-MM-dd',
                     },
-                    description: 'Used to sort shop listings newest → oldest',
+                    description:
+                      'Shop listings sort newest to oldest by this date.',
                   },
                 },
               ],
@@ -86,7 +129,43 @@ export const Merch: CollectionConfig = {
           ],
         },
         {
-          label: 'Pricing',
+          label: 'Photos',
+          fields: [
+            {
+              name: 'mainImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Main photo',
+              required: true,
+              admin: {
+                description: 'Shown first on the product page.',
+              },
+            },
+            {
+              name: 'images',
+              type: 'array',
+              label: 'More photos',
+              labels: {
+                singular: 'Photo',
+                plural: 'Photos',
+              },
+              admin: {
+                description: 'Shown after the main photo.',
+              },
+              fields: [
+                {
+                  name: 'image',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: 'Photo',
+                  required: false,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Price',
           fields: [
             {
               name: 'price',
@@ -95,133 +174,54 @@ export const Merch: CollectionConfig = {
               required: true,
               min: 0,
               admin: {
-                description: 'Price in EUR (without VAT)',
+                description: 'EUR, without VAT.',
+              },
+            },
+            {
+              name: 'isDigital',
+              type: 'checkbox',
+              label: 'Digital product',
+              defaultValue: false,
+              admin: {
+                description: 'No postage. Buyers are not charged shipping.',
               },
             },
             {
               name: 'shippingPrices',
               type: 'group',
-              label: 'Shipping Prices (EUR)',
+              label: 'Shipping (EUR)',
+              admin: {
+                condition: (data) => data?.isDigital !== true,
+                description:
+                  'Without VAT. The first unit uses the first price. Every extra unit of this item uses the second.',
+              },
               fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'germany',
-                      type: 'number',
-                      label: 'Germany - First Item',
-                      required: true,
-                      min: 0,
-                      defaultValue: 0,
-                      admin: {
-                        width: '50%',
-                      },
-                    },
-                    {
-                      name: 'germanyAdditional',
-                      type: 'number',
-                      label: 'Germany - Each Additional',
-                      required: true,
-                      min: 0,
-                      defaultValue: 0,
-                      admin: {
-                        width: '50%',
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'eu',
-                      type: 'number',
-                      label: 'EU - First Item',
-                      required: true,
-                      min: 0,
-                      defaultValue: 0,
-                      admin: {
-                        width: '50%',
-                      },
-                    },
-                    {
-                      name: 'euAdditional',
-                      type: 'number',
-                      label: 'EU - Each Additional',
-                      required: true,
-                      min: 0,
-                      defaultValue: 0,
-                      admin: {
-                        width: '50%',
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'restOfWorld',
-                      type: 'number',
-                      label: 'Rest of World - First Item',
-                      required: true,
-                      min: 0,
-                      defaultValue: 0,
-                      admin: {
-                        width: '50%',
-                      },
-                    },
-                    {
-                      name: 'restOfWorldAdditional',
-                      type: 'number',
-                      label: 'Rest of World - Each Additional',
-                      required: true,
-                      min: 0,
-                      defaultValue: 0,
-                      admin: {
-                        width: '50%',
-                      },
-                    },
-                  ],
-                },
+                shippingRegion('germany', 'germanyAdditional', 'Germany'),
+                shippingRegion('eu', 'euAdditional', 'EU'),
+                shippingRegion(
+                  'restOfWorld',
+                  'restOfWorldAdditional',
+                  'Rest of world',
+                ),
               ],
             },
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'stockQuantity',
-                  type: 'number',
-                  label: 'Stock Quantity',
-                  required: false,
-                  min: 0,
-                  admin: {
-                    width: '33%',
-                    description:
-                      'Leave empty for unlimited stock. Ignored when Variants are filled in for clothing.',
-                  },
-                },
-                {
-                  name: 'isDigital',
-                  type: 'checkbox',
-                  label: 'Digital Product',
-                  defaultValue: false,
-                  admin: {
-                    width: '33%',
-                    description:
-                      'Check if this is a digital product (no shipping required)',
-                  },
-                },
-              ],
-            },
+          ],
+        },
+        {
+          label: 'Stock',
+          fields: [
             {
               name: 'variants',
               type: 'array',
-              label: 'Variants',
+              label: 'Sizes',
+              labels: {
+                singular: 'Size',
+                plural: 'Sizes',
+              },
               admin: {
-                condition: (data) => data.itemType === 'clothing',
+                condition: (data) => isClothing(data),
                 description:
-                  'Optional per size (and color) stock. When set, shop and checkout use these rows instead of Stock Quantity above.',
+                  'One row per size. Add a color only when the same size comes in more than one. Leave stock empty for unlimited. These rows replace the single stock number.',
               },
               fields: [
                 {
@@ -244,7 +244,7 @@ export const Merch: CollectionConfig = {
                       label: 'Color',
                       admin: {
                         width: '33%',
-                        description: 'Optional (e.g. Black, White)',
+                        placeholder: 'Black',
                       },
                     },
                     {
@@ -254,38 +254,24 @@ export const Merch: CollectionConfig = {
                       min: 0,
                       admin: {
                         width: '34%',
-                        description: 'Empty = unlimited for this row',
+                        description: 'Empty = unlimited',
                       },
                     },
                   ],
                 },
               ],
             },
-          ],
-        },
-        {
-          label: 'Images',
-          fields: [
             {
-              name: 'mainImage',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'Main Image',
-              required: true,
-            },
-            {
-              name: 'images',
-              type: 'array',
-              label: 'Additional Images',
-              fields: [
-                {
-                  name: 'image',
-                  type: 'upload',
-                  relationTo: 'media',
-                  label: 'Image',
-                  required: false,
-                },
-              ],
+              name: 'stockQuantity',
+              type: 'number',
+              label: 'Stock',
+              required: false,
+              min: 0,
+              admin: {
+                condition: (data) => !hasSizeRows(data),
+                description:
+                  'Leave empty for unlimited. Clothing sizes replace this number once you add them.',
+              },
             },
           ],
         },

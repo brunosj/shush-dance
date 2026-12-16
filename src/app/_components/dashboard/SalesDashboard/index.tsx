@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 
-import type { Sale } from '../../../payload/payload-types';
+import type { Sale } from '@/payload/payload-types';
+
 import { SalesFilters } from './SalesFilter';
 import { SalesSummary } from './SalesSummary';
 import { SalesTable } from './SalesTable';

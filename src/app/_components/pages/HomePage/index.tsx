@@ -1,5 +1,13 @@
 import React from 'react';
 
+import RenderBlocks from '@/app/_components/cms/Blocks';
+import { CMSImage } from '@/app/_components/cms/CMSImage';
+import { RichText } from '@/app/_components/cms/RichText';
+import EventListing from '@/app/_components/events/EventListing';
+import ProductCard from '@/app/_components/shop/ProductCard';
+import Button from '@/app/_components/ui/Button';
+import { Reveal } from '@/app/_components/ui/Reveal';
+import { resolveMediaResource } from '@/app/_utilities/getMediaUrl';
 import {
   Event,
   Media,
@@ -7,16 +15,8 @@ import {
   Page,
   Release,
   Social,
-} from '../../../payload/payload-types';
-import { resolveCmsLink } from '../../../utilities/resolveRichTextHref';
-import { resolveMediaResource } from '../../_utilities/getMediaUrl';
-import RenderBlocks from '../Blocks';
-import Button from '../Button';
-import { CMSImage } from '../CMSImage';
-import EventListing from '../EventListing';
-import ProductCard from '../ProductCard';
-import { Reveal } from '../Reveal';
-import { RichText } from '../RichText';
+} from '@/payload/payload-types';
+import { resolveCmsLink } from '@/utilities/resolveRichTextHref';
 
 type PageOrLivePreview =
   | Page
@@ -64,28 +64,30 @@ function EventsBlock({
   tierSoldByEventId?: Record<string, Record<string, number>>;
 }) {
   return (
-    <div className="space-y-6">
-      <Reveal delay={headingDelay} variant="fadeUp">
+    <div>
+      <Reveal
+        delay={headingDelay}
+        variant="fadeUp"
+        className="full-rule border-b border-brand-gray py-8"
+      >
         <h2>{events.length > 1 ? 'Upcoming Events' : 'Upcoming Event'}</h2>
       </Reveal>
-      <div className="divide-y border-brand-gray">
-        {events.map((event, index) => (
-          <Reveal
-            key={event.id}
-            className="py-4 lg:py-8 [&:first-child]:pt-0 [&:last-child]:pb-0"
-            delay={headingDelay + 0.06 + index * 0.07}
-            variant="fadeUp"
-          >
-            <ul className="list-none">
-              <EventListing
-                event={event}
-                imageHover={imageHover}
-                tierSoldCounts={tierSoldByEventId[event.id]}
-              />
-            </ul>
-          </Reveal>
-        ))}
-      </div>
+      {events.map((event, index) => (
+        <Reveal
+          key={event.id}
+          className="full-rule border-b border-brand-gray py-8 lg:py-12"
+          delay={headingDelay + 0.06 + index * 0.07}
+          variant="fadeUp"
+        >
+          <ul className="list-none">
+            <EventListing
+              event={event}
+              imageHover={imageHover}
+              tierSoldCounts={tierSoldByEventId[event.id]}
+            />
+          </ul>
+        </Reveal>
+      ))}
     </div>
   );
 }
@@ -126,17 +128,15 @@ function FeaturedProductBlock({
   type,
   title,
   delay = 0,
-  bordered = true,
 }: {
   product: Release | Merch;
   type: 'release' | 'merch';
   title?: string;
   delay?: number;
-  bordered?: boolean;
 }) {
   return (
     <Reveal
-      className={`space-y-6 ${bordered ? 'border-b border-brand-gray pb-6 lg:pb-12' : ''}`}
+      className="full-rule space-y-6 border-b border-brand-gray py-10 lg:py-14"
       delay={delay}
       variant="fadeUp"
     >
@@ -169,125 +169,101 @@ const HomePage: React.FC<HomePageProps> = ({ data }) => {
     return <p>Loading...</p>;
   }
 
+  const catalog = page.showEventsFirst ? (
+    <>
+      {upcomingEvents && upcomingEvents.length > 0 && (
+        <EventsBlock
+          events={upcomingEvents}
+          imageHover={false}
+          tierSoldByEventId={tierSoldByEventId}
+        />
+      )}
+      {featuredRelease && (
+        <FeaturedProductBlock product={featuredRelease} type="release" />
+      )}
+      {featuredMerch && (
+        <FeaturedProductBlock product={featuredMerch} type="merch" />
+      )}
+    </>
+  ) : (
+    <>
+      {featuredRelease && (
+        <FeaturedProductBlock
+          product={featuredRelease}
+          type="release"
+          title="Announcing"
+        />
+      )}
+      {featuredMerch && (
+        <FeaturedProductBlock
+          product={featuredMerch}
+          type="merch"
+          title="Latest merch"
+        />
+      )}
+      {upcomingEvents && upcomingEvents.length > 0 && (
+        <EventsBlock
+          events={upcomingEvents}
+          imageHover={false}
+          tierSoldByEventId={tierSoldByEventId}
+        />
+      )}
+    </>
+  );
+
   return (
-    <article className="relative overflow-hidden">
+    <article>
       {heroMedia ? (
         <HomeHero media={heroMedia} height={heroHeightVh(page.heroHeight)} />
       ) : null}
       <div
         className={
           heroMedia
-            ? 'container site-gutter relative mt-6 mb-24 flex-grow-0 lg:mt-12 lg:mb-32 lg:flex lg:gap-32'
-            : 'container site-gutter relative my-24 flex-grow-0 lg:my-32 lg:flex lg:gap-32'
+            ? 'site-gutter container mt-10 space-y-10 lg:mt-16 lg:space-y-16'
+            : 'layout site-gutter container space-y-16 lg:space-y-24'
         }
       >
-        <aside
-          className={
-            heroMedia ? 'text-left text-lg lg:w-1/4' : 'text-left text-lg'
-          }
-        >
-          <div
-            className={
-              heroMedia
-                ? 'lg:sticky lg:top-[var(--site-header,0px)]'
-                : 'transform lg:fixed lg:top-1/2 lg:w-1/4 lg:-translate-y-1/2'
-            }
-          >
-            <Reveal immediate variant="fadeUp">
-              <RichText content={page.content} />
-            </Reveal>
+        <div className="max-w-3xl">
+          <Reveal immediate variant="fadeUp">
+            <RichText
+              content={page.content}
+              className="richText richTextManifesto font-display"
+            />
+          </Reveal>
 
-            <Reveal immediate delay={0.1} variant="fadeIn">
-              <RenderBlocks blocks={page.layout} />
-            </Reveal>
+          <Reveal immediate delay={0.1} variant="fadeIn">
+            <RenderBlocks blocks={page.layout} />
+          </Reveal>
 
-            {socials && socials.items.length > 0 && (
-              <nav className="mt-6 lowercase lg:mt-12">
-                <ul className="space-y-1">
-                  {socials.items.map((social, index) => {
-                    const resolved = resolveCmsLink(social.link);
-                    return (
-                      <li key={social.id}>
-                        <Reveal
-                          immediate
-                          delay={0.16 + index * 0.05}
-                          variant="fadeUp"
-                        >
-                          <Button
-                            href={resolved.href}
-                            target={resolved.newTab ? '_blank' : ''}
-                            label={resolved.label}
-                            textStyles="text-xs"
-                          />
-                        </Reveal>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            )}
-          </div>
-        </aside>
-
-        <div className="mt-12 ml-auto w-full space-y-6 lg:mt-0 lg:w-2/3 lg:space-y-12">
-          {page.showEventsFirst ? (
-            <>
-              {upcomingEvents && upcomingEvents.length > 0 && (
-                <div className="border-b border-brand-gray pb-6 lg:pb-12">
-                  <EventsBlock
-                    events={upcomingEvents}
-                    imageHover={false}
-                    tierSoldByEventId={tierSoldByEventId}
-                  />
-                </div>
-              )}
-
-              {featuredRelease && (
-                <FeaturedProductBlock
-                  product={featuredRelease}
-                  type="release"
-                  delay={0.08}
-                />
-              )}
-
-              {featuredMerch && (
-                <FeaturedProductBlock
-                  product={featuredMerch}
-                  type="merch"
-                  delay={0.12}
-                  bordered={false}
-                />
-              )}
-            </>
-          ) : (
-            <>
-              {featuredRelease && (
-                <FeaturedProductBlock
-                  product={featuredRelease}
-                  type="release"
-                  title="Announcing!"
-                />
-              )}
-
-              {featuredMerch && (
-                <FeaturedProductBlock
-                  product={featuredMerch}
-                  type="merch"
-                  title="Latest Merch"
-                  delay={0.08}
-                />
-              )}
-
-              {upcomingEvents && upcomingEvents.length > 0 && (
-                <EventsBlock
-                  events={upcomingEvents}
-                  headingDelay={0.1}
-                  tierSoldByEventId={tierSoldByEventId}
-                />
-              )}
-            </>
+          {socials && socials.items.length > 0 && (
+            <nav className="mt-8">
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {socials.items.map((social, index) => {
+                  const resolved = resolveCmsLink(social.link);
+                  return (
+                    <li key={social.id}>
+                      <Reveal
+                        immediate
+                        delay={0.16 + index * 0.05}
+                        variant="fadeUp"
+                      >
+                        <Button
+                          href={resolved.href}
+                          target={resolved.newTab ? '_blank' : ''}
+                          label={resolved.label}
+                          variant="text"
+                          textStyles="catalog-meta normal-case"
+                        />
+                      </Reveal>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
           )}
         </div>
+
+        <div className="full-rule border-t border-brand-gray">{catalog}</div>
       </div>
     </article>
   );

@@ -109,12 +109,19 @@ export const Releases: CollectionConfig = {
             createRichTextField({
               label: 'Credits',
             }),
+          ],
+        },
+        {
+          label: 'Tracks',
+          fields: [
             {
-              name: 'tracks',
-              type: 'relationship',
-              relationTo: 'tracks',
-              label: 'Tracks',
-              hasMany: true,
+              name: 'tracksPanel',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: './components/ReleaseTracksPanel#default',
+                },
+              },
             },
           ],
         },

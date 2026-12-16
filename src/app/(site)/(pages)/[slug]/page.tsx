@@ -2,17 +2,18 @@ import type { Metadata } from 'next';
 import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 
-import { fetchPage } from '../../../_api/fetchPage';
-import { fetchPageData } from '../../../_api/fetchPageData';
-import EventsPage from '../../../_components/EventsPage';
-import HomePage from '../../../_components/HomePage';
-import MerchPage from '../../../_components/MerchPage';
-import ReleasesPage from '../../../_components/ReleasesPage';
-import ShowsPage from '../../../_components/ShowsPage';
-import { getSiteUrl } from '../../../_utilities/siteUrl';
+import { fetchPage } from '@/app/_api/fetchPage';
+import { fetchPageData } from '@/app/_api/fetchPageData';
+import EventsPage from '@/app/_components/pages/EventsPage';
+import HomePage from '@/app/_components/pages/HomePage';
+import ReleasesPage from '@/app/_components/pages/ReleasesPage';
+import ShopPage from '@/app/_components/pages/ShopPage';
+import ShowsPage from '@/app/_components/pages/ShowsPage';
+import { getSiteUrl } from '@/app/_utilities/siteUrl';
+
 import { PageTemplate } from './page.client';
 
-const SERVER_CATALOG_SLUGS = new Set(['events', 'releases', 'merch', 'shows']);
+const SERVER_CATALOG_SLUGS = new Set(['events', 'releases', 'shop', 'shows']);
 
 interface PageParams {
   params: Promise<{ slug?: string }>;
@@ -86,7 +87,7 @@ export default async function Page({ params }: PageParams) {
 
   if (slug === 'home') {
     return (
-      <main>
+      <main id="site-main">
         <HomePage data={data} />
       </main>
     );
@@ -100,10 +101,10 @@ export default async function Page({ params }: PageParams) {
           ? ReleasesPage
           : slug === 'shows'
             ? ShowsPage
-            : MerchPage;
+            : ShopPage;
 
     return (
-      <main>
+      <main id="site-main">
         <CatalogPage data={data} />
       </main>
     );

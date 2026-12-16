@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 
-import type { Sale } from '../../../payload/payload-types';
-import { formatCurrency } from '../../_utilities/formatters';
+import { formatCurrency } from '@/app/_utilities/formatters';
+import type { Sale } from '@/payload/payload-types';
 
 interface TaxSummaryProps {
   sales: Sale[];
@@ -104,10 +104,7 @@ export function TaxSummary({ sales, selectedCountry }: TaxSummaryProps) {
 
       {sortedSummaries.length > INITIAL_DISPLAY_COUNT && (
         <div className="mt-4 text-center">
-          <button
-            onClick={() => setShowAll(!showAll)}
-            className="text-blue-500 hover:text-blue-600 text-sm font-medium"
-          >
+          <button onClick={() => setShowAll(!showAll)} className="btn-text">
             {showAll
               ? 'Show Less'
               : `Show ${sortedSummaries.length - INITIAL_DISPLAY_COUNT} More`}

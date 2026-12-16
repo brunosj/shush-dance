@@ -2,7 +2,7 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-import { CACHE_TAGS } from '../../../_api/cacheTags';
+import { CACHE_TAGS } from '@/app/_api/cacheTags';
 
 function getRevalidationSecret(): string | undefined {
   return (

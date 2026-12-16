@@ -5,8 +5,11 @@
   --color-sec: #97aaff;
   --color-ter: #8bbf9f;
   --color-brand-gray: #b3b3b3;
+  --color-muted: #8a8a8a;
+  --color-meta: #666666;
+  --color-surface: rgb(254 254 246 / 0.55);
   --color-darkGray: #666666;
-  --font-sans: Helvetica, Arial, sans-serif;
+  --ease-chrome: cubic-bezier(0.25, 0.1, 0.25, 1);
   --animate-marquee: marquee 120s linear infinite;
 
   @keyframes marquee {
@@ -34,9 +37,67 @@
   --site-gutter: 2rem;
 }
 
+/* Body font (NEXT_PUBLIC_FONT_BODY) */
+html[data-font-body='roboto-mono'] body {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+html[data-font-body='plus-jakarta'] body {
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+html[data-font-body='familjen'] body {
+  font-family: var(--font-familjen), system-ui, sans-serif;
+}
+html[data-font-body='bricolage'] body {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+}
+
+/* Display font (NEXT_PUBLIC_FONT_DISPLAY) */
+html[data-font-display='editorial'] h1,
+html[data-font-display='editorial'] h2,
+html[data-font-display='editorial'] h3,
+html[data-font-display='editorial'] .font-display {
+  font-family: var(--font-editorial), Georgia, serif;
+}
+html[data-font-display='familjen'] h1,
+html[data-font-display='familjen'] h2,
+html[data-font-display='familjen'] h3,
+html[data-font-display='familjen'] .font-display {
+  font-family: var(--font-familjen), system-ui, sans-serif;
+}
+html[data-font-display='plus-jakarta'] h1,
+html[data-font-display='plus-jakarta'] h2,
+html[data-font-display='plus-jakarta'] h3,
+html[data-font-display='plus-jakarta'] .font-display {
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+html[data-font-display='bricolage'] h1,
+html[data-font-display='bricolage'] h2,
+html[data-font-display='bricolage'] h3,
+html[data-font-display='bricolage'] .font-display {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+}
+
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-pri text-black;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-pri focus:px-4 focus:py-2 focus:text-black focus:outline focus:outline-2 focus:outline-black;
   }
 
   /* Tailwind 4 preflight uses the default cursor on buttons. */
@@ -95,6 +156,126 @@
   .richTextSmallP h6 {
     @apply text-xs lg:text-sm;
   }
+
+  .richTextManifesto p {
+    @apply text-lg leading-snug lg:text-2xl lg:leading-snug;
+  }
+
+  .catalog-meta {
+    @apply text-meta text-xs font-normal uppercase tracking-wide tabular-nums;
+  }
+
+  /* Shared listing type: shows, events, releases, merch. */
+  .listing-title {
+    @apply text-xl font-medium leading-tight lg:text-2xl;
+  }
+
+  /* Board grids (shows 2-col, events 3-col): slightly smaller than default listing titles. */
+  .listing-title-board {
+    @apply text-lg font-medium leading-tight lg:text-xl;
+  }
+
+  .listing-sub {
+    @apply text-sm font-normal leading-snug text-meta;
+  }
+
+  .listing-copy {
+    @apply text-sm font-normal leading-relaxed lg:text-base;
+  }
+
+  .listing-copy :is(p, li, h1, h2, h3, h4, h5, h6) {
+    @apply text-sm font-normal leading-relaxed lg:text-base;
+  }
+
+  .catalog-row {
+    @apply transition-colors duration-300;
+  }
+
+  .catalog-row:hover {
+    @apply bg-surface;
+  }
+
+  .commerce-panel {
+    @apply border border-black bg-pri p-6;
+  }
+
+  .commerce-label {
+    @apply mb-1 block text-sm;
+  }
+
+  .commerce-muted {
+    @apply text-meta text-sm;
+  }
+
+  .commerce-field {
+    @apply w-full border border-black bg-pri p-3 text-sm;
+  }
+
+  /* One button system: solid, outline, chip, icon, text. */
+  .btn-solid,
+  .btn-outline,
+  .btn-icon {
+    @apply inline-flex cursor-pointer items-center justify-center border border-black text-sm leading-none transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-solid {
+    @apply bg-black px-4 py-2.5 text-pri hover:bg-pri hover:text-black;
+  }
+
+  .btn-outline {
+    @apply bg-transparent px-4 py-2.5 text-black hover:bg-black hover:text-pri;
+  }
+
+  .btn-outline.btn-on {
+    @apply bg-black text-pri hover:bg-pri hover:text-black;
+  }
+
+  .btn-icon {
+    @apply h-8 w-8 shrink-0 bg-transparent p-0 text-black hover:bg-black hover:text-pri;
+  }
+
+  .btn-text {
+    @apply cursor-pointer text-sm underline underline-offset-4 transition-colors duration-200 hover:text-brand-gray disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-quiet {
+    @apply cursor-pointer border-0 bg-transparent p-0 transition-colors duration-200 hover:text-brand-gray;
+  }
+
+  /* Header Cart/Menu “Close” and matching shop panel dismiss. */
+  .chrome-dismiss {
+    @apply cursor-pointer border-0 bg-transparent p-0 text-sm uppercase tracking-wide underline underline-offset-4 transition-colors duration-200 hover:text-brand-gray;
+  }
+
+  .commerce-btn-primary {
+    @apply inline-flex w-full cursor-pointer items-center justify-center border border-black bg-black px-4 py-2.5 text-sm leading-none text-pri transition-colors duration-200 hover:bg-pri hover:text-black disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .site-toast-mark {
+    @apply inline-flex h-4 w-4 shrink-0 items-center justify-center border border-black text-[0.7rem] leading-none;
+  }
+}
+
+/* Anchored picker, so the open menu lines up with the field.
+   The arrow sits in the padding, off the right border. */
+select:not([multiple]):not([size]),
+select:not([multiple]):not([size])::picker(select) {
+  appearance: base-select;
+}
+
+select:not([multiple]):not([size])::picker-icon {
+  margin-inline-end: 0.65rem;
+  color: #000;
+}
+
+select:not([multiple]):not([size])::picker(select) {
+  top: anchor(bottom);
+  left: anchor(left);
+  margin: 0;
+  border: 1px solid #000;
+  background: #fefef6;
+  color: #000;
+  min-width: anchor-size(width);
 }
 
 .container {
@@ -106,6 +287,164 @@
    inset copy and full-bleed sections. */
 .site-gutter {
   padding-inline: var(--site-gutter);
+}
+
+/* Border spans the viewport; copy stays in the gutter. Safe to nest. */
+.full-rule {
+  margin-inline: calc(var(--site-gutter) * -1);
+  padding-inline: var(--site-gutter);
+}
+
+/* Events + shows: a rule across the viewport under every row, and one between the two columns. */
+.board-list {
+  border-top: 1px solid var(--color-brand-gray);
+  margin-inline: calc(var(--site-gutter) * -1);
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.board-item {
+  padding-inline: var(--site-gutter);
+  border-bottom: 1px solid var(--color-brand-gray);
+}
+
+@media (min-width: 768px) {
+  .board-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    padding-inline: var(--site-gutter);
+    border-bottom: 1px solid var(--color-brand-gray);
+  }
+
+  .board-item {
+    padding-inline: 2rem;
+    border-bottom: 0;
+  }
+
+  .board-row:not(.board-row--full):not(.board-row--three)
+    > .board-item:first-child:not(.board-item--expanded) {
+    border-right: 1px solid var(--color-brand-gray);
+  }
+
+  .board-item--expanded {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .board-row--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .board-row--three > .board-item:not(:last-child) {
+    border-right: 1px solid var(--color-brand-gray);
+  }
+
+  .board-row--full {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board-row--full > .board-item {
+    border-right: 0;
+  }
+}
+
+/*
+ * Shop teaser hover: paint the full board cell edge-to-edge.
+ * Row/item gutters are zeroed so hover isn’t clipped by board padding;
+ * content inset lives on the inner `.shop-teaser-hit` button.
+ */
+.board-list--shop .board-item.shop-teaser-cell:not(.board-item--expanded) {
+  padding: 0 !important;
+}
+
+.board-list--shop .shop-teaser-hit {
+  min-height: 100%;
+  transition: background-color 0.2s var(--ease-chrome);
+}
+
+.board-list--shop .shop-teaser-hit:hover {
+  background-color: rgb(0 0 0 / 4%);
+}
+
+@media (min-width: 768px) {
+  .board-list--shop .board-row {
+    padding-inline: 0;
+  }
+}
+
+/* Merch + releases: dividers between closed teaser cells. */
+@media (max-width: 767px) {
+  .board-list--shop
+    .board-row:not(.board-row--full)
+    .board-item:not(.board-item--expanded) {
+    border-bottom: 0;
+  }
+
+  .board-list--shop
+    .board-row:not(.board-row--full)
+    .board-item:not(.board-item--expanded)
+    + .board-item:not(.board-item--expanded) {
+    border-top: 1px solid var(--color-brand-gray);
+  }
+
+  .board-list--shop .board-row:not(.board-row--full) {
+    border-bottom: 1px solid var(--color-brand-gray);
+  }
+}
+
+@media (min-width: 768px) {
+  .board-list--shop
+    .board-row:not(.board-row--full)
+    .board-item:not(.board-item--expanded):first-child {
+    border-right: 1px solid var(--color-brand-gray);
+  }
+}
+
+/* Sticky footer: main grows so the footer sits on the viewport bottom. */
+.site-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.site-shell-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.site-footer {
+  flex-shrink: 0;
+}
+
+/* Single-row catalog (e.g. one release): stretch the board in the flex main. */
+.catalog-page--fill {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.board-list--shop.board-list--fill {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.board-list--shop.board-list--fill > .board-row--fill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.board-list--shop.board-list--fill .shop-teaser-cell--fill {
+  min-height: 100%;
 }
 
 /* Clears the fixed header. --nav-player grows while a show is in the bar. */
@@ -123,20 +462,37 @@
 .layout {
   padding-top: calc(6rem + var(--nav-player, 0px));
   transition: padding-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  @apply pb-12 lg:pb-32;
 }
 
-/* Show list starts on the header edge so its top rule has no gap above it. */
+/* Shows, merch, and releases clear the header, including the player bar. */
 .shows-page {
   padding-top: var(--site-header);
   transition: padding-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  @apply pb-12 lg:pb-32;
 }
 
-/* Cart keeps a shorter top offset than .page-pad, and still clears the player bar. */
+/* Cart keeps a shorter top offset than .page-pad, and still clears the player bar.
+   Width is fixed here so checkout steps share one column (no per-step max-w / mx churn). */
 .cart-pad {
+  width: 100%;
+  max-width: 48rem; /* max-w-3xl */
   margin-top: calc(6rem + var(--nav-player, 0px));
+  margin-inline: auto;
+  margin-bottom: 3rem;
+  padding-inline: 0.5rem;
   transition: margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Checkout rendered inside the header sheet, under the chrome. */
+.site-panel-cart .cart-pad,
+.site-panel-cart .page-pad {
+  margin-top: 0;
+  margin-inline: 0;
+  margin-bottom: 0;
+  max-width: none;
+  min-height: 0;
+  padding-inline: 0;
+  padding-top: 0;
+  transition: none;
 }
 
 @media (min-width: 1024px) {
@@ -156,6 +512,10 @@
 
 .textHover {
   @apply hover:text-brand-gray duration-300;
+}
+
+.site-footer :focus-visible {
+  outline-color: #fefef6;
 }
 
 .filter-bottom,
@@ -217,7 +577,7 @@
   --filter-fade: 3.5rem;
   --filter-fill: rgb(254 254 246 / 0.92);
   background-color: var(--filter-fill);
-  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.45s var(--ease-chrome);
 }
 
 .site-header::after {
@@ -233,7 +593,7 @@
     rgb(254 254 246 / 0.12) 40%,
     rgb(254 254 246 / 0) 100%
   );
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.45s var(--ease-chrome);
 }
 
 .site-header[data-open='true'] {

@@ -1,0 +1,18 @@
+---
+description: Prefer CSS/DOM inspection over screenshots when reviewing design.
+alwaysApply: true
+---
+
+# Prefer CSS over screenshots
+
+When checking layout, spacing, typography, color, or other design details, inspect CSS and the DOM first. That is usually enough.
+
+Do not take screenshots by default. Only screenshot when CSS/DOM cannot answer the question — for example pixel-level visual bugs, stacking/overflow that computed styles do not explain, or when the user explicitly asks for a visual capture.
+
+```text
+# Bad
+screenshot every UI tweak "to see how it looks"
+
+# Good
+read the component + styles / computed CSS; screenshot only if still blocked
+```

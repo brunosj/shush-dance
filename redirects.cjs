@@ -16,5 +16,17 @@ module.exports = async () => {
     destination: '/ie-incompatible.html',
   };
 
-  return [internetExplorerRedirect];
+  return [
+    internetExplorerRedirect,
+    {
+      source: '/merch',
+      destination: '/shop',
+      permanent: true,
+    },
+    {
+      source: '/merch/:slug',
+      destination: '/shop/:slug',
+      permanent: true,
+    },
+  ];
 };

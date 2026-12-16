@@ -1,7 +1,9 @@
-import { CollectionConfig } from 'payload';
+import type { CollectionConfig } from 'payload';
 
-import audioField from '../../fields/audioField';
-import afterChangeHook from '../../hooks/afterChangeHook';
+import {
+  revalidateTracks,
+  revalidateTracksDelete,
+} from '../../hooks/revalidateContent';
 
 const Tracks: CollectionConfig = {
   slug: 'tracks',
@@ -15,11 +17,12 @@ const Tracks: CollectionConfig = {
   },
   admin: {
     group: 'Music',
-    defaultColumns: ['title', 'artist', 'release', 'updatedAt'],
+    defaultColumns: ['side', 'title', 'artist', 'release', 'updatedAt'],
     useAsTitle: 'title',
   },
   hooks: {
-    afterChange: [afterChangeHook],
+    afterChange: [revalidateTracks],
+    afterDelete: [revalidateTracksDelete],
   },
   fields: [
     {
@@ -28,6 +31,16 @@ const Tracks: CollectionConfig = {
         {
           label: 'Details',
           fields: [
+            {
+              name: 'side',
+              type: 'text',
+              label: 'Side / Number',
+              required: false,
+              admin: {
+                description: 'Record position, e.g. A1, B2',
+                width: '25%',
+              },
+            },
             {
               name: 'title',
               type: 'text',
@@ -65,26 +78,24 @@ const Tracks: CollectionConfig = {
             {
               type: 'group',
               name: 'audioGroup',
-              label: 'Audio File',
+              label: 'Audio Files',
               fields: [
-                audioField,
                 {
                   name: 'audioHighQuality',
-                  label: 'Audio File (AIFF)',
+                  label: 'AIFF',
                   type: 'relationship',
                   relationTo: 'audio',
                   admin: {
-                    description: 'Master / high-quality file (AIFF)',
+                    description: 'Master / high-quality AIFF file',
                   },
                 },
                 {
                   name: 'audioUpload',
-                  label: 'Audio File (MP3)',
+                  label: 'MP3',
                   type: 'relationship',
                   relationTo: 'audio',
                   admin: {
-                    description:
-                      'Preview MP3. Refresh the page after uploading a new audio file to see player changes.',
+                    description: 'MP3 file',
                   },
                 },
               ],

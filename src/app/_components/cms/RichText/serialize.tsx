@@ -2,11 +2,12 @@ import escapeHTML from 'escape-html';
 import Link from 'next/link';
 import React, { Fragment } from 'react';
 
+import Button from '@/app/_components/ui/Button';
 import {
   resolveRichTextHref,
   shouldUseNativeAnchor,
-} from '../../../utilities/resolveRichTextHref';
-import Button from '../Button';
+} from '@/utilities/resolveRichTextHref';
+
 import styles from './index.module.css';
 
 type Children = Leaf[];

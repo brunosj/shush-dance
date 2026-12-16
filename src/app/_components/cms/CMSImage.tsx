@@ -2,7 +2,7 @@
 
 import Image, { type ImageProps } from 'next/image';
 
-import { getMediaBlurDataURL } from '../_utilities/getMediaUrl';
+import { getMediaBlurDataURL } from '@/app/_utilities/getMediaUrl';
 
 type BlurMedia = { blurDataURL?: string | null } | null | undefined;
 

@@ -3,8 +3,8 @@ import { useSearchParams } from 'next/navigation';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useShoppingCart } from 'use-shopping-cart';
 
-import Button from '../../../_components/Button';
-import { Reveal } from '../../../_components/Reveal';
+import Button from '@/app/_components/ui/Button';
+import { Reveal } from '@/app/_components/ui/Reveal';
 
 type PageState = 'verifying' | 'processing' | 'succeeded' | 'failed';
 
@@ -209,10 +209,10 @@ const SuccessPageContent: React.FC = () => {
         variant="fadeUp"
         className="page-pad mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center space-y-6 pb-12 text-center"
       >
-        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-blue-600"></div>
+        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-black"></div>
         <h1 className="text-xl font-bold">{STATUS_MESSAGES[pageState]}</h1>
         {processingDetail && (
-          <p className="text-gray-600">{processingDetail}</p>
+          <p className="commerce-muted">{processingDetail}</p>
         )}
       </Reveal>
     );
@@ -249,7 +249,7 @@ const SuccessPageContent: React.FC = () => {
         {fallbackTriggered ? 'has been' : 'will be'} sent to your email
         {fallbackTriggered ? '' : ' shortly'}.
       </p>
-      <p className="text-sm text-gray-600">
+      <p className="commerce-muted">
         If you don&apos;t receive a confirmation email, please check your spam
         folder or contact us at hello@shush.dance.
       </p>
@@ -269,7 +269,7 @@ const SuccessPage: React.FC = () => {
           variant="fadeIn"
           className="page-pad mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center space-y-6 pb-12 text-center"
         >
-          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-blue-600"></div>
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-black"></div>
           <h1 className="text-xl font-bold">Loading...</h1>
         </Reveal>
       }

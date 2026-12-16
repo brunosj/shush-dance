@@ -1,15 +1,11 @@
 import React from 'react';
 
-import type { CheckoutStep } from '../../../utilities/checkoutSteps';
-import {
-  type CheckoutCurrency,
-  DEFAULT_CURRENCY,
-} from '../../../utilities/currency';
-import type { OrderTotalsBreakdown } from '../../../utilities/tax';
-import { CustomerData, useCheckout } from '../../_providers/CheckoutProvider';
-import { type ShippingRegion } from '../../_types/shipping';
-import { Reveal } from '../Reveal';
-import StepIndicator from '../StepIndicator';
+import { CustomerData, useCheckout } from '@/app/_providers/CheckoutProvider';
+import { type ShippingRegion } from '@/app/_types/shipping';
+import type { CheckoutStep } from '@/utilities/checkoutSteps';
+import { type CheckoutCurrency, DEFAULT_CURRENCY } from '@/utilities/currency';
+import type { OrderTotalsBreakdown } from '@/utilities/tax';
+
 import OrderSummary from './OrderSummary';
 import PaymentErrorBoundary from './PaymentErrorBoundary';
 import PaymentSection from './PaymentSection';
@@ -17,8 +13,6 @@ import ReviewOrderItems from './ReviewOrderItems';
 import ShippingAddressDisplay from './ShippingAddressDisplay';
 
 interface PaymentStepProps {
-  currentStep: CheckoutStep;
-  completedSteps: CheckoutStep[];
   onStepNavigation: (step: CheckoutStep) => void;
   customerData: CustomerData | null;
   cartDetails: any;
@@ -36,12 +30,9 @@ interface PaymentStepProps {
   paymentRefreshKey?: number;
   orderTotals: OrderTotalsBreakdown;
   currency?: CheckoutCurrency;
-  includeTicketDetailsStep?: boolean;
 }
 
 const PaymentStep: React.FC<PaymentStepProps> = ({
-  currentStep,
-  completedSteps,
   onStepNavigation,
   customerData,
   cartDetails,
@@ -59,25 +50,14 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   paymentRefreshKey = 0,
   orderTotals,
   currency = DEFAULT_CURRENCY,
-  includeTicketDetailsStep = false,
 }) => {
   const { ticketBuyerAnswers } = useCheckout();
 
   return (
-    <Reveal
-      immediate
-      variant="fadeUp"
-      className="cart-pad mx-2 mb-12 max-w-3xl md:mx-auto"
-    >
-      <StepIndicator
-        currentStep={currentStep}
-        onStepClick={onStepNavigation}
-        completedSteps={completedSteps}
-        includeTicketDetails={includeTicketDetailsStep}
-      />
+    <>
       <div className="mb-6">
         <h2 className="mb-2 font-bold">Review & Pay</h2>
-        <p className="text-gray-600">
+        <p className="commerce-muted">
           Review your order details and complete payment.
         </p>
       </div>
@@ -126,7 +106,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           shippingRegion={shippingRegion}
         />
       </PaymentErrorBoundary>
-    </Reveal>
+    </>
   );
 };
 

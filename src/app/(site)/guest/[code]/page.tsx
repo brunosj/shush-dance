@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import type { Event } from '../../../../payload/payload-types';
-import { findGuestTicketByAccessCode } from '../../../../payload/utils/guestTicketLink';
-import { getTierSoldCountsForEventIds } from '../../../../payload/utils/ticketTierCapacity';
-import { getLocalPayload } from '../../../_api/localPayload';
+import { getLocalPayload } from '@/app/_api/localPayload';
+import type { Event } from '@/payload/payload-types';
+import { findGuestTicketByAccessCode } from '@/payload/utils/guestTicketLink';
+import { getTierSoldCountsForEventIds } from '@/payload/utils/ticketTierCapacity';
+
 import { GuestTicketClient } from './GuestTicketClient';
 
 export async function generateMetadata({

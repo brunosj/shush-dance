@@ -2,6 +2,7 @@ import type {
   Merch as BaseMerch,
   Release as BaseRelease,
 } from '../../payload/payload-types';
+import type { ReleaseTrackItem } from '../_utilities/releaseTracks';
 import type { ShippingPrices } from './shipping';
 
 export interface ExtendedMerch extends BaseMerch {
@@ -16,4 +17,5 @@ export interface ExtendedRelease extends BaseRelease {
   shippingPrices: ShippingPrices;
   stockQuantity?: number;
   isDigital: boolean;
+  tracks?: ReleaseTrackItem[];
 }

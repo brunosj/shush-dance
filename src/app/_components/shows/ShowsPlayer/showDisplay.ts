@@ -1,9 +1,9 @@
-import type { Artist, Media, Show } from '../../../payload/payload-types';
-import { playbackEmbedUrl } from '../../../utilities/showEmbed';
 import {
   resolveMediaResource,
   resolveMediaUrl,
-} from '../../_utilities/getMediaUrl';
+} from '@/app/_utilities/getMediaUrl';
+import type { Artist, Media, Show } from '@/payload/payload-types';
+import { playbackEmbedUrl } from '@/utilities/showEmbed';
 
 export type ShowListItem = {
   id: string;

@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { HiOutlinePause, HiOutlinePlay } from 'react-icons/hi2';
 
-import { Reveal } from '../Reveal';
-import { formatPlayerTime, formatShowDate } from './showDisplay';
+import { Reveal } from '@/app/_components/ui/Reveal';
+import { formatCatalogMetaDate } from '@/app/_utilities/eventDateMeta';
+
+import { formatPlayerTime } from './showDisplay';
 import { useShowPlayer } from './ShowPlayerProvider';
 
 export function NowPlayingBar() {
@@ -29,19 +31,19 @@ export function NowPlayingBar() {
         cursor: default;
       }
       .seek-bar::-webkit-slider-runnable-track {
-        height: 0.25rem;
-        border-radius: 999px;
-        background: linear-gradient(to right, #000 var(--seek, 0%), #d4d4d4 var(--seek, 0%));
+        height: 1px;
+        border-radius: 0;
+        background: linear-gradient(to right, #000 var(--seek, 0%), var(--color-brand-gray) var(--seek, 0%));
         cursor: default;
       }
       .seek-bar::-webkit-slider-thumb {
         -webkit-appearance: none;
         appearance: none;
-        width: 0.9rem;
-        height: 0.9rem;
-        margin-top: -0.325rem;
+        width: 8px;
+        height: 8px;
+        margin-top: -3.5px;
         border: 0;
-        border-radius: 999px;
+        border-radius: 0;
         background: #000;
         cursor: grab;
       }
@@ -49,17 +51,17 @@ export function NowPlayingBar() {
         cursor: grabbing;
       }
       .seek-bar::-moz-range-track {
-        height: 0.25rem;
+        height: 1px;
         border: 0;
-        border-radius: 999px;
-        background: linear-gradient(to right, #000 var(--seek, 0%), #d4d4d4 var(--seek, 0%));
+        border-radius: 0;
+        background: linear-gradient(to right, #000 var(--seek, 0%), var(--color-brand-gray) var(--seek, 0%));
         cursor: default;
       }
       .seek-bar::-moz-range-thumb {
-        width: 0.9rem;
-        height: 0.9rem;
+        width: 8px;
+        height: 8px;
         border: 0;
-        border-radius: 999px;
+        border-radius: 0;
         background: #000;
         cursor: grab;
       }
@@ -73,29 +75,27 @@ export function NowPlayingBar() {
       }
     `}</style>
       <Reveal immediate variant="fadeIn" delay={0.14}>
-        <div className="site-gutter container flex items-center gap-2 py-1.5 sm:gap-3">
-          <Link href="/shows" className="min-w-0 flex-1 leading-tight">
-            <span className="block truncate text-sm font-semibold">
+        <div className="site-gutter container flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4 sm:py-1.5">
+          <Link href="/shows" className="min-w-0 leading-tight sm:flex-1">
+            <span className="font-display block truncate text-sm font-medium leading-tight">
               {current.title}
             </span>
-            <span className="block truncate text-xs opacity-70">
-              {loadError ? (
-                loadError
-              ) : (
-                <>
-                  <span className="uppercase tracking-wide">
-                    {formatShowDate(current.showDate)}
-                  </span>
-                  {current.subtitle ? <span> · {current.subtitle}</span> : null}
-                </>
-              )}
-            </span>
+            {loadError ? (
+              <span className="mt-0.5 block truncate text-xs text-meta">
+                {loadError}
+              </span>
+            ) : (
+              <span className="catalog-meta mt-0.5 block truncate">
+                {formatCatalogMetaDate(current.showDate)}
+                {current.subtitle ? ` · ${current.subtitle}` : ''}
+              </span>
+            )}
           </Link>
 
-          <div className="flex shrink-0 items-center">
+          <div className="flex min-w-0 items-center sm:shrink-0">
             <button
               type="button"
-              className="mr-4 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-black bg-transparent text-black transition-colors duration-200 hover:bg-black hover:text-pri lg:mr-6"
+              className="btn-icon mr-3 sm:mr-4 lg:mr-6"
               onClick={togglePlay}
               aria-label={playing ? 'Pause' : 'Play'}
             >
@@ -106,7 +106,7 @@ export function NowPlayingBar() {
               )}
             </button>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
               <input
                 type="range"
                 min={0}
@@ -114,7 +114,7 @@ export function NowPlayingBar() {
                 step={1}
                 value={Math.min(position, progressMax)}
                 onChange={(event) => seek(Number(event.target.value))}
-                className="seek-bar m-0 w-20 min-w-0 disabled:opacity-40 sm:w-28 lg:w-44"
+                className="seek-bar m-0 w-full min-w-0 disabled:opacity-40 sm:w-28 lg:w-44"
                 style={{
                   ['--seek' as string]: `${(Math.min(position, progressMax) / progressMax) * 100}%`,
                 }}
@@ -122,19 +122,19 @@ export function NowPlayingBar() {
                 disabled={duration <= 0}
               />
               <span
-                className="hidden shrink-0 overflow-hidden whitespace-nowrap text-right text-xs tabular-nums opacity-70 sm:inline-block"
+                className="hidden shrink-0 overflow-hidden whitespace-nowrap text-right text-xs tabular-nums text-meta sm:inline-block"
                 style={{ width: timeWidth, minWidth: timeWidth }}
               >
                 {formatPlayerTime(position)}
               </span>
               <span
-                className="hidden shrink-0 text-xs opacity-40 sm:block"
+                className="hidden shrink-0 text-xs text-meta sm:block"
                 aria-hidden
               >
                 /
               </span>
               <span
-                className="hidden shrink-0 overflow-hidden whitespace-nowrap text-xs tabular-nums opacity-70 sm:inline-block"
+                className="hidden shrink-0 overflow-hidden whitespace-nowrap text-xs tabular-nums text-meta sm:inline-block"
                 style={{ width: timeWidth, minWidth: timeWidth }}
                 aria-label={duration > 0 ? undefined : 'Loading duration'}
               >

@@ -4,18 +4,14 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
-import type {
-  Merch,
-  Release,
-  Sale,
-  TicketSale,
-} from '../../../../payload/payload-types';
-import { fetchInventory } from '../../../_api/fetchInventory';
-import { fetchSales } from '../../../_api/fetchSales';
-import { fetchTicketSales } from '../../../_api/fetchTicketSales';
-import { BookkeepingDashboard } from '../../../_components/BookkeepingDashboard';
-import { SalesDashboard } from '../../../_components/SalesDashboard';
-import { TicketSalesDashboard } from '../../../_components/TicketSalesDashboard';
+import { fetchInventory } from '@/app/_api/fetchInventory';
+import { fetchSales } from '@/app/_api/fetchSales';
+import { fetchTicketSales } from '@/app/_api/fetchTicketSales';
+import { BookkeepingDashboard } from '@/app/_components/dashboard/BookkeepingDashboard';
+import { SalesDashboard } from '@/app/_components/dashboard/SalesDashboard';
+import { TicketSalesDashboard } from '@/app/_components/dashboard/TicketSalesDashboard';
+import type { Merch, Release, Sale, TicketSale } from '@/payload/payload-types';
+
 import { syncStripeTicketSalesAction } from './actions';
 
 type ViewMode = 'tickets' | 'music' | 'bookkeeping';
@@ -128,7 +124,7 @@ export function DashboardClient() {
     <div className="mb-8 space-y-4">
       <h1 className="text-3xl font-bold">Sales</h1>
       <nav
-        className="flex flex-wrap gap-2 border-b border-gray-200 pb-px"
+        className="flex flex-wrap gap-x-6 gap-y-2"
         aria-label="Dashboard sections"
       >
         {TABS.map((tab) => (
@@ -136,10 +132,10 @@ export function DashboardClient() {
             key={tab.id}
             type="button"
             onClick={() => setViewMode(tab.id)}
-            className={`cursor-pointer px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+            className={`cursor-pointer py-2 text-sm transition-colors ${
               viewMode === tab.id
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                ? 'text-black underline decoration-1 underline-offset-4'
+                : 'text-meta hover:text-black'
             }`}
           >
             {tab.label}
@@ -153,8 +149,8 @@ export function DashboardClient() {
     return (
       <>
         {renderHeader()}
-        <div className="rounded-lg border border-gray-200 bg-white p-6 text-center">
-          <p className="text-gray-500">Loading...</p>
+        <div className="commerce-panel text-center">
+          <p className="commerce-muted">Loading...</p>
         </div>
       </>
     );
@@ -164,10 +160,10 @@ export function DashboardClient() {
     return (
       <>
         {renderHeader()}
-        <div className="rounded-lg border border-gray-200 bg-white p-6 text-center">
-          <p className="text-gray-500">
+        <div className="commerce-panel text-center">
+          <p className="commerce-muted">
             {error}{' '}
-            <Link href="/admin" className="text-blue-500" target="_blank">
+            <Link href="/admin" className="textHover underline" target="_blank">
               Login to CMS
             </Link>
           </p>
@@ -195,10 +191,14 @@ export function DashboardClient() {
       return (
         <>
           {renderHeader()}
-          <div className="rounded-lg border border-gray-200 bg-white p-6 text-center">
-            <p className="text-gray-500">
+          <div className="commerce-panel text-center">
+            <p className="commerce-muted">
               No music sales data available. Please{' '}
-              <Link href="/admin" className="text-blue-500" target="_blank">
+              <Link
+                href="/admin"
+                className="textHover underline"
+                target="_blank"
+              >
                 login
               </Link>{' '}
               to the CMS and refresh the page to access data.
@@ -223,8 +223,8 @@ export function DashboardClient() {
     return (
       <>
         {renderHeader()}
-        <div className="rounded-lg border border-gray-200 bg-white p-6 text-center">
-          <p className="text-gray-500">Loading ticket sales…</p>
+        <div className="commerce-panel text-center">
+          <p className="commerce-muted">Loading ticket sales…</p>
         </div>
       </>
     );
@@ -235,8 +235,8 @@ export function DashboardClient() {
   return (
     <>
       {renderHeader()}
-      <div className="mb-6 flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-gray-600">
+      <div className="commerce-panel mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="commerce-muted">
           Import missing Checkout Sessions and backfill Stripe fees.
         </p>
         <button
@@ -244,17 +244,17 @@ export function DashboardClient() {
           onClick={handleStripeTicketSync}
           disabled={stripeSyncLoading}
           title="Imports missing historical ticket sales, then backfills Stripe processing fees."
-          className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="commerce-btn-primary shrink-0 sm:w-auto"
         >
           {stripeSyncLoading ? 'Syncing…' : 'Sync from Stripe'}
         </button>
       </div>
       {tickets.length === 0 ? (
-        <div className="mb-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-center text-gray-600">
+        <div className="commerce-panel mb-4 border-dashed text-center">
           No ticket sales in the CMS yet. If you sold tickets outside the main
           checkout, use <strong>Sync from Stripe</strong> after logging into the
           admin, or{' '}
-          <Link href="/admin" className="text-blue-500" target="_blank">
+          <Link href="/admin" className="textHover underline" target="_blank">
             open the CMS
           </Link>
           .

@@ -1,19 +1,29 @@
-import React from 'react';
+'use client';
 
-import { Reveal } from '../Reveal';
+import React, { useContext } from 'react';
+
+import { CartEmbedContext, CartStep } from './CartStep';
 
 const EmptyCartState: React.FC = () => {
+  const embedded = useContext(CartEmbedContext);
+  const message = (
+    <>
+      <h2 className="listing-title">Your cart is empty</h2>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="flex w-full flex-1 flex-col items-center justify-center px-2 text-center">
+        <div className="max-w-sm space-y-3">{message}</div>
+      </div>
+    );
+  }
+
   return (
-    <Reveal
-      immediate
-      variant="fadeUp"
-      className="page-pad mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center space-y-3 pb-12 text-center"
-    >
-      <h2 className="text-2xl font-bold">Your cart is empty</h2>
-      <p className="text-gray-600">
-        Check out our releases and merch to add some items to your cart.
-      </p>
-    </Reveal>
+    <CartStep className="cart-pad flex min-h-[50vh] flex-col items-center justify-center space-y-3 text-center">
+      {message}
+    </CartStep>
   );
 };
 

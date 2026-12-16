@@ -6,7 +6,7 @@ import {
   type CheckoutCurrency,
   DEFAULT_CURRENCY,
   normalizeCurrency,
-} from '../../../utilities/currency';
+} from '@/utilities/currency';
 
 interface CartItemsListProps {
   cartDetails: any;
@@ -41,7 +41,7 @@ const CartItemsList: React.FC<CartItemsListProps> = ({
           >
             <div className="flex flex-col">
               <h4 className="font-bold ">{item?.name || 'Product'}</h4>
-              <p className="text-darkGray">
+              <p className="commerce-muted">
                 <span className="capitalize">
                   {item?.description || 'Unknown'}
                 </span>
@@ -57,16 +57,18 @@ const CartItemsList: React.FC<CartItemsListProps> = ({
             </div>
             <div className="ml-auto flex items-center gap-2 space-x-3">
               <button
+                type="button"
                 onClick={() => decrementItem(key)}
-                className="bg-gray-50 text-black px-2 py-1"
+                className="btn-icon"
                 disabled={item?.quantity <= 1}
               >
                 -
               </button>
-              <span className="text-sm lg:text-base">{item?.quantity}</span>
+              <span className="text-sm">{item?.quantity}</span>
               <button
+                type="button"
                 onClick={() => incrementItem(key)}
-                className="bg-gray-50 text-black px-2 py-1"
+                className="btn-icon"
               >
                 +
               </button>
@@ -79,7 +81,8 @@ const CartItemsList: React.FC<CartItemsListProps> = ({
               </p>
               <div className="h-6 border-l border-brand-gray"></div>
               <button
-                className="text-black px-2 py-1 rounded"
+                type="button"
+                className="btn-icon"
                 onClick={() => removeItem(key)}
               >
                 <BsTrash3 className="w-4 h-4" />

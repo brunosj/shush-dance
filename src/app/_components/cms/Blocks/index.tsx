@@ -2,7 +2,8 @@
 
 import React from 'react';
 
-import type { Page } from '../../../payload/payload-types';
+import type { Page } from '@/payload/payload-types';
+
 import NewsletterEmbed from './NewsletterEmbed';
 
 type LayoutBlock = NonNullable<Page['layout']>[number];

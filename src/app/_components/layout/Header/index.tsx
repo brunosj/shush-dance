@@ -1,20 +1,22 @@
 'use client';
 
-import { Fade as Hamburger } from 'hamburger-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { HiOutlineShoppingBag } from 'react-icons/hi2';
 import { useShoppingCart } from 'use-shopping-cart';
 
-import { revealTransition } from '../../../utilities/motion/reveal';
-import type { SiteNavLink as SiteNavLinkData } from '../../../utilities/siteNav';
-import { Reveal } from '../Reveal';
-import { NowPlayingBar } from '../ShowsPlayer/NowPlayingBar';
-import { SiteNavLink } from '../SiteNavLink';
+import CartPage from '@/app/_components/cart/CartPage';
+import { SiteNavLink } from '@/app/_components/layout/SiteNavLink';
+import { NowPlayingBar } from '@/app/_components/shows/ShowsPlayer/NowPlayingBar';
+import { useShowPlayer } from '@/app/_components/shows/ShowsPlayer/ShowPlayerProvider';
+import { Reveal } from '@/app/_components/ui/Reveal';
+import { revealTransition } from '@/utilities/motion/reveal';
+import type { SiteNavLink as SiteNavLinkData } from '@/utilities/siteNav';
 
 const logoSrc = '/SHUSH_logo_SVG.svg';
+
+type Panel = 'menu' | 'cart';
 
 const panelTransition = {
   duration: 0.45,
@@ -23,19 +25,21 @@ const panelTransition = {
 
 export function Header({ items }: { items: SiteNavLinkData[] }) {
   const { cartCount } = useShoppingCart();
-  const [isOpen, setOpen] = useState(false);
+  const { current, playing } = useShowPlayer();
+  const [panel, setPanel] = useState<Panel | null>(null);
   const [hidden, setHidden] = useState(false);
+  const shownForShow = useRef<string | null>(null);
   const [chromeHeight, setChromeHeight] = useState(0);
   const chromeRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
   const prefersReducedMotion = useReducedMotion();
 
-  const closeMenu = () => setOpen(false);
+  const closePanel = () => setPanel(null);
 
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) {
-        setOpen(false);
+      if (event.key === 'Escape' && panel) {
+        setPanel(null);
       }
     };
 
@@ -44,19 +48,30 @@ export function Header({ items }: { items: SiteNavLinkData[] }) {
     return () => {
       window.removeEventListener('keydown', handleEscKey);
     };
-  }, [isOpen]);
+  }, [panel]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!panel) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [isOpen]);
+  }, [panel]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!current) return;
+    const isNewShow =
+      shownForShow.current !== null && shownForShow.current !== current.id;
+    if (playing || isNewShow) {
+      lastScrollY.current = window.scrollY;
+      setHidden(false);
+    }
+    shownForShow.current = current.id;
+  }, [current, playing]);
+
+  useEffect(() => {
+    if (panel) {
       setHidden(false);
       return;
     }
@@ -80,7 +95,7 @@ export function Header({ items }: { items: SiteNavLinkData[] }) {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [isOpen]);
+  }, [panel]);
 
   useLayoutEffect(() => {
     const chrome = chromeRef.current;
@@ -106,30 +121,30 @@ export function Header({ items }: { items: SiteNavLinkData[] }) {
   }, []);
 
   const slide = prefersReducedMotion ? { duration: 0 } : panelTransition;
-  // Same feel as panko.dk header: transform + opacity together, CSS `ease`.
+  const chromeEase = [0.25, 0.1, 0.25, 1] as const;
   const hideTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { duration: 0.35, ease: [0.25, 0.1, 0.25, 1] as const };
+    : { duration: 0.35, ease: chromeEase };
+
+  const chromeButton = 'btn-quiet text-sm uppercase tracking-wide';
 
   return (
-    <header className="fixed top-0 z-40 w-full">
+    <header
+      className={`fixed top-0 z-40 w-full ${hidden ? 'pointer-events-none' : ''}`}
+    >
       <motion.div
         ref={chromeRef}
         initial={false}
-        animate={
-          hidden
-            ? { y: '-120%', opacity: 0 }
-            : { y: 0, opacity: 1 }
-        }
+        animate={hidden ? { y: '-120%', opacity: 0 } : { y: 0, opacity: 1 }}
         transition={hideTransition}
-        data-open={isOpen ? 'true' : 'false'}
+        data-open={panel ? 'true' : 'false'}
         data-folded={hidden ? 'true' : 'false'}
         className="site-header relative z-50"
         style={{ pointerEvents: hidden ? 'none' : 'auto' }}
       >
         <div className="site-gutter container relative flex items-center py-2">
           <Reveal immediate variant="fadeIn" className="flex-shrink-0">
-            <Link href="/" onClick={closeMenu}>
+            <Link href="/" onClick={closePanel}>
               <Image
                 src={logoSrc}
                 alt="SHUSH"
@@ -142,29 +157,36 @@ export function Header({ items }: { items: SiteNavLinkData[] }) {
             </Link>
           </Reveal>
 
-          <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          <div className="ml-auto flex items-center gap-5 sm:gap-8">
             <Reveal immediate delay={0.06} variant="fadeIn">
-              <Link
-                href="/cart"
-                onClick={closeMenu}
-                className="group relative block"
+              <button
+                type="button"
+                className={panel === 'cart' ? 'chrome-dismiss' : chromeButton}
+                onClick={() =>
+                  setPanel((current) => (current === 'cart' ? null : 'cart'))
+                }
+                aria-expanded={panel === 'cart'}
+                aria-controls="site-panel"
               >
-                <HiOutlineShoppingBag className="h-8 w-8 group-hover:opacity-75" />
-                {cartCount > 0 && (
-                  <div className="bg-black text-pri absolute -left-1 -mt-3 flex h-5 w-5 items-center justify-center rounded-full text-xs group-hover:opacity-75">
-                    {cartCount}
-                  </div>
-                )}
-              </Link>
+                {panel === 'cart' ? 'Close' : 'Cart'}
+                {panel !== 'cart' && cartCount > 0 ? (
+                  <span className="tabular-nums"> ({cartCount})</span>
+                ) : null}
+              </button>
             </Reveal>
 
-            <Reveal immediate delay={0.1} variant="fadeIn" className="-mr-2">
-              <Hamburger
-                toggled={isOpen}
-                toggle={setOpen}
-                size={22}
-                label={isOpen ? 'Close menu' : 'Open menu'}
-              />
+            <Reveal immediate delay={0.1} variant="fadeIn">
+              <button
+                type="button"
+                className={panel === 'menu' ? 'chrome-dismiss' : chromeButton}
+                onClick={() =>
+                  setPanel((current) => (current === 'menu' ? null : 'menu'))
+                }
+                aria-expanded={panel === 'menu'}
+                aria-controls="site-panel"
+              >
+                {panel === 'menu' ? 'Close' : 'Menu'}
+              </button>
             </Reveal>
           </div>
         </div>
@@ -173,47 +195,62 @@ export function Header({ items }: { items: SiteNavLinkData[] }) {
       </motion.div>
 
       <AnimatePresence>
-        {isOpen ? (
+        {panel ? (
           <motion.button
             key="menu-backdrop"
             type="button"
             className="fixed inset-0 z-30 bg-black/20"
-            aria-label="Close menu"
+            aria-label="Close panel"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={
               prefersReducedMotion ? { duration: 0 } : revealTransition
             }
-            onClick={closeMenu}
+            onClick={closePanel}
           />
         ) : null}
       </AnimatePresence>
 
       <AnimatePresence>
-        {isOpen ? (
-          <motion.nav
-            key="site-menu"
-            id="site-menu"
-            className="fixed right-0 bottom-0 z-40 flex w-[min(28rem,92vw)] flex-col overflow-y-auto bg-pri"
+        {panel ? (
+          <motion.div
+            key="site-panel"
+            id="site-panel"
+            className="fixed right-0 bottom-0 z-40 flex w-full flex-col bg-pri sm:w-[min(40rem,92vw)]"
             style={{ top: chromeHeight }}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={slide}
           >
-            <ul className="flex flex-col gap-5 px-10 pt-16 pb-8">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <SiteNavLink
-                    item={item}
-                    className="textHover text-lg lg:text-xl"
-                    onClick={closeMenu}
-                  />
-                </li>
-              ))}
-            </ul>
-          </motion.nav>
+            {panel === 'menu' ? (
+              <nav
+                className="@container h-full overflow-y-auto"
+                aria-label="Site"
+              >
+                <div className="flex min-h-full flex-col justify-center px-8 py-16 sm:px-14">
+                  <ul className="mx-auto flex w-fit flex-col gap-5 text-left sm:gap-7">
+                    {items
+                      .filter((item) => item.href !== '/cart')
+                      .map((item) => (
+                        <li key={item.id}>
+                          <SiteNavLink
+                            item={item}
+                            className="textHover font-display text-[clamp(2.25rem,11cqi,4.75rem)] leading-[1.05]"
+                            onClick={closePanel}
+                          />
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              </nav>
+            ) : (
+              <div className="site-panel-cart flex h-full min-h-0 flex-col overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
+                <CartPage embedded />
+              </div>
+            )}
+          </motion.div>
         ) : null}
       </AnimatePresence>
     </header>

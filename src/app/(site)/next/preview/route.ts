@@ -1,8 +1,8 @@
 import { draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { getDraftPreviewSecret } from '../../../../payload/utilities/draftPreviewSecret';
-import { payloadToken } from '../../../_api/token';
+import { payloadToken } from '@/app/_api/token';
+import { getDraftPreviewSecret } from '@/payload/utilities/draftPreviewSecret';
 
 export async function GET(
   req: Request & {

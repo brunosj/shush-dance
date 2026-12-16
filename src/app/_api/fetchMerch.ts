@@ -35,3 +35,42 @@ export const fetchMerch = async (options?: {
     tags: [CACHE_TAGS.site, CACHE_TAGS.merch],
   })();
 };
+
+async function queryMerchBySlug(
+  slugOrId: string,
+  draft?: boolean,
+): Promise<Merch | null> {
+  const payload = await getLocalPayload();
+  const identity = {
+    or: [{ slug: { equals: slugOrId } }, { id: { equals: slugOrId } }],
+  };
+  const where = draft
+    ? identity
+    : {
+        and: [{ _status: { equals: 'published' } }, identity],
+      };
+
+  const res = await payload.find({
+    collection: 'merch',
+    depth: 1,
+    limit: 1,
+    pagination: false,
+    where,
+  });
+
+  const doc = res.docs?.[0];
+  return doc ? (doc as Merch) : null;
+}
+
+export const fetchMerchBySlug = async (
+  slugOrId: string,
+  options?: { draft?: boolean },
+): Promise<Merch | null> => {
+  if (options?.draft) {
+    return queryMerchBySlug(slugOrId, true);
+  }
+
+  return cached(() => queryMerchBySlug(slugOrId, false), ['merch', slugOrId], {
+    tags: [CACHE_TAGS.site, CACHE_TAGS.merch],
+  })();
+};

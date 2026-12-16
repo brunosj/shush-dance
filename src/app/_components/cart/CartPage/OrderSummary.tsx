@@ -1,10 +1,7 @@
 import React from 'react';
 import { formatCurrencyString } from 'use-shopping-cart';
 
-import {
-  type CheckoutCurrency,
-  DEFAULT_CURRENCY,
-} from '../../../utilities/currency';
+import { type CheckoutCurrency, DEFAULT_CURRENCY } from '@/utilities/currency';
 
 interface OrderSummaryProps {
   subtotalExclVAT: number;
@@ -44,7 +41,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   const merchVatRateLabel = selectedRegion === 'germany' ? '19%' : '0%';
 
   return (
-    <div className={`bg-gray-50 p-6 rounded-lg ${className}`}>
+    <div className={`commerce-panel ${className}`}>
       <h4 className="font-semibold mb-4">{title}</h4>
       <div className="space-y-2 text-sm lg:text-base">
         <div className="flex justify-between">
@@ -70,7 +67,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
           </div>
         )}
         {hasTickets && ticketVatCents > 0 && (
-          <div className="flex justify-between text-gray-700">
+          <div className="flex justify-between text-meta">
             <span>Ticket VAT (included):</span>
             <span>
               {formatCurrencyString({
@@ -112,7 +109,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
       {showProceedButton && onProceedToCheckout && (
         <button
           onClick={onProceedToCheckout}
-          className="w-full mt-6 bg-black text-white py-3 px-6 rounded-md hover:bg-gray-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
+          className="commerce-btn-primary mt-6"
         >
           Proceed to Checkout
         </button>

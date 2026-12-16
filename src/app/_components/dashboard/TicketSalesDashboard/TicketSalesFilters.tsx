@@ -1,6 +1,7 @@
 'use client';
 
-import type { TicketSale } from '../../../payload/payload-types';
+import type { TicketSale } from '@/payload/payload-types';
+
 import { DateRangePicker } from '../SalesDashboard/DateRangePicker';
 
 interface TicketSalesFiltersProps {
@@ -88,12 +89,11 @@ export function TicketSalesFilters({
                       setSelectedStatuses([...selectedStatuses, status]);
                     }
                   }}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-colors
-                    ${
-                      selectedStatuses.includes(status)
-                        ? 'bg-blue-500 text-white shadow-sm'
-                        : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                    }`}
+                  className={
+                    selectedStatuses.includes(status)
+                      ? 'btn-outline btn-on'
+                      : 'btn-outline'
+                  }
                 >
                   {status.charAt(0).toUpperCase() + status.slice(1)}
                 </button>
@@ -121,12 +121,11 @@ export function TicketSalesFilters({
                       ]);
                     }
                   }}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-colors
-                    ${
-                      selectedPaymentStatuses.includes(status)
-                        ? 'bg-green-500 text-white shadow-sm'
-                        : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                    }`}
+                  className={
+                    selectedPaymentStatuses.includes(status)
+                      ? 'btn-outline btn-on'
+                      : 'btn-outline'
+                  }
                 >
                   {status.charAt(0).toUpperCase() + status.slice(1)}
                 </button>

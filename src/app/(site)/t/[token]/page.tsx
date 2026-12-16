@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 
-import { getLocalPayload } from '../../../_api/localPayload';
+import { getLocalPayload } from '@/app/_api/localPayload';
+
 import { TicketView } from './TicketView';
 
 type Admission = {

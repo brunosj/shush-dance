@@ -6,7 +6,6 @@ import React from 'react';
 import CartProvider from './CartProvider';
 import { CheckoutProvider } from './CheckoutProvider';
 import { ShippingProvider } from './ShippingProvider';
-import { ThemeProvider } from './Theme';
 
 export const Providers: React.FC<{
   children: React.ReactNode;
@@ -22,7 +21,7 @@ export const Providers: React.FC<{
       <ShippingProvider>
         <CheckoutProvider>
           <PayPalScriptProvider options={initialOptions}>
-            <ThemeProvider>{children}</ThemeProvider>
+            {children}
           </PayPalScriptProvider>
         </CheckoutProvider>
       </ShippingProvider>

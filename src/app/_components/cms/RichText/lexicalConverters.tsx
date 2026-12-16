@@ -3,12 +3,12 @@ import { LinkJSXConverter } from '@payloadcms/richtext-lexical/react';
 import escapeHTML from 'escape-html';
 import React from 'react';
 
-import { lexicalInternalDocToHref } from '../../../utilities/lexicalInternalDocToHref';
+import Button from '@/app/_components/ui/Button';
+import { lexicalInternalDocToHref } from '@/utilities/lexicalInternalDocToHref';
 import {
   resolveRichTextHref,
   shouldUseNativeAnchor,
-} from '../../../utilities/resolveRichTextHref';
-import Button from '../Button';
+} from '@/utilities/resolveRichTextHref';
 
 const { link: renderLexicalLink } = LinkJSXConverter({
   internalDocToHref: lexicalInternalDocToHref,

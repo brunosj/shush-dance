@@ -2,8 +2,8 @@
 
 import React from 'react';
 
-import { useShipping } from '../../_providers/ShippingProvider';
-import { SHIPPING_LOCATIONS } from '../../_types/shipping';
+import { useShipping } from '@/app/_providers/ShippingProvider';
+import { SHIPPING_LOCATIONS } from '@/app/_types/shipping';
 
 const ShippingLocationSelector: React.FC = () => {
   const { selectedRegion, setSelectedRegion, getVATRate } = useShipping();
@@ -14,7 +14,7 @@ const ShippingLocationSelector: React.FC = () => {
       <select
         value={selectedRegion}
         onChange={(e) => setSelectedRegion(e.target.value as any)}
-        className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 text-sm lg:text-base"
+        className="commerce-field"
       >
         {SHIPPING_LOCATIONS.map((location) => (
           <option key={location.region} value={location.region}>
@@ -23,7 +23,7 @@ const ShippingLocationSelector: React.FC = () => {
         ))}
       </select>
       {getVATRate() > 0 && (
-        <p className="text-xs text-gray-600">
+        <p className="catalog-meta normal-case">
           VAT will be added to your order ({(getVATRate() * 100).toFixed(0)}%)
         </p>
       )}

@@ -59,12 +59,11 @@ export function SalesFilters({
                       setSelectedTypes([...selectedTypes, type]);
                     }
                   }}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-colors
-                    ${
-                      selectedTypes.includes(type)
-                        ? 'bg-blue-500 text-white shadow-sm'
-                        : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                    }`}
+                  className={
+                    selectedTypes.includes(type)
+                      ? 'btn-outline btn-on'
+                      : 'btn-outline'
+                  }
                 >
                   {type.charAt(0).toUpperCase() + type.slice(1)}
                 </button>
@@ -88,12 +87,11 @@ export function SalesFilters({
                       setSelectedPointsOfSale([...selectedPointsOfSale, pos]);
                     }
                   }}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-colors
-                    ${
-                      selectedPointsOfSale.includes(pos)
-                        ? 'bg-blue-500 text-white shadow-sm'
-                        : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                    }`}
+                  className={
+                    selectedPointsOfSale.includes(pos)
+                      ? 'btn-outline btn-on'
+                      : 'btn-outline'
+                  }
                 >
                   {pos
                     .split('-')
@@ -113,12 +111,9 @@ export function SalesFilters({
               onClick={() =>
                 setSelectedCountry(selectedCountry === 'DE' ? null : 'DE')
               }
-              className={`px-3 py-1 rounded-full text-sm font-medium transition-colors
-                ${
-                  selectedCountry === 'DE'
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                }`}
+              className={
+                selectedCountry === 'DE' ? 'btn-outline btn-on' : 'btn-outline'
+              }
             >
               Germany
             </button>

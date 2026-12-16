@@ -4,23 +4,20 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { useShoppingCart } from 'use-shopping-cart';
 
-import type { Event, Media } from '../../../../payload/payload-types';
-import { isTierSoldOutForDisplay } from '../../../../payload/utils/ticketTierCapacity';
-import { normalizeBuyerQuestionDefs } from '../../../../utilities/buyerQuestions';
+import { CMSImage } from '@/app/_components/cms/CMSImage';
+import Button from '@/app/_components/ui/Button';
+import { Reveal } from '@/app/_components/ui/Reveal';
+import { formatDate } from '@/app/_utilities/formatDateTime';
+import { resolveMediaResource } from '@/app/_utilities/getMediaUrl';
+import type { Event, Media } from '@/payload/payload-types';
+import { isTierSoldOutForDisplay } from '@/payload/utils/ticketTierCapacity';
+import { normalizeBuyerQuestionDefs } from '@/utilities/buyerQuestions';
 import {
   canAddCurrencyToCart,
   formatMoneyAmount,
   normalizeCurrency,
-} from '../../../../utilities/currency';
-import {
-  buildTicketCartId,
-  DEFAULT_TICKET_VAT_RATE,
-} from '../../../../utilities/tax';
-import Button from '../../../_components/Button';
-import { CMSImage } from '../../../_components/CMSImage';
-import { Reveal } from '../../../_components/Reveal';
-import { formatDate } from '../../../_utilities/formatDateTime';
-import { resolveMediaResource } from '../../../_utilities/getMediaUrl';
+} from '@/utilities/currency';
+import { buildTicketCartId, DEFAULT_TICKET_VAT_RATE } from '@/utilities/tax';
 
 type Tier = NonNullable<Event['ticketTiers']>[number] & { id: string };
 
@@ -159,13 +156,13 @@ export function GuestTicketClient({
             variant="fadeUp"
             className="space-y-6 lg:sticky lg:top-28"
           >
-            <p className="text-xs tracking-[0.12em] uppercase">Guest ticket</p>
+            <p className="catalog-meta">Guest ticket</p>
             <div className="space-y-2">
-              <h1 className="text-2xl lg:text-3xl font-semibold leading-tight">
+              <h1 className="font-display text-2xl leading-tight lg:text-3xl">
                 {event.title}
               </h1>
               {event.location ? (
-                <p className="text-base text-darkGray">@ {event.location}</p>
+                <p className="catalog-meta normal-case">@ {event.location}</p>
               ) : null}
               <p className="text-sm lg:text-base">
                 {formatDate(event.date)}
@@ -176,22 +173,22 @@ export function GuestTicketClient({
             <div className="pt-2 space-y-4 border-t border-black/10">
               <p className="text-lg lg:text-xl">
                 <span className="font-medium">{tier.tierName}</span>
-                <span className="text-darkGray"> · </span>
+                <span className="text-meta"> · </span>
                 {formatMoneyAmount(tier.price, eventCurrency)}
               </p>
               <div className="flex flex-wrap items-center gap-4">
                 <Button
                   onClick={handleAddToCart}
                   label="Add to cart"
-                  textStyles="text-base"
+                  variant="solid"
                   disabled={unavailable}
                 />
-                <Link href="/cart" className="text-sm underline textHover">
+                <Link href="/cart" className="btn-text">
                   View cart
                 </Link>
               </div>
               {unavailable ? (
-                <p className="text-sm text-darkGray">
+                <p className="commerce-muted">
                   This offer is no longer available.
                 </p>
               ) : null}

@@ -11,7 +11,8 @@ import React, {
   useState,
 } from 'react';
 
-import type { Show } from '../../../payload/payload-types';
+import type { Show } from '@/payload/payload-types';
+
 import { createEmbedController, type EmbedController } from './embedController';
 import {
   markEmbedScriptFailed,
