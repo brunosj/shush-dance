@@ -53,3 +53,27 @@ export function releaseIdOf(track: Track): string | null {
   if (typeof release === 'string') return release;
   return release.id;
 }
+
+export function compareReleaseTrackItems(
+  a: ReleaseTrackItem,
+  b: ReleaseTrackItem,
+): number {
+  const aHasSide = Boolean(a.side);
+  const bHasSide = Boolean(b.side);
+  if (aHasSide !== bHasSide) {
+    return aHasSide ? -1 : 1;
+  }
+  if (aHasSide && bHasSide) {
+    return a.side.localeCompare(b.side, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+  }
+  return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+}
+
+export function sortReleaseTrackItems(
+  items: ReleaseTrackItem[],
+): ReleaseTrackItem[] {
+  return [...items].sort(compareReleaseTrackItems);
+}

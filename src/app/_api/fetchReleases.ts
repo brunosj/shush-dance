@@ -4,6 +4,7 @@ import type { Release, Track } from '../../payload/payload-types';
 import {
   releaseIdOf,
   type ReleaseTrackItem,
+  sortReleaseTrackItems,
   toReleaseTrackItem,
 } from '../_utilities/releaseTracks';
 import { cached } from './cached';
@@ -61,6 +62,10 @@ async function tracksForReleases(
     const list = byRelease.get(releaseId) ?? [];
     list.push(item);
     byRelease.set(releaseId, list);
+  }
+
+  for (const [releaseId, list] of byRelease) {
+    byRelease.set(releaseId, sortReleaseTrackItems(list));
   }
 
   return byRelease;
