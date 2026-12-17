@@ -27,3 +27,7 @@ export function getEventFlyers(event: Event): Media[] {
 export function getEventCover(event: Event): Media | null {
   return getEventFlyers(event)[0] ?? null;
 }
+
+export function eventHref(event: Pick<Event, 'id' | 'slug'>): string {
+  return `/events/${event.slug || event.id}`;
+}

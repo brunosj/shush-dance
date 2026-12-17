@@ -13,6 +13,7 @@ import React, {
 
 import type { ReleaseTrackItem } from '@/app/_utilities/releaseTracks';
 import type { Show } from '@/payload/payload-types';
+import { embedUrlWithAutoplay } from '@/utilities/showEmbed';
 
 import { createEmbedController, type EmbedController } from './embedController';
 import {
@@ -77,6 +78,11 @@ export function ShowPlayerProvider({
     if (!initialShow) return null;
     return toShowListItem(initialShow);
   });
+  const [iframeSrc, setIframeSrc] = useState<string | null>(() => {
+    if (!initialShow) return null;
+    const item = toShowListItem(initialShow);
+    return item?.embedUrl ?? null;
+  });
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [position, setPosition] = useState(0);
@@ -108,7 +114,7 @@ export function ShowPlayerProvider({
 
     const item = current;
     const iframe = iframeRef.current;
-    if (!item.embedUrl || !iframe || loadedEmbedUrl !== item.embedUrl) {
+    if (!iframeSrc || !iframe || loadedEmbedUrl !== iframeSrc) {
       setReady(false);
       return;
     }
@@ -155,7 +161,7 @@ export function ShowPlayerProvider({
       controllerRef.current?.dispose();
       controllerRef.current = null;
     };
-  }, [current, loadedEmbedUrl]);
+  }, [current, loadedEmbedUrl, iframeSrc]);
 
   useEffect(() => {
     if (current?.kind !== 'track') return;
@@ -301,13 +307,17 @@ export function ShowPlayerProvider({
     (item: ShowListItem) => {
       stopHtmlAudio(audioRef.current);
 
-      if (
-        current?.kind === 'show' &&
-        item.id === current.id &&
-        controllerRef.current
-      ) {
+      const sameShow =
+        current?.kind === 'show' && item.id === current.id;
+
+      if (sameShow && controllerRef.current) {
         controllerRef.current.play();
         setPlaying(true);
+        return;
+      }
+
+      if (sameShow) {
+        autoplayOnReadyRef.current = true;
         return;
       }
 
@@ -315,6 +325,9 @@ export function ShowPlayerProvider({
       controllerRef.current = null;
       autoplayOnReadyRef.current = true;
       setLoadedEmbedUrl(null);
+      setIframeSrc(
+        embedUrlWithAutoplay(item.embedUrl, item.platform, true),
+      );
       setCurrent(item);
       setPlaying(false);
       setPosition(0);
@@ -405,12 +418,12 @@ export function ShowPlayerProvider({
       ) : null}
       {children}
       <audio ref={audioRef} preload="none" className="hidden" />
-      {showCurrent ? (
+      {showCurrent && iframeSrc ? (
         <iframe
           ref={iframeRef}
-          key={showCurrent.embedUrl}
+          key={iframeSrc}
           title="Show playback"
-          src={showCurrent.embedUrl}
+          src={iframeSrc}
           width={400}
           height={180}
           allow="autoplay; encrypted-media; fullscreen"

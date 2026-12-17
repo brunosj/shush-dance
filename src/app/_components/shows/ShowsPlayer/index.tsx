@@ -49,7 +49,7 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
             return (
               <Reveal
                 key={item.id}
-                className="board-item flex flex-col"
+                className="board-item flex h-full flex-col items-start"
                 delay={Math.min(row * 2 + index, 4) * 0.05}
                 variant="fadeUp"
               >
@@ -57,7 +57,7 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
                   role="button"
                   tabIndex={0}
                   aria-pressed={isPlaying}
-                  className="group grid h-full min-h-full w-full cursor-pointer items-start gap-4 py-6 grid-cols-[5.75rem_minmax(0,1fr)] sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-5 md:py-8"
+                  className="group grid h-full w-full cursor-pointer grid-cols-[5.75rem_minmax(0,1fr)] content-start items-start gap-x-4 gap-y-4 py-6 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-5 md:py-8"
                   onClick={(event) => {
                     if (
                       event.target instanceof Element &&
@@ -65,18 +65,24 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
                     ) {
                       return;
                     }
-                    if (isPlaying) togglePlay();
-                    else playShow(item);
+                    if (isCurrent && playing) {
+                      togglePlay();
+                    } else {
+                      playShow(item);
+                    }
                   }}
                   onKeyDown={(event) => {
                     if (event.target !== event.currentTarget) return;
                     if (event.key !== 'Enter' && event.key !== ' ') return;
                     event.preventDefault();
-                    if (isPlaying) togglePlay();
-                    else playShow(item);
+                    if (isCurrent && playing) {
+                      togglePlay();
+                    } else {
+                      playShow(item);
+                    }
                   }}
                 >
-                  <div className="relative block aspect-square w-full bg-black/5">
+                  <div className="relative row-start-1 block aspect-square w-full self-start bg-black/5">
                     {item.artworkUrl ? (
                       <Image
                         src={item.artworkUrl}
@@ -102,7 +108,7 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
                     </span>
                   </div>
 
-                  <div className="min-w-0 space-y-3">
+                  <div className="col-start-2 row-start-1 min-w-0 self-start space-y-3">
                     <p className="catalog-meta">
                       {formatCatalogMetaDate(item.showDate)}
                     </p>
@@ -114,13 +120,13 @@ const ShowsPlayer: React.FC<ShowsPlayerProps> = ({ shows }) => {
                         <p className="listing-sub mt-1">{item.subtitle}</p>
                       ) : null}
                     </div>
-                    {item.description ? (
-                      <RichText
-                        content={item.description}
-                        className="listing-copy [&_.payload-richtext>:last-child]:mb-0"
-                      />
-                    ) : null}
                   </div>
+                  {item.description ? (
+                    <RichText
+                      content={item.description}
+                      className="listing-copy col-span-2 row-start-2 min-w-0 w-full self-start [&_.payload-richtext>:last-child]:mb-0"
+                    />
+                  ) : null}
                 </div>
               </Reveal>
             );

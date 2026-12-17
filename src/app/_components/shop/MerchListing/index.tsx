@@ -127,7 +127,9 @@ export default function MerchListing({
         <div className={copyColumnClass}>
           <div className="flex items-baseline justify-between gap-4">
             {itemType ? (
-              <p className="catalog-meta capitalize">{itemType}</p>
+              <p className="catalog-meta text-sm capitalize tracking-[0.04em] lg:text-base">
+                {itemType}
+              </p>
             ) : (
               <span />
             )}

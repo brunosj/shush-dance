@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { HiOutlinePause, HiOutlinePlay } from 'react-icons/hi2';
 
 import { Reveal } from '@/app/_components/ui/Reveal';
@@ -17,6 +18,16 @@ export function NowPlayingBar() {
 
   const linkHref = current.kind === 'show' ? '/shows' : current.href;
   const progressMax = duration > 0 ? duration : 1;
+  const clampedPosition = Math.min(position, progressMax);
+  const [isSeeking, setIsSeeking] = useState(false);
+  const [seekDraft, setSeekDraft] = useState(clampedPosition);
+
+  useEffect(() => {
+    if (!isSeeking) {
+      setSeekDraft(clampedPosition);
+    }
+  }, [clampedPosition, isSeeking]);
+
   const durationLabel = duration > 0 ? formatPlayerTime(duration) : null;
   // Hold the width of a long time (122:47) while duration is still unknown.
   const timeWidth = `${Math.max(durationLabel?.length ?? 0, 6)}ch`;
@@ -27,22 +38,23 @@ export function NowPlayingBar() {
       .seek-bar {
         -webkit-appearance: none;
         appearance: none;
-        height: 1rem;
+        height: 2.75rem;
         background: transparent;
-        cursor: default;
+        touch-action: none;
+        cursor: pointer;
       }
       .seek-bar::-webkit-slider-runnable-track {
         height: 1px;
         border-radius: 0;
         background: linear-gradient(to right, #000 var(--seek, 0%), var(--color-brand-gray) var(--seek, 0%));
-        cursor: default;
+        cursor: pointer;
       }
       .seek-bar::-webkit-slider-thumb {
         -webkit-appearance: none;
         appearance: none;
-        width: 8px;
-        height: 8px;
-        margin-top: -3.5px;
+        width: 12px;
+        height: 12px;
+        margin-top: -5.5px;
         border: 0;
         border-radius: 0;
         background: #000;
@@ -56,11 +68,11 @@ export function NowPlayingBar() {
         border: 0;
         border-radius: 0;
         background: linear-gradient(to right, #000 var(--seek, 0%), var(--color-brand-gray) var(--seek, 0%));
-        cursor: default;
+        cursor: pointer;
       }
       .seek-bar::-moz-range-thumb {
-        width: 8px;
-        height: 8px;
+        width: 12px;
+        height: 12px;
         border: 0;
         border-radius: 0;
         background: #000;
@@ -117,11 +129,24 @@ export function NowPlayingBar() {
                 min={0}
                 max={progressMax}
                 step={1}
-                value={Math.min(position, progressMax)}
-                onChange={(event) => seek(Number(event.target.value))}
-                className="seek-bar m-0 w-full min-w-0 disabled:opacity-40 sm:w-28 lg:w-44"
+                value={isSeeking ? seekDraft : clampedPosition}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  setSeekDraft(value);
+                  seek(value);
+                }}
+                onInput={(event) => {
+                  const value = Number(event.currentTarget.value);
+                  setSeekDraft(value);
+                  seek(value);
+                }}
+                onPointerDown={() => setIsSeeking(true)}
+                onPointerUp={() => setIsSeeking(false)}
+                onPointerCancel={() => setIsSeeking(false)}
+                onBlur={() => setIsSeeking(false)}
+                className="seek-bar m-0 w-full min-w-0 disabled:opacity-40 sm:h-4 sm:w-28 lg:w-44"
                 style={{
-                  ['--seek' as string]: `${(Math.min(position, progressMax) / progressMax) * 100}%`,
+                  ['--seek' as string]: `${((isSeeking ? seekDraft : clampedPosition) / progressMax) * 100}%`,
                 }}
                 aria-label="Seek"
                 disabled={duration <= 0}

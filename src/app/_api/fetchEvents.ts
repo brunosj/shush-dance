@@ -43,3 +43,32 @@ export const fetchEvents = async (options?: {
     revalidate: options?.upcomingOnly ? 60 * 60 : false,
   })();
 };
+
+async function queryEventBySlug(slugOrId: string): Promise<Event | null> {
+  const payload = await getLocalPayload();
+  const res = await payload.find({
+    collection: 'events',
+    depth: 1,
+    limit: 1,
+    pagination: false,
+    where: {
+      or: [{ slug: { equals: slugOrId } }, { id: { equals: slugOrId } }],
+    },
+  });
+
+  const event = res.docs?.[0] as Event | undefined;
+  return event ?? null;
+}
+
+export const fetchEventBySlug = async (
+  slugOrId: string,
+  options?: { draft?: boolean },
+): Promise<Event | null> => {
+  if (options?.draft) {
+    return queryEventBySlug(slugOrId);
+  }
+
+  return cached(() => queryEventBySlug(slugOrId), ['event', slugOrId], {
+    tags: [CACHE_TAGS.site, CACHE_TAGS.events],
+  })();
+};

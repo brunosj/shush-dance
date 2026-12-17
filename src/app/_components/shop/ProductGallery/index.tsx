@@ -11,9 +11,14 @@ import type { ProductGallerySlide } from './buildSlides';
 
 type ProductGalleryProps = {
   slides: ProductGallerySlide[];
+  /** Main image fit; thumbs stay cropped for clarity. */
+  mainFit?: 'cover' | 'contain';
 };
 
-export function ProductGallery({ slides }: ProductGalleryProps) {
+export function ProductGallery({
+  slides,
+  mainFit = 'cover',
+}: ProductGalleryProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
@@ -46,7 +51,7 @@ export function ProductGallery({ slides }: ProductGalleryProps) {
     <div className="min-w-0">
       <button
         type="button"
-        className="relative block aspect-square w-full cursor-zoom-in bg-black/5"
+        className={`relative block aspect-square w-full cursor-zoom-in ${mainFit === 'contain' ? '' : 'bg-black/5'}`}
         onClick={() => openLightbox(0)}
         aria-label="View larger image"
       >
@@ -57,7 +62,7 @@ export function ProductGallery({ slides }: ProductGalleryProps) {
           blurDataURL={main.blurDataURL}
           fill
           sizes="(min-width: 1024px) 45vw, 100vw"
-          className="object-cover"
+          className={mainFit === 'contain' ? 'object-contain' : 'object-cover'}
         />
       </button>
 

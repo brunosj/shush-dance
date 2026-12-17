@@ -1,7 +1,8 @@
+import Link from 'next/link';
 import React from 'react';
 
 import { CMSImage } from '@/app/_components/cms/CMSImage';
-import { eventListAnchorId } from '@/app/_utilities/eventFlyers';
+import { eventHref } from '@/app/_utilities/eventFlyers';
 import { resolveMediaResource } from '@/app/_utilities/getMediaUrl';
 import type { Event, Media } from '@/payload/payload-types';
 
@@ -13,8 +14,8 @@ export function EventFlyerWallTile({
   media: Media;
 }) {
   return (
-    <a
-      href={`#${eventListAnchorId(event.id)}`}
+    <Link
+      href={eventHref(event)}
       className="relative block aspect-[4/5] overflow-hidden bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       <CMSImage
@@ -25,6 +26,6 @@ export function EventFlyerWallTile({
         className="object-cover"
         sizes="(min-width: 1024px) 11vw, (min-width: 768px) 14vw, 25vw"
       />
-    </a>
+    </Link>
   );
 }

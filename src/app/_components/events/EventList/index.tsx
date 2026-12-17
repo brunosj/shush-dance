@@ -61,7 +61,7 @@ const EventList: React.FC<EventListProps> = ({
         </Reveal>
       ) : null}
       {eventsSortedByDate.length > 0 ? (
-        <div className="board-list">
+        <div className="board-list board-list--events">
           {Array.from(
             { length: Math.ceil(eventsSortedByDate.length / 3) },
             (_, row) => {
@@ -72,7 +72,7 @@ const EventList: React.FC<EventListProps> = ({
                     <Reveal
                       key={event.id}
                       id={eventListAnchorId(event.id)}
-                      className="board-item scroll-mt-24 py-6 md:h-full md:py-8 lg:scroll-mt-32"
+                      className="event-board-cell board-item scroll-mt-24 flex h-full w-full min-w-0 flex-col py-0 lg:scroll-mt-32"
                       delay={Math.min(row * 3 + col, 4) * 0.05}
                       variant="fadeUp"
                     >

@@ -353,6 +353,22 @@ select:not([multiple]):not([size])::picker(select) {
   }
 }
 
+/* Events board: same full-cell hit target as shop teasers. */
+.board-list--events .board-item.event-board-cell {
+  padding: 0 !important;
+  transition: background-color 0.2s var(--ease-chrome);
+}
+
+.board-list--events .board-item.event-board-cell:hover {
+  background-color: rgb(0 0 0 / 4%);
+}
+
+@media (min-width: 768px) {
+  .board-list--events .board-row {
+    padding-inline: 0;
+  }
+}
+
 /*
  * Shop teaser hover: paint the full board cell edge-to-edge.
  * Row/item gutters are zeroed so hover isn’t clipped by board padding;

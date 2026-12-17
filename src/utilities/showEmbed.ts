@@ -79,6 +79,26 @@ export function buildEmbedUrl(
   return `https://player-widget.mixcloud.com/?${params.toString()}`;
 }
 
+/** Rewrite a saved widget URL so the iframe starts playback on load (show switches). */
+export function embedUrlWithAutoplay(
+  embedUrl: string,
+  platform: ShowPlatform,
+  autoPlay: boolean,
+): string {
+  if (!autoPlay) return embedUrl;
+  try {
+    const url = new URL(embedUrl);
+    if (platform === 'soundcloud') {
+      url.searchParams.set('auto_play', 'true');
+    } else {
+      url.searchParams.set('autoplay', '1');
+    }
+    return url.toString();
+  } catch {
+    return embedUrl;
+  }
+}
+
 /** Stored embeds may still point at the old www.mixcloud.com widget URL. */
 /** Rewrites a saved short-link embed so an existing show plays without a re-save. */
 export async function playableShowEmbedUrl(
